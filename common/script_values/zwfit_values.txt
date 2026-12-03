@@ -1,0 +1,785 @@
+﻿# State scope: levels of food_industry still missing versus the plan.
+zwfit_missing_food_industry = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_food_industry
+			has_variable = zwfit_target_food_industry
+			exists = var:zwfit_b_food_industry
+		}
+		add = var:zwfit_target_food_industry
+		subtract = var:zwfit_b_food_industry.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of textile_mill still missing versus the plan.
+zwfit_missing_textile_mill = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_textile_mill
+			has_variable = zwfit_target_textile_mill
+			exists = var:zwfit_b_textile_mill
+		}
+		add = var:zwfit_target_textile_mill
+		subtract = var:zwfit_b_textile_mill.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of furniture_manufactory still missing versus the plan.
+zwfit_missing_furniture_manufactory = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_furniture_manufactory
+			has_variable = zwfit_target_furniture_manufactory
+			exists = var:zwfit_b_furniture_manufactory
+		}
+		add = var:zwfit_target_furniture_manufactory
+		subtract = var:zwfit_b_furniture_manufactory.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of glassworks still missing versus the plan.
+zwfit_missing_glassworks = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_glassworks
+			has_variable = zwfit_target_glassworks
+			exists = var:zwfit_b_glassworks
+		}
+		add = var:zwfit_target_glassworks
+		subtract = var:zwfit_b_glassworks.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of tooling_workshop still missing versus the plan.
+zwfit_missing_tooling_workshop = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_tooling_workshop
+			has_variable = zwfit_target_tooling_workshop
+			exists = var:zwfit_b_tooling_workshop
+		}
+		add = var:zwfit_target_tooling_workshop
+		subtract = var:zwfit_b_tooling_workshop.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of paper_mill still missing versus the plan.
+zwfit_missing_paper_mill = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_paper_mill
+			has_variable = zwfit_target_paper_mill
+			exists = var:zwfit_b_paper_mill
+		}
+		add = var:zwfit_target_paper_mill
+		subtract = var:zwfit_b_paper_mill.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of shipyard still missing versus the plan.
+zwfit_missing_shipyard = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_shipyard
+			has_variable = zwfit_target_shipyard
+			exists = var:zwfit_b_shipyard
+		}
+		add = var:zwfit_target_shipyard
+		subtract = var:zwfit_b_shipyard.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of chemical_plant still missing versus the plan.
+zwfit_missing_chemical_plant = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_chemical_plant
+			has_variable = zwfit_target_chemical_plant
+			exists = var:zwfit_b_chemical_plant
+		}
+		add = var:zwfit_target_chemical_plant
+		subtract = var:zwfit_b_chemical_plant.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of explosives_factory still missing versus the plan.
+zwfit_missing_explosives_factory = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_explosives_factory
+			has_variable = zwfit_target_explosives_factory
+			exists = var:zwfit_b_explosives_factory
+		}
+		add = var:zwfit_target_explosives_factory
+		subtract = var:zwfit_b_explosives_factory.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of synthetics_plant still missing versus the plan.
+zwfit_missing_synthetics_plant = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_synthetics_plant
+			has_variable = zwfit_target_synthetics_plant
+			exists = var:zwfit_b_synthetics_plant
+		}
+		add = var:zwfit_target_synthetics_plant
+		subtract = var:zwfit_b_synthetics_plant.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of steel_mill still missing versus the plan.
+zwfit_missing_steel_mill = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_steel_mill
+			has_variable = zwfit_target_steel_mill
+			exists = var:zwfit_b_steel_mill
+		}
+		add = var:zwfit_target_steel_mill
+		subtract = var:zwfit_b_steel_mill.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of motor_industry still missing versus the plan.
+zwfit_missing_motor_industry = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_motor_industry
+			has_variable = zwfit_target_motor_industry
+			exists = var:zwfit_b_motor_industry
+		}
+		add = var:zwfit_target_motor_industry
+		subtract = var:zwfit_b_motor_industry.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of automotive_industry still missing versus the plan.
+zwfit_missing_automotive_industry = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_automotive_industry
+			has_variable = zwfit_target_automotive_industry
+			exists = var:zwfit_b_automotive_industry
+		}
+		add = var:zwfit_target_automotive_industry
+		subtract = var:zwfit_b_automotive_industry.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of electrics_industry still missing versus the plan.
+zwfit_missing_electrics_industry = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_electrics_industry
+			has_variable = zwfit_target_electrics_industry
+			exists = var:zwfit_b_electrics_industry
+		}
+		add = var:zwfit_target_electrics_industry
+		subtract = var:zwfit_b_electrics_industry.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of arms_industry still missing versus the plan.
+zwfit_missing_arms_industry = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_arms_industry
+			has_variable = zwfit_target_arms_industry
+			exists = var:zwfit_b_arms_industry
+		}
+		add = var:zwfit_target_arms_industry
+		subtract = var:zwfit_b_arms_industry.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of artillery_foundry still missing versus the plan.
+zwfit_missing_artillery_foundry = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_artillery_foundry
+			has_variable = zwfit_target_artillery_foundry
+			exists = var:zwfit_b_artillery_foundry
+		}
+		add = var:zwfit_target_artillery_foundry
+		subtract = var:zwfit_b_artillery_foundry.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of munition_plant still missing versus the plan.
+zwfit_missing_munition_plant = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_munition_plant
+			has_variable = zwfit_target_munition_plant
+			exists = var:zwfit_b_munition_plant
+		}
+		add = var:zwfit_target_munition_plant
+		subtract = var:zwfit_b_munition_plant.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of rye_farm still missing versus the plan.
+zwfit_missing_rye_farm = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_rye_farm
+			has_variable = zwfit_target_rye_farm
+			exists = var:zwfit_b_rye_farm
+		}
+		add = var:zwfit_target_rye_farm
+		subtract = var:zwfit_b_rye_farm.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of wheat_farm still missing versus the plan.
+zwfit_missing_wheat_farm = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_wheat_farm
+			has_variable = zwfit_target_wheat_farm
+			exists = var:zwfit_b_wheat_farm
+		}
+		add = var:zwfit_target_wheat_farm
+		subtract = var:zwfit_b_wheat_farm.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of rice_farm still missing versus the plan.
+zwfit_missing_rice_farm = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_rice_farm
+			has_variable = zwfit_target_rice_farm
+			exists = var:zwfit_b_rice_farm
+		}
+		add = var:zwfit_target_rice_farm
+		subtract = var:zwfit_b_rice_farm.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of maize_farm still missing versus the plan.
+zwfit_missing_maize_farm = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_maize_farm
+			has_variable = zwfit_target_maize_farm
+			exists = var:zwfit_b_maize_farm
+		}
+		add = var:zwfit_target_maize_farm
+		subtract = var:zwfit_b_maize_farm.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of millet_farm still missing versus the plan.
+zwfit_missing_millet_farm = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_millet_farm
+			has_variable = zwfit_target_millet_farm
+			exists = var:zwfit_b_millet_farm
+		}
+		add = var:zwfit_target_millet_farm
+		subtract = var:zwfit_b_millet_farm.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of vineyard still missing versus the plan.
+zwfit_missing_vineyard = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_vineyard
+			has_variable = zwfit_target_vineyard
+			exists = var:zwfit_b_vineyard
+		}
+		add = var:zwfit_target_vineyard
+		subtract = var:zwfit_b_vineyard.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of livestock_ranch still missing versus the plan.
+zwfit_missing_livestock_ranch = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_livestock_ranch
+			has_variable = zwfit_target_livestock_ranch
+			exists = var:zwfit_b_livestock_ranch
+		}
+		add = var:zwfit_target_livestock_ranch
+		subtract = var:zwfit_b_livestock_ranch.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of coffee_plantation still missing versus the plan.
+zwfit_missing_coffee_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_coffee_plantation
+			has_variable = zwfit_target_coffee_plantation
+			exists = var:zwfit_b_coffee_plantation
+		}
+		add = var:zwfit_target_coffee_plantation
+		subtract = var:zwfit_b_coffee_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of cotton_plantation still missing versus the plan.
+zwfit_missing_cotton_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_cotton_plantation
+			has_variable = zwfit_target_cotton_plantation
+			exists = var:zwfit_b_cotton_plantation
+		}
+		add = var:zwfit_target_cotton_plantation
+		subtract = var:zwfit_b_cotton_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of dye_plantation still missing versus the plan.
+zwfit_missing_dye_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_dye_plantation
+			has_variable = zwfit_target_dye_plantation
+			exists = var:zwfit_b_dye_plantation
+		}
+		add = var:zwfit_target_dye_plantation
+		subtract = var:zwfit_b_dye_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of opium_plantation still missing versus the plan.
+zwfit_missing_opium_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_opium_plantation
+			has_variable = zwfit_target_opium_plantation
+			exists = var:zwfit_b_opium_plantation
+		}
+		add = var:zwfit_target_opium_plantation
+		subtract = var:zwfit_b_opium_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of tea_plantation still missing versus the plan.
+zwfit_missing_tea_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_tea_plantation
+			has_variable = zwfit_target_tea_plantation
+			exists = var:zwfit_b_tea_plantation
+		}
+		add = var:zwfit_target_tea_plantation
+		subtract = var:zwfit_b_tea_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of tobacco_plantation still missing versus the plan.
+zwfit_missing_tobacco_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_tobacco_plantation
+			has_variable = zwfit_target_tobacco_plantation
+			exists = var:zwfit_b_tobacco_plantation
+		}
+		add = var:zwfit_target_tobacco_plantation
+		subtract = var:zwfit_b_tobacco_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of sugar_plantation still missing versus the plan.
+zwfit_missing_sugar_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_sugar_plantation
+			has_variable = zwfit_target_sugar_plantation
+			exists = var:zwfit_b_sugar_plantation
+		}
+		add = var:zwfit_target_sugar_plantation
+		subtract = var:zwfit_b_sugar_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of banana_plantation still missing versus the plan.
+zwfit_missing_banana_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_banana_plantation
+			has_variable = zwfit_target_banana_plantation
+			exists = var:zwfit_b_banana_plantation
+		}
+		add = var:zwfit_target_banana_plantation
+		subtract = var:zwfit_b_banana_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of silk_plantation still missing versus the plan.
+zwfit_missing_silk_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_silk_plantation
+			has_variable = zwfit_target_silk_plantation
+			exists = var:zwfit_b_silk_plantation
+		}
+		add = var:zwfit_target_silk_plantation
+		subtract = var:zwfit_b_silk_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of rubber_plantation still missing versus the plan.
+zwfit_missing_rubber_plantation = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_rubber_plantation
+			has_variable = zwfit_target_rubber_plantation
+			exists = var:zwfit_b_rubber_plantation
+		}
+		add = var:zwfit_target_rubber_plantation
+		subtract = var:zwfit_b_rubber_plantation.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of coal_mine still missing versus the plan.
+zwfit_missing_coal_mine = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_coal_mine
+			has_variable = zwfit_target_coal_mine
+			exists = var:zwfit_b_coal_mine
+		}
+		add = var:zwfit_target_coal_mine
+		subtract = var:zwfit_b_coal_mine.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of iron_mine still missing versus the plan.
+zwfit_missing_iron_mine = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_iron_mine
+			has_variable = zwfit_target_iron_mine
+			exists = var:zwfit_b_iron_mine
+		}
+		add = var:zwfit_target_iron_mine
+		subtract = var:zwfit_b_iron_mine.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of lead_mine still missing versus the plan.
+zwfit_missing_lead_mine = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_lead_mine
+			has_variable = zwfit_target_lead_mine
+			exists = var:zwfit_b_lead_mine
+		}
+		add = var:zwfit_target_lead_mine
+		subtract = var:zwfit_b_lead_mine.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of sulfur_mine still missing versus the plan.
+zwfit_missing_sulfur_mine = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_sulfur_mine
+			has_variable = zwfit_target_sulfur_mine
+			exists = var:zwfit_b_sulfur_mine
+		}
+		add = var:zwfit_target_sulfur_mine
+		subtract = var:zwfit_b_sulfur_mine.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of gold_mine still missing versus the plan.
+zwfit_missing_gold_mine = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_gold_mine
+			has_variable = zwfit_target_gold_mine
+			exists = var:zwfit_b_gold_mine
+		}
+		add = var:zwfit_target_gold_mine
+		subtract = var:zwfit_b_gold_mine.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of logging_camp still missing versus the plan.
+zwfit_missing_logging_camp = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_logging_camp
+			has_variable = zwfit_target_logging_camp
+			exists = var:zwfit_b_logging_camp
+		}
+		add = var:zwfit_target_logging_camp
+		subtract = var:zwfit_b_logging_camp.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of fishing_wharf still missing versus the plan.
+zwfit_missing_fishing_wharf = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_fishing_wharf
+			has_variable = zwfit_target_fishing_wharf
+			exists = var:zwfit_b_fishing_wharf
+		}
+		add = var:zwfit_target_fishing_wharf
+		subtract = var:zwfit_b_fishing_wharf.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of whaling_station still missing versus the plan.
+zwfit_missing_whaling_station = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_whaling_station
+			has_variable = zwfit_target_whaling_station
+			exists = var:zwfit_b_whaling_station
+		}
+		add = var:zwfit_target_whaling_station
+		subtract = var:zwfit_b_whaling_station.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of oil_rig still missing versus the plan.
+zwfit_missing_oil_rig = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_oil_rig
+			has_variable = zwfit_target_oil_rig
+			exists = var:zwfit_b_oil_rig
+		}
+		add = var:zwfit_target_oil_rig
+		subtract = var:zwfit_b_oil_rig.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of art_academy still missing versus the plan.
+zwfit_missing_art_academy = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_art_academy
+			has_variable = zwfit_target_art_academy
+			exists = var:zwfit_b_art_academy
+		}
+		add = var:zwfit_target_art_academy
+		subtract = var:zwfit_b_art_academy.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: levels of port still missing versus the plan.
+zwfit_missing_port = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_port
+			has_variable = zwfit_target_port
+			exists = var:zwfit_b_port
+		}
+		add = var:zwfit_target_port
+		subtract = var:zwfit_b_port.level_after_queued_constructions
+		min = 0
+	}
+}
+
+# State scope: presses still planned in this state, all building types.
+zwfit_state_left = {
+	value = 0
+	if = { limit = { has_variable = zwfit_left_food_industry } add = var:zwfit_left_food_industry }
+	if = { limit = { has_variable = zwfit_left_textile_mill } add = var:zwfit_left_textile_mill }
+	if = { limit = { has_variable = zwfit_left_furniture_manufactory } add = var:zwfit_left_furniture_manufactory }
+	if = { limit = { has_variable = zwfit_left_glassworks } add = var:zwfit_left_glassworks }
+	if = { limit = { has_variable = zwfit_left_tooling_workshop } add = var:zwfit_left_tooling_workshop }
+	if = { limit = { has_variable = zwfit_left_paper_mill } add = var:zwfit_left_paper_mill }
+	if = { limit = { has_variable = zwfit_left_shipyard } add = var:zwfit_left_shipyard }
+	if = { limit = { has_variable = zwfit_left_chemical_plant } add = var:zwfit_left_chemical_plant }
+	if = { limit = { has_variable = zwfit_left_explosives_factory } add = var:zwfit_left_explosives_factory }
+	if = { limit = { has_variable = zwfit_left_synthetics_plant } add = var:zwfit_left_synthetics_plant }
+	if = { limit = { has_variable = zwfit_left_steel_mill } add = var:zwfit_left_steel_mill }
+	if = { limit = { has_variable = zwfit_left_motor_industry } add = var:zwfit_left_motor_industry }
+	if = { limit = { has_variable = zwfit_left_automotive_industry } add = var:zwfit_left_automotive_industry }
+	if = { limit = { has_variable = zwfit_left_electrics_industry } add = var:zwfit_left_electrics_industry }
+	if = { limit = { has_variable = zwfit_left_arms_industry } add = var:zwfit_left_arms_industry }
+	if = { limit = { has_variable = zwfit_left_artillery_foundry } add = var:zwfit_left_artillery_foundry }
+	if = { limit = { has_variable = zwfit_left_munition_plant } add = var:zwfit_left_munition_plant }
+	if = { limit = { has_variable = zwfit_left_rye_farm } add = var:zwfit_left_rye_farm }
+	if = { limit = { has_variable = zwfit_left_wheat_farm } add = var:zwfit_left_wheat_farm }
+	if = { limit = { has_variable = zwfit_left_rice_farm } add = var:zwfit_left_rice_farm }
+	if = { limit = { has_variable = zwfit_left_maize_farm } add = var:zwfit_left_maize_farm }
+	if = { limit = { has_variable = zwfit_left_millet_farm } add = var:zwfit_left_millet_farm }
+	if = { limit = { has_variable = zwfit_left_vineyard } add = var:zwfit_left_vineyard }
+	if = { limit = { has_variable = zwfit_left_livestock_ranch } add = var:zwfit_left_livestock_ranch }
+	if = { limit = { has_variable = zwfit_left_coffee_plantation } add = var:zwfit_left_coffee_plantation }
+	if = { limit = { has_variable = zwfit_left_cotton_plantation } add = var:zwfit_left_cotton_plantation }
+	if = { limit = { has_variable = zwfit_left_dye_plantation } add = var:zwfit_left_dye_plantation }
+	if = { limit = { has_variable = zwfit_left_opium_plantation } add = var:zwfit_left_opium_plantation }
+	if = { limit = { has_variable = zwfit_left_tea_plantation } add = var:zwfit_left_tea_plantation }
+	if = { limit = { has_variable = zwfit_left_tobacco_plantation } add = var:zwfit_left_tobacco_plantation }
+	if = { limit = { has_variable = zwfit_left_sugar_plantation } add = var:zwfit_left_sugar_plantation }
+	if = { limit = { has_variable = zwfit_left_banana_plantation } add = var:zwfit_left_banana_plantation }
+	if = { limit = { has_variable = zwfit_left_silk_plantation } add = var:zwfit_left_silk_plantation }
+	if = { limit = { has_variable = zwfit_left_rubber_plantation } add = var:zwfit_left_rubber_plantation }
+	if = { limit = { has_variable = zwfit_left_coal_mine } add = var:zwfit_left_coal_mine }
+	if = { limit = { has_variable = zwfit_left_iron_mine } add = var:zwfit_left_iron_mine }
+	if = { limit = { has_variable = zwfit_left_lead_mine } add = var:zwfit_left_lead_mine }
+	if = { limit = { has_variable = zwfit_left_sulfur_mine } add = var:zwfit_left_sulfur_mine }
+	if = { limit = { has_variable = zwfit_left_gold_mine } add = var:zwfit_left_gold_mine }
+	if = { limit = { has_variable = zwfit_left_logging_camp } add = var:zwfit_left_logging_camp }
+	if = { limit = { has_variable = zwfit_left_fishing_wharf } add = var:zwfit_left_fishing_wharf }
+	if = { limit = { has_variable = zwfit_left_whaling_station } add = var:zwfit_left_whaling_station }
+	if = { limit = { has_variable = zwfit_left_oil_rig } add = var:zwfit_left_oil_rig }
+	if = { limit = { has_variable = zwfit_left_art_academy } add = var:zwfit_left_art_academy }
+	if = { limit = { has_variable = zwfit_left_port } add = var:zwfit_left_port }
+}
+
+# Country scope: the one-button setting. 0 off, 1 domestic only, 2 subjects only, 3 my market,
+# 4 outside my market, 5 everywhere. Older saves without zwfit_set map from zwfit_mode.
+zwfit_combo = {
+	value = 0
+	if = {
+		limit = { has_variable = zwfit_set }
+		value = var:zwfit_set
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_variable = zw_var_expand_building
+				zwfit_mode >= 1
+			}
+		}
+		value = 1
+		add = zwfit_mode
+	}
+}
+
+# Country scope: foreign investment scope. 0 = off, 1 = my subjects, 2 = my market,
+# 3 = outside my market, 4 = everywhere.
+zwfit_mode = {
+	value = 0
+	if = {
+		limit = { has_variable = zwfit_mode }
+		value = var:zwfit_mode
+	}
+}
+
+# Country scope: 1 while the government construction queue is shorter than the size
+# Supply Chain Semi-Auto Builder wants (zw_value_scsab_wanted_construction_num), else 0.
+zwfit_queue_room = {
+	value = 0
+	if = {
+		limit = { has_variable = zwfit_gui_queue }
+		if = {
+			limit = { var:zwfit_gui_queue < zw_value_scsab_wanted_construction_num }
+			value = 1
+		}
+	}
+	else_if = {
+		limit = {
+			construction_queue_num_queued_government_levels < { value = zw_value_scsab_wanted_construction_num }
+		}
+		value = 1
+	}
+}
+
+# Country scope: total presses still planned across every foreign state (for the JE text).
+zwfit_total_missing = {
+	value = 0
+	every_country = {
+		limit = { NOT = { this = root } }
+		every_scope_state = {
+			limit = { has_variable = zwfit_any }
+			add = zwfit_state_left
+		}
+	}
+}

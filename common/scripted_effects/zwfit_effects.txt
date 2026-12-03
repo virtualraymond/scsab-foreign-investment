@@ -1,0 +1,2031 @@
+﻿# Root = the player's country.
+# Replaces Supply Chain Semi-Auto Builder's monthly expansion step with one planner that ranks
+# domestic and foreign buildings together (SCSAB's filters, ordering and levels formula).
+# Domestic levels are queued directly. Foreign levels are only marked on the state (per
+# building type); the HUD widget (gui/0000_zwfit_hud.gui) then presses the game's own expand
+# button as the player until the marked levels are queued or the queue reaches the target.
+
+# State scope.
+zwfit_clear_state = {
+	if = { limit = { has_variable = zwfit_left_food_industry } remove_variable = zwfit_left_food_industry }
+	if = { limit = { has_variable = zwfit_why_food_industry } remove_variable = zwfit_why_food_industry }
+	if = { limit = { has_variable = zwfit_target_food_industry } remove_variable = zwfit_target_food_industry }
+	if = { limit = { has_variable = zwfit_b_food_industry } remove_variable = zwfit_b_food_industry }
+	if = { limit = { has_variable = zwfit_left_textile_mill } remove_variable = zwfit_left_textile_mill }
+	if = { limit = { has_variable = zwfit_why_textile_mill } remove_variable = zwfit_why_textile_mill }
+	if = { limit = { has_variable = zwfit_target_textile_mill } remove_variable = zwfit_target_textile_mill }
+	if = { limit = { has_variable = zwfit_b_textile_mill } remove_variable = zwfit_b_textile_mill }
+	if = { limit = { has_variable = zwfit_left_furniture_manufactory } remove_variable = zwfit_left_furniture_manufactory }
+	if = { limit = { has_variable = zwfit_why_furniture_manufactory } remove_variable = zwfit_why_furniture_manufactory }
+	if = { limit = { has_variable = zwfit_target_furniture_manufactory } remove_variable = zwfit_target_furniture_manufactory }
+	if = { limit = { has_variable = zwfit_b_furniture_manufactory } remove_variable = zwfit_b_furniture_manufactory }
+	if = { limit = { has_variable = zwfit_left_glassworks } remove_variable = zwfit_left_glassworks }
+	if = { limit = { has_variable = zwfit_why_glassworks } remove_variable = zwfit_why_glassworks }
+	if = { limit = { has_variable = zwfit_target_glassworks } remove_variable = zwfit_target_glassworks }
+	if = { limit = { has_variable = zwfit_b_glassworks } remove_variable = zwfit_b_glassworks }
+	if = { limit = { has_variable = zwfit_left_tooling_workshop } remove_variable = zwfit_left_tooling_workshop }
+	if = { limit = { has_variable = zwfit_why_tooling_workshop } remove_variable = zwfit_why_tooling_workshop }
+	if = { limit = { has_variable = zwfit_target_tooling_workshop } remove_variable = zwfit_target_tooling_workshop }
+	if = { limit = { has_variable = zwfit_b_tooling_workshop } remove_variable = zwfit_b_tooling_workshop }
+	if = { limit = { has_variable = zwfit_left_paper_mill } remove_variable = zwfit_left_paper_mill }
+	if = { limit = { has_variable = zwfit_why_paper_mill } remove_variable = zwfit_why_paper_mill }
+	if = { limit = { has_variable = zwfit_target_paper_mill } remove_variable = zwfit_target_paper_mill }
+	if = { limit = { has_variable = zwfit_b_paper_mill } remove_variable = zwfit_b_paper_mill }
+	if = { limit = { has_variable = zwfit_left_shipyard } remove_variable = zwfit_left_shipyard }
+	if = { limit = { has_variable = zwfit_why_shipyard } remove_variable = zwfit_why_shipyard }
+	if = { limit = { has_variable = zwfit_target_shipyard } remove_variable = zwfit_target_shipyard }
+	if = { limit = { has_variable = zwfit_b_shipyard } remove_variable = zwfit_b_shipyard }
+	if = { limit = { has_variable = zwfit_left_chemical_plant } remove_variable = zwfit_left_chemical_plant }
+	if = { limit = { has_variable = zwfit_why_chemical_plant } remove_variable = zwfit_why_chemical_plant }
+	if = { limit = { has_variable = zwfit_target_chemical_plant } remove_variable = zwfit_target_chemical_plant }
+	if = { limit = { has_variable = zwfit_b_chemical_plant } remove_variable = zwfit_b_chemical_plant }
+	if = { limit = { has_variable = zwfit_left_explosives_factory } remove_variable = zwfit_left_explosives_factory }
+	if = { limit = { has_variable = zwfit_why_explosives_factory } remove_variable = zwfit_why_explosives_factory }
+	if = { limit = { has_variable = zwfit_target_explosives_factory } remove_variable = zwfit_target_explosives_factory }
+	if = { limit = { has_variable = zwfit_b_explosives_factory } remove_variable = zwfit_b_explosives_factory }
+	if = { limit = { has_variable = zwfit_left_synthetics_plant } remove_variable = zwfit_left_synthetics_plant }
+	if = { limit = { has_variable = zwfit_why_synthetics_plant } remove_variable = zwfit_why_synthetics_plant }
+	if = { limit = { has_variable = zwfit_target_synthetics_plant } remove_variable = zwfit_target_synthetics_plant }
+	if = { limit = { has_variable = zwfit_b_synthetics_plant } remove_variable = zwfit_b_synthetics_plant }
+	if = { limit = { has_variable = zwfit_left_steel_mill } remove_variable = zwfit_left_steel_mill }
+	if = { limit = { has_variable = zwfit_why_steel_mill } remove_variable = zwfit_why_steel_mill }
+	if = { limit = { has_variable = zwfit_target_steel_mill } remove_variable = zwfit_target_steel_mill }
+	if = { limit = { has_variable = zwfit_b_steel_mill } remove_variable = zwfit_b_steel_mill }
+	if = { limit = { has_variable = zwfit_left_motor_industry } remove_variable = zwfit_left_motor_industry }
+	if = { limit = { has_variable = zwfit_why_motor_industry } remove_variable = zwfit_why_motor_industry }
+	if = { limit = { has_variable = zwfit_target_motor_industry } remove_variable = zwfit_target_motor_industry }
+	if = { limit = { has_variable = zwfit_b_motor_industry } remove_variable = zwfit_b_motor_industry }
+	if = { limit = { has_variable = zwfit_left_automotive_industry } remove_variable = zwfit_left_automotive_industry }
+	if = { limit = { has_variable = zwfit_why_automotive_industry } remove_variable = zwfit_why_automotive_industry }
+	if = { limit = { has_variable = zwfit_target_automotive_industry } remove_variable = zwfit_target_automotive_industry }
+	if = { limit = { has_variable = zwfit_b_automotive_industry } remove_variable = zwfit_b_automotive_industry }
+	if = { limit = { has_variable = zwfit_left_electrics_industry } remove_variable = zwfit_left_electrics_industry }
+	if = { limit = { has_variable = zwfit_why_electrics_industry } remove_variable = zwfit_why_electrics_industry }
+	if = { limit = { has_variable = zwfit_target_electrics_industry } remove_variable = zwfit_target_electrics_industry }
+	if = { limit = { has_variable = zwfit_b_electrics_industry } remove_variable = zwfit_b_electrics_industry }
+	if = { limit = { has_variable = zwfit_left_arms_industry } remove_variable = zwfit_left_arms_industry }
+	if = { limit = { has_variable = zwfit_why_arms_industry } remove_variable = zwfit_why_arms_industry }
+	if = { limit = { has_variable = zwfit_target_arms_industry } remove_variable = zwfit_target_arms_industry }
+	if = { limit = { has_variable = zwfit_b_arms_industry } remove_variable = zwfit_b_arms_industry }
+	if = { limit = { has_variable = zwfit_left_artillery_foundry } remove_variable = zwfit_left_artillery_foundry }
+	if = { limit = { has_variable = zwfit_why_artillery_foundry } remove_variable = zwfit_why_artillery_foundry }
+	if = { limit = { has_variable = zwfit_target_artillery_foundry } remove_variable = zwfit_target_artillery_foundry }
+	if = { limit = { has_variable = zwfit_b_artillery_foundry } remove_variable = zwfit_b_artillery_foundry }
+	if = { limit = { has_variable = zwfit_left_munition_plant } remove_variable = zwfit_left_munition_plant }
+	if = { limit = { has_variable = zwfit_why_munition_plant } remove_variable = zwfit_why_munition_plant }
+	if = { limit = { has_variable = zwfit_target_munition_plant } remove_variable = zwfit_target_munition_plant }
+	if = { limit = { has_variable = zwfit_b_munition_plant } remove_variable = zwfit_b_munition_plant }
+	if = { limit = { has_variable = zwfit_left_rye_farm } remove_variable = zwfit_left_rye_farm }
+	if = { limit = { has_variable = zwfit_why_rye_farm } remove_variable = zwfit_why_rye_farm }
+	if = { limit = { has_variable = zwfit_target_rye_farm } remove_variable = zwfit_target_rye_farm }
+	if = { limit = { has_variable = zwfit_b_rye_farm } remove_variable = zwfit_b_rye_farm }
+	if = { limit = { has_variable = zwfit_left_wheat_farm } remove_variable = zwfit_left_wheat_farm }
+	if = { limit = { has_variable = zwfit_why_wheat_farm } remove_variable = zwfit_why_wheat_farm }
+	if = { limit = { has_variable = zwfit_target_wheat_farm } remove_variable = zwfit_target_wheat_farm }
+	if = { limit = { has_variable = zwfit_b_wheat_farm } remove_variable = zwfit_b_wheat_farm }
+	if = { limit = { has_variable = zwfit_left_rice_farm } remove_variable = zwfit_left_rice_farm }
+	if = { limit = { has_variable = zwfit_why_rice_farm } remove_variable = zwfit_why_rice_farm }
+	if = { limit = { has_variable = zwfit_target_rice_farm } remove_variable = zwfit_target_rice_farm }
+	if = { limit = { has_variable = zwfit_b_rice_farm } remove_variable = zwfit_b_rice_farm }
+	if = { limit = { has_variable = zwfit_left_maize_farm } remove_variable = zwfit_left_maize_farm }
+	if = { limit = { has_variable = zwfit_why_maize_farm } remove_variable = zwfit_why_maize_farm }
+	if = { limit = { has_variable = zwfit_target_maize_farm } remove_variable = zwfit_target_maize_farm }
+	if = { limit = { has_variable = zwfit_b_maize_farm } remove_variable = zwfit_b_maize_farm }
+	if = { limit = { has_variable = zwfit_left_millet_farm } remove_variable = zwfit_left_millet_farm }
+	if = { limit = { has_variable = zwfit_why_millet_farm } remove_variable = zwfit_why_millet_farm }
+	if = { limit = { has_variable = zwfit_target_millet_farm } remove_variable = zwfit_target_millet_farm }
+	if = { limit = { has_variable = zwfit_b_millet_farm } remove_variable = zwfit_b_millet_farm }
+	if = { limit = { has_variable = zwfit_left_vineyard } remove_variable = zwfit_left_vineyard }
+	if = { limit = { has_variable = zwfit_why_vineyard } remove_variable = zwfit_why_vineyard }
+	if = { limit = { has_variable = zwfit_target_vineyard } remove_variable = zwfit_target_vineyard }
+	if = { limit = { has_variable = zwfit_b_vineyard } remove_variable = zwfit_b_vineyard }
+	if = { limit = { has_variable = zwfit_left_livestock_ranch } remove_variable = zwfit_left_livestock_ranch }
+	if = { limit = { has_variable = zwfit_why_livestock_ranch } remove_variable = zwfit_why_livestock_ranch }
+	if = { limit = { has_variable = zwfit_target_livestock_ranch } remove_variable = zwfit_target_livestock_ranch }
+	if = { limit = { has_variable = zwfit_b_livestock_ranch } remove_variable = zwfit_b_livestock_ranch }
+	if = { limit = { has_variable = zwfit_left_coffee_plantation } remove_variable = zwfit_left_coffee_plantation }
+	if = { limit = { has_variable = zwfit_why_coffee_plantation } remove_variable = zwfit_why_coffee_plantation }
+	if = { limit = { has_variable = zwfit_target_coffee_plantation } remove_variable = zwfit_target_coffee_plantation }
+	if = { limit = { has_variable = zwfit_b_coffee_plantation } remove_variable = zwfit_b_coffee_plantation }
+	if = { limit = { has_variable = zwfit_left_cotton_plantation } remove_variable = zwfit_left_cotton_plantation }
+	if = { limit = { has_variable = zwfit_why_cotton_plantation } remove_variable = zwfit_why_cotton_plantation }
+	if = { limit = { has_variable = zwfit_target_cotton_plantation } remove_variable = zwfit_target_cotton_plantation }
+	if = { limit = { has_variable = zwfit_b_cotton_plantation } remove_variable = zwfit_b_cotton_plantation }
+	if = { limit = { has_variable = zwfit_left_dye_plantation } remove_variable = zwfit_left_dye_plantation }
+	if = { limit = { has_variable = zwfit_why_dye_plantation } remove_variable = zwfit_why_dye_plantation }
+	if = { limit = { has_variable = zwfit_target_dye_plantation } remove_variable = zwfit_target_dye_plantation }
+	if = { limit = { has_variable = zwfit_b_dye_plantation } remove_variable = zwfit_b_dye_plantation }
+	if = { limit = { has_variable = zwfit_left_opium_plantation } remove_variable = zwfit_left_opium_plantation }
+	if = { limit = { has_variable = zwfit_why_opium_plantation } remove_variable = zwfit_why_opium_plantation }
+	if = { limit = { has_variable = zwfit_target_opium_plantation } remove_variable = zwfit_target_opium_plantation }
+	if = { limit = { has_variable = zwfit_b_opium_plantation } remove_variable = zwfit_b_opium_plantation }
+	if = { limit = { has_variable = zwfit_left_tea_plantation } remove_variable = zwfit_left_tea_plantation }
+	if = { limit = { has_variable = zwfit_why_tea_plantation } remove_variable = zwfit_why_tea_plantation }
+	if = { limit = { has_variable = zwfit_target_tea_plantation } remove_variable = zwfit_target_tea_plantation }
+	if = { limit = { has_variable = zwfit_b_tea_plantation } remove_variable = zwfit_b_tea_plantation }
+	if = { limit = { has_variable = zwfit_left_tobacco_plantation } remove_variable = zwfit_left_tobacco_plantation }
+	if = { limit = { has_variable = zwfit_why_tobacco_plantation } remove_variable = zwfit_why_tobacco_plantation }
+	if = { limit = { has_variable = zwfit_target_tobacco_plantation } remove_variable = zwfit_target_tobacco_plantation }
+	if = { limit = { has_variable = zwfit_b_tobacco_plantation } remove_variable = zwfit_b_tobacco_plantation }
+	if = { limit = { has_variable = zwfit_left_sugar_plantation } remove_variable = zwfit_left_sugar_plantation }
+	if = { limit = { has_variable = zwfit_why_sugar_plantation } remove_variable = zwfit_why_sugar_plantation }
+	if = { limit = { has_variable = zwfit_target_sugar_plantation } remove_variable = zwfit_target_sugar_plantation }
+	if = { limit = { has_variable = zwfit_b_sugar_plantation } remove_variable = zwfit_b_sugar_plantation }
+	if = { limit = { has_variable = zwfit_left_banana_plantation } remove_variable = zwfit_left_banana_plantation }
+	if = { limit = { has_variable = zwfit_why_banana_plantation } remove_variable = zwfit_why_banana_plantation }
+	if = { limit = { has_variable = zwfit_target_banana_plantation } remove_variable = zwfit_target_banana_plantation }
+	if = { limit = { has_variable = zwfit_b_banana_plantation } remove_variable = zwfit_b_banana_plantation }
+	if = { limit = { has_variable = zwfit_left_silk_plantation } remove_variable = zwfit_left_silk_plantation }
+	if = { limit = { has_variable = zwfit_why_silk_plantation } remove_variable = zwfit_why_silk_plantation }
+	if = { limit = { has_variable = zwfit_target_silk_plantation } remove_variable = zwfit_target_silk_plantation }
+	if = { limit = { has_variable = zwfit_b_silk_plantation } remove_variable = zwfit_b_silk_plantation }
+	if = { limit = { has_variable = zwfit_left_rubber_plantation } remove_variable = zwfit_left_rubber_plantation }
+	if = { limit = { has_variable = zwfit_why_rubber_plantation } remove_variable = zwfit_why_rubber_plantation }
+	if = { limit = { has_variable = zwfit_target_rubber_plantation } remove_variable = zwfit_target_rubber_plantation }
+	if = { limit = { has_variable = zwfit_b_rubber_plantation } remove_variable = zwfit_b_rubber_plantation }
+	if = { limit = { has_variable = zwfit_left_coal_mine } remove_variable = zwfit_left_coal_mine }
+	if = { limit = { has_variable = zwfit_why_coal_mine } remove_variable = zwfit_why_coal_mine }
+	if = { limit = { has_variable = zwfit_target_coal_mine } remove_variable = zwfit_target_coal_mine }
+	if = { limit = { has_variable = zwfit_b_coal_mine } remove_variable = zwfit_b_coal_mine }
+	if = { limit = { has_variable = zwfit_left_iron_mine } remove_variable = zwfit_left_iron_mine }
+	if = { limit = { has_variable = zwfit_why_iron_mine } remove_variable = zwfit_why_iron_mine }
+	if = { limit = { has_variable = zwfit_target_iron_mine } remove_variable = zwfit_target_iron_mine }
+	if = { limit = { has_variable = zwfit_b_iron_mine } remove_variable = zwfit_b_iron_mine }
+	if = { limit = { has_variable = zwfit_left_lead_mine } remove_variable = zwfit_left_lead_mine }
+	if = { limit = { has_variable = zwfit_why_lead_mine } remove_variable = zwfit_why_lead_mine }
+	if = { limit = { has_variable = zwfit_target_lead_mine } remove_variable = zwfit_target_lead_mine }
+	if = { limit = { has_variable = zwfit_b_lead_mine } remove_variable = zwfit_b_lead_mine }
+	if = { limit = { has_variable = zwfit_left_sulfur_mine } remove_variable = zwfit_left_sulfur_mine }
+	if = { limit = { has_variable = zwfit_why_sulfur_mine } remove_variable = zwfit_why_sulfur_mine }
+	if = { limit = { has_variable = zwfit_target_sulfur_mine } remove_variable = zwfit_target_sulfur_mine }
+	if = { limit = { has_variable = zwfit_b_sulfur_mine } remove_variable = zwfit_b_sulfur_mine }
+	if = { limit = { has_variable = zwfit_left_gold_mine } remove_variable = zwfit_left_gold_mine }
+	if = { limit = { has_variable = zwfit_why_gold_mine } remove_variable = zwfit_why_gold_mine }
+	if = { limit = { has_variable = zwfit_target_gold_mine } remove_variable = zwfit_target_gold_mine }
+	if = { limit = { has_variable = zwfit_b_gold_mine } remove_variable = zwfit_b_gold_mine }
+	if = { limit = { has_variable = zwfit_left_logging_camp } remove_variable = zwfit_left_logging_camp }
+	if = { limit = { has_variable = zwfit_why_logging_camp } remove_variable = zwfit_why_logging_camp }
+	if = { limit = { has_variable = zwfit_target_logging_camp } remove_variable = zwfit_target_logging_camp }
+	if = { limit = { has_variable = zwfit_b_logging_camp } remove_variable = zwfit_b_logging_camp }
+	if = { limit = { has_variable = zwfit_left_fishing_wharf } remove_variable = zwfit_left_fishing_wharf }
+	if = { limit = { has_variable = zwfit_why_fishing_wharf } remove_variable = zwfit_why_fishing_wharf }
+	if = { limit = { has_variable = zwfit_target_fishing_wharf } remove_variable = zwfit_target_fishing_wharf }
+	if = { limit = { has_variable = zwfit_b_fishing_wharf } remove_variable = zwfit_b_fishing_wharf }
+	if = { limit = { has_variable = zwfit_left_whaling_station } remove_variable = zwfit_left_whaling_station }
+	if = { limit = { has_variable = zwfit_why_whaling_station } remove_variable = zwfit_why_whaling_station }
+	if = { limit = { has_variable = zwfit_target_whaling_station } remove_variable = zwfit_target_whaling_station }
+	if = { limit = { has_variable = zwfit_b_whaling_station } remove_variable = zwfit_b_whaling_station }
+	if = { limit = { has_variable = zwfit_left_oil_rig } remove_variable = zwfit_left_oil_rig }
+	if = { limit = { has_variable = zwfit_why_oil_rig } remove_variable = zwfit_why_oil_rig }
+	if = { limit = { has_variable = zwfit_target_oil_rig } remove_variable = zwfit_target_oil_rig }
+	if = { limit = { has_variable = zwfit_b_oil_rig } remove_variable = zwfit_b_oil_rig }
+	if = { limit = { has_variable = zwfit_left_art_academy } remove_variable = zwfit_left_art_academy }
+	if = { limit = { has_variable = zwfit_why_art_academy } remove_variable = zwfit_why_art_academy }
+	if = { limit = { has_variable = zwfit_target_art_academy } remove_variable = zwfit_target_art_academy }
+	if = { limit = { has_variable = zwfit_b_art_academy } remove_variable = zwfit_b_art_academy }
+	if = { limit = { has_variable = zwfit_left_port } remove_variable = zwfit_left_port }
+	if = { limit = { has_variable = zwfit_why_port } remove_variable = zwfit_why_port }
+	if = { limit = { has_variable = zwfit_target_port } remove_variable = zwfit_target_port }
+	if = { limit = { has_variable = zwfit_b_port } remove_variable = zwfit_b_port }
+	if = { limit = { has_variable = zwfit_any } remove_variable = zwfit_any }
+	if = { limit = { has_variable = zwfit_slotted } remove_variable = zwfit_slotted }
+}
+
+zwfit_clear = {
+	every_country = {
+		limit = { has_variable = zwfit_refused }
+		remove_variable = zwfit_refused
+	}
+	if = { limit = { has_variable = zwfit_slot_1 } remove_variable = zwfit_slot_1 }
+	if = { limit = { has_variable = zwfit_slot_2 } remove_variable = zwfit_slot_2 }
+	if = { limit = { has_variable = zwfit_slot_3 } remove_variable = zwfit_slot_3 }
+	if = { limit = { has_variable = zwfit_slot_4 } remove_variable = zwfit_slot_4 }
+	if = { limit = { has_variable = zwfit_slot_5 } remove_variable = zwfit_slot_5 }
+	if = { limit = { has_variable = zwfit_slot_6 } remove_variable = zwfit_slot_6 }
+	if = { limit = { has_variable = zwfit_slot_7 } remove_variable = zwfit_slot_7 }
+	if = { limit = { has_variable = zwfit_slot_8 } remove_variable = zwfit_slot_8 }
+	if = { limit = { has_variable = zwfit_slot_9 } remove_variable = zwfit_slot_9 }
+	if = { limit = { has_variable = zwfit_slot_10 } remove_variable = zwfit_slot_10 }
+	if = { limit = { has_variable = zwfit_slot_11 } remove_variable = zwfit_slot_11 }
+	if = { limit = { has_variable = zwfit_slot_12 } remove_variable = zwfit_slot_12 }
+	if = { limit = { has_variable = zwfit_slot_13 } remove_variable = zwfit_slot_13 }
+	if = { limit = { has_variable = zwfit_slot_14 } remove_variable = zwfit_slot_14 }
+	if = { limit = { has_variable = zwfit_slot_15 } remove_variable = zwfit_slot_15 }
+	if = { limit = { has_variable = zwfit_slot_16 } remove_variable = zwfit_slot_16 }
+	every_country = {
+		limit = { NOT = { this = root } }
+		every_scope_state = {
+			limit = { has_variable = zwfit_any }
+			zwfit_clear_state = yes
+		}
+	}
+}
+
+# Country scope. 0 = foreign off, 1 = my market, 2 = everywhere.
+# (zwfit_mode is a script value, see zwfit_values.txt: 0 off, 1 my subjects, 2 my market, 3 everywhere)
+
+# One planner for domestic AND foreign expansion. Replaces Supply Chain Semi-Auto Builder's
+# own step (called once a month from its journal entry's pulse), so both halves share one
+# ranking and one queue budget instead of racing each other.
+# Requires scope:zw_scope_wanted_construction_num, which SCSAB's pulse sets.
+REPLACE:zw_effect_scsab_expand_building = {
+	# one button: any setting other than Off means domestic expansion (SCSAB's toggle) is on.
+	# Older saves could have foreign on with SCSAB's toggle off; turn the toggle on for them.
+	if = {
+		limit = {
+			zwfit_mode >= 1
+			NOT = { has_variable = zw_var_expand_building }
+		}
+		set_variable = { name = zw_var_expand_building value = 0 }
+	}
+	# saves from before the six settings: store the setting the button shows
+	if = {
+		limit = {
+			NOT = { has_variable = zwfit_set }
+			zwfit_combo >= 1
+		}
+		set_variable = { name = zwfit_set value = zwfit_combo }
+		if = {
+			limit = { OR = { zwfit_combo = 2 zwfit_combo = 4 } }
+			set_variable = zwfit_nodom
+		}
+	}
+	if = {
+		limit = { has_variable = zw_var_expand_building }
+		# Last month's unfinished foreign plans are dropped and planned again from scratch.
+		zwfit_clear = yes
+
+		set_local_variable = { name = zwfit_wanted value = { value = scope:zw_scope_wanted_construction_num } }
+		# Queue budget left = wanted - queued government levels, rounded up. The queue count is
+		# only available as a comparison trigger, so count up until the comparison fails.
+		# The script queue count leaves out levels you invest abroad, so prefer the count the
+		# HUD copies from the game's own construction queue (var zwfit_gui_queue).
+		set_local_variable = { name = zwfit_room value = 0 }
+		if = {
+			limit = { has_variable = zwfit_gui_queue }
+			set_local_variable = {
+				name = zwfit_room
+				value = {
+					value = local_var:zwfit_wanted
+					subtract = var:zwfit_gui_queue
+					min = 0
+					floor = yes
+				}
+			}
+		}
+		else = {
+			while = {
+				limit = {
+					construction_queue_num_queued_government_levels < {
+						value = local_var:zwfit_wanted
+						subtract = local_var:zwfit_room
+					}
+				}
+				change_local_variable = { name = zwfit_room add = 1 }
+			}
+		}
+
+		set_local_variable = { name = zwfit_room0 value = local_var:zwfit_room }
+		set_local_variable = { name = zwfit_ndomc value = 0 }
+		set_local_variable = { name = zwfit_nforc value = 0 }
+		set_local_variable = { name = zwfit_ndom value = 0 }
+		set_local_variable = { name = zwfit_nfor value = 0 }
+
+		# --- domestic candidates: exactly zw_effect_scsab_expand_building_sub's filter
+		# (left out for the Subjects only and Outside my market settings)
+		if = {
+			limit = {
+				has_variable = zw_var_expand_building
+				NOT = { has_variable = zwfit_nodom }
+			}
+			every_scope_building = {
+				limit = {
+					zw_trigger_scsab_building_type = yes
+					occupancy >= 0.95
+					weekly_profit > 0
+					can_queue_building_levels = 1
+					state = {
+						trigger_if = {
+							limit = { exists = root.var:zw_var_develop_incorporated_states }
+							is_incorporated = yes
+						}
+						trigger_if = {
+							limit = { exists = root.var:zw_var_labor_threshold }
+							zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+						}
+					}
+				}
+				add_to_temporary_list = zwfit_cands
+				set_local_variable = { name = zwfit_found value = 1 }
+				change_local_variable = { name = zwfit_ndomc add = 1 }
+			}
+		}
+
+		# --- foreign candidates: same rules as domestic (no ownership requirement, like SCSAB)
+		if = {
+			limit = { zwfit_mode >= 1 }
+			# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
+			# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
+			clear_variable_list = zwfit_ctry
+			every_country = {
+				limit = {
+					NOT = { this = root }
+					any_scope_building = { zwfit_supported_type = yes }
+				}
+				save_scope_as = zwfit_c
+				root = { add_to_variable_list = { name = zwfit_ctry target = scope:zwfit_c } }
+			}
+			every_country = {
+				limit = {
+					NOT = { this = root }
+					# mode 1 = my subjects only
+					trigger_if = {
+						limit = { root = { zwfit_mode = 1 } }
+						is_direct_subject_of = root
+					}
+					# only countries where the game lets you invest: same market, your subject, or a
+					# foreign investment rights treaty in your favour, or same power bloc. The HUD also checks
+					# the game's own expand-button validity before every press.
+					OR = {
+						# the game itself says you may invest here (checked by the HUD)
+						has_variable = zwfit_rights
+						# not checked yet: fall back to the script's own guess
+						AND = {
+							NOT = { has_variable = zwfit_rchk }
+							OR = {
+								market = root.market
+								is_direct_subject_of = root
+								any_scope_treaty = {
+									binds = root
+									any_scope_article = {
+										has_type = foreign_investment_rights
+										source_country = root
+									}
+								}
+								is_in_same_power_bloc = root
+							}
+						}
+					}
+				}
+				every_scope_building = {
+					limit = {
+						zwfit_supported_type = yes
+						trigger_if = {
+							limit = { root = { has_variable = zw_var_expand_building } }
+							zw_trigger_scsab_building_type = yes
+						}
+						occupancy >= 0.95
+						weekly_profit > 0
+						can_queue_building_levels = 1
+						state = {
+							# mode 2 = my market only; subjects and everywhere may be outside it
+							trigger_if = {
+								limit = { root = { zwfit_mode = 2 } }
+								market = root.market
+							}
+							# mode 3 = only states outside my market (subjects there included)
+							trigger_if = {
+								limit = { root = { zwfit_mode = 3 } }
+								NOT = { market = root.market }
+							}
+							trigger_if = {
+								limit = { exists = root.var:zw_var_labor_threshold }
+								zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+							}
+						}
+					}
+					add_to_temporary_list = zwfit_cands
+					set_local_variable = { name = zwfit_found value = 1 }
+					change_local_variable = { name = zwfit_nforc add = 1 }
+				}
+			}
+		}
+
+		# --- one ranking over all pools: SCSAB's own order (profit per level), no foreign bias
+		if = {
+			limit = { has_local_variable = zwfit_found }
+			ordered_in_list = {
+				list = zwfit_cands
+				order_by = {
+					value = weekly_profit
+					divide = level
+					multiply = {
+						add = 1
+						add = state.modifier:state_construction_mult
+					}
+					if = {
+						limit = {
+							OR = {
+								is_under_construction = yes
+								state.market_access < 1
+								building_has_goods_shortage = yes
+							}
+						}
+						subtract = 1000
+					}
+				}
+				min = 0
+				max = local_var:zwfit_wanted
+				check_range_bounds = no
+				# spend the budget: each building takes at most what is left
+				if = {
+					limit = { local_var:zwfit_room >= 1 }
+					zwfit_calc_levels = yes
+					if = {
+						limit = { state = { owner = root } }
+							zwfit_queue_domestic = yes
+							change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+							set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+					}
+					else = {
+						zwfit_mark_building = yes
+						change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+						set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
+						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+					}
+					change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+				}
+			}
+			# extra passes: if budget is left (few candidates, small per-building counts), go
+			# down the same ranking again; each building's count shrinks as its queued levels grow
+			# pass 2
+			if = {
+				limit = { local_var:zwfit_room >= 1 }
+				ordered_in_list = {
+					list = zwfit_cands
+					order_by = {
+						value = weekly_profit
+						divide = level
+						multiply = {
+							add = 1
+							add = state.modifier:state_construction_mult
+						}
+						if = {
+							limit = {
+								OR = {
+									is_under_construction = yes
+									state.market_access < 1
+									building_has_goods_shortage = yes
+								}
+							}
+							subtract = 1000
+						}
+					}
+					min = 0
+					max = local_var:zwfit_wanted
+					check_range_bounds = no
+					# spend the budget: each building takes at most what is left
+					if = {
+						limit = { local_var:zwfit_room >= 1 }
+						zwfit_calc_levels = yes
+						if = {
+							limit = { state = { owner = root } }
+								zwfit_queue_domestic = yes
+								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+								set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
+								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						}
+						else = {
+							zwfit_mark_building = yes
+							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+							set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						}
+						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+					}
+				}
+			}
+			# pass 3
+			if = {
+				limit = { local_var:zwfit_room >= 1 }
+				ordered_in_list = {
+					list = zwfit_cands
+					order_by = {
+						value = weekly_profit
+						divide = level
+						multiply = {
+							add = 1
+							add = state.modifier:state_construction_mult
+						}
+						if = {
+							limit = {
+								OR = {
+									is_under_construction = yes
+									state.market_access < 1
+									building_has_goods_shortage = yes
+								}
+							}
+							subtract = 1000
+						}
+					}
+					min = 0
+					max = local_var:zwfit_wanted
+					check_range_bounds = no
+					# spend the budget: each building takes at most what is left
+					if = {
+						limit = { local_var:zwfit_room >= 1 }
+						zwfit_calc_levels = yes
+						if = {
+							limit = { state = { owner = root } }
+								zwfit_queue_domestic = yes
+								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+								set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
+								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						}
+						else = {
+							zwfit_mark_building = yes
+							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+							set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						}
+						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+					}
+				}
+			}
+		}
+		# last-run report for the status text
+		set_variable = { name = zwfit_dbg_room0 value = local_var:zwfit_room0 }
+		set_variable = { name = zwfit_dbg_ndomc value = local_var:zwfit_ndomc }
+		set_variable = { name = zwfit_dbg_nforc value = local_var:zwfit_nforc }
+		set_variable = { name = zwfit_dbg_ndom value = local_var:zwfit_ndom }
+		set_variable = { name = zwfit_dbg_nfor value = local_var:zwfit_nfor }
+		set_variable = { name = zwfit_dbg_room1 value = local_var:zwfit_room }
+		set_variable = { name = zwfit_dbg_date value = 1 }
+		set_variable = { name = zwfit_dbg_wanted value = local_var:zwfit_wanted }
+		set_variable = { name = zwfit_dbg_pts value = modifier:country_construction_add }
+		set_variable = { name = zwfit_dbg_maxp value = modifier:country_max_weekly_construction_progress_add }
+		set_variable = { name = zwfit_dbg_priv value = modifier:country_private_construction_allocation_mult }
+		set_variable = {
+			name = zwfit_dbg_weight
+			value = {
+				value = 1
+				if = {
+					limit = { has_variable = zw_var_added_constructions }
+					value = var:zw_var_added_constructions
+				}
+			}
+		}
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0]"
+	}
+}
+
+# Building scope (own state). Queues local_var:zwfit_levels levels of this building's type in
+# the government queue. Same dispatch as SCSAB's zw_effect_scsab_start_building_construction.
+zwfit_queue_domestic = {
+	save_scope_as = zwfit_d
+	state = {
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_food_industry } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_food_industry
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_textile_mill } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_textile_mill
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_furniture_manufactory } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_furniture_manufactory
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_glassworks } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_glassworks
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_tooling_workshop } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_tooling_workshop
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_paper_mill } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_paper_mill
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_shipyard } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_shipyard
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_chemical_plant } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_chemical_plant
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_explosives_factory } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_explosives_factory
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_synthetics_plant } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_synthetics_plant
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_steel_mill } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_steel_mill
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_motor_industry } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_motor_industry
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_automotive_industry } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_automotive_industry
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_electrics_industry } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_electrics_industry
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_arms_industry } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_arms_industry
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_artillery_foundry } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_artillery_foundry
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_munition_plant } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_munition_plant
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_rye_farm } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_rye_farm
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_wheat_farm } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_wheat_farm
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_rice_farm } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_rice_farm
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_maize_farm } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_maize_farm
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_millet_farm } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_millet_farm
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_vineyard } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_vineyard
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_livestock_ranch } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_livestock_ranch
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_coffee_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_coffee_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_cotton_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_cotton_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_dye_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_dye_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_opium_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_opium_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_tea_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_tea_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_tobacco_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_tobacco_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_sugar_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_sugar_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_banana_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_banana_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_silk_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_silk_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_rubber_plantation } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_rubber_plantation
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_coal_mine } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_coal_mine
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_iron_mine } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_iron_mine
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_lead_mine } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_lead_mine
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_sulfur_mine } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_sulfur_mine
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_gold_mine } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_gold_mine
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_logging_camp } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_logging_camp
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_fishing_wharf } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_fishing_wharf
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_whaling_station } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_whaling_station
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_oil_rig } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_oil_rig
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_art_academy } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_art_academy
+			}
+		}
+		if = {
+			limit = { scope:zwfit_d = { is_building_type = building_port } }
+			while = {
+				count = local_var:zwfit_levels
+				start_building_construction = building_port
+			}
+		}
+	}
+}
+
+# Diagnostic for "Everywhere": remember one foreign state outside your market where you own
+# levels, so the status line can show whether the interface can reach it through a variable.
+zwfit_probe = {
+	if = { limit = { has_variable = zwfit_probe_state } remove_variable = zwfit_probe_state }
+	random_country = {
+		limit = {
+			NOT = { this = root }
+			any_scope_building = {
+				levels_owned_by_country = { target = root value >= 1 }
+				NOT = { state = { market = root.market } }
+			}
+		}
+		random_scope_building = {
+			limit = {
+				levels_owned_by_country = { target = root value >= 1 }
+				NOT = { state = { market = root.market } }
+			}
+			state = { save_scope_as = zwfit_probe_s }
+		}
+	}
+	if = {
+		limit = { exists = scope:zwfit_probe_s }
+		set_variable = { name = zwfit_probe_state value = scope:zwfit_probe_s }
+	}
+}
+
+# Building scope. Sets local_var:zwfit_levels = SCSAB's levels-per-building formula
+# (zw_effect_scsab_start_building_construction_sub), capped at the queue budget left.
+zwfit_calc_levels = {
+	set_local_variable = {
+		name = zwfit_levels
+		value = {
+			add = weekly_profit
+			divide = level_after_queued_constructions
+			multiply = {
+				add = local_var:zwfit_wanted
+				divide = 25000
+				min = 0.002
+				max = 0.010
+			}
+			max = {
+				add = state.infrastructure_delta
+				divide = 3
+			}
+			min = 1
+		}
+	}
+	state = {
+		if = {
+			limit = { exists = root.var:zw_var_labor_threshold }
+			set_local_variable = {
+				name = zwfit_levels
+				value = {
+					value = local_var:zwfit_levels
+					max = {
+						add = zw_value_scsab_state_available_labor
+						divide = 3000
+					}
+					min = 1
+				}
+			}
+		}
+	}
+	set_local_variable = {
+		name = zwfit_levels
+		value = {
+			value = local_var:zwfit_levels
+			max = local_var:zwfit_room
+			min = 1
+			floor = yes
+		}
+	}
+}
+
+# Building scope, after zwfit_calc_levels. Stores the plan on the foreign state for the HUD.
+zwfit_mark_building = {
+	save_scope_as = zwfit_b
+	state = { save_scope_as = zwfit_s }
+	# States outside your market are not in the HUD's market list, so they get one of the
+	# player's 16 slot variables (zwfit_slot_N) that the HUD reads instead.
+	if = {
+		limit = {
+			scope:zwfit_s = {
+				NOT = { market = root.market }
+				NOT = { has_variable = zwfit_slotted }
+			}
+		}
+		root = { zwfit_take_slot = yes }
+	}
+	if = {
+		limit = {
+			scope:zwfit_s = {
+				OR = {
+					market = root.market
+					has_variable = zwfit_slotted
+				}
+			}
+		}
+		scope:zwfit_s = {
+			set_variable = zwfit_any
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_food_industry }
+				has_variable = zwfit_left_food_industry
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_food_industry add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_food_industry add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_food_industry } }
+			set_variable = { name = zwfit_left_food_industry value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_food_industry value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_food_industry
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_textile_mill }
+				has_variable = zwfit_left_textile_mill
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_textile_mill add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_textile_mill add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_textile_mill } }
+			set_variable = { name = zwfit_left_textile_mill value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_textile_mill value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_textile_mill
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_furniture_manufactory }
+				has_variable = zwfit_left_furniture_manufactory
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_furniture_manufactory add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_furniture_manufactory add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_furniture_manufactory } }
+			set_variable = { name = zwfit_left_furniture_manufactory value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_furniture_manufactory value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_furniture_manufactory
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_glassworks }
+				has_variable = zwfit_left_glassworks
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_glassworks add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_glassworks add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_glassworks } }
+			set_variable = { name = zwfit_left_glassworks value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_glassworks value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_glassworks
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_tooling_workshop }
+				has_variable = zwfit_left_tooling_workshop
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_tooling_workshop add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_tooling_workshop add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_tooling_workshop } }
+			set_variable = { name = zwfit_left_tooling_workshop value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_tooling_workshop value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_tooling_workshop
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_paper_mill }
+				has_variable = zwfit_left_paper_mill
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_paper_mill add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_paper_mill add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_paper_mill } }
+			set_variable = { name = zwfit_left_paper_mill value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_paper_mill value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_paper_mill
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_shipyard }
+				has_variable = zwfit_left_shipyard
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_shipyard add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_shipyard add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_shipyard } }
+			set_variable = { name = zwfit_left_shipyard value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_shipyard value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_shipyard
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_chemical_plant }
+				has_variable = zwfit_left_chemical_plant
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_chemical_plant add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_chemical_plant add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_chemical_plant } }
+			set_variable = { name = zwfit_left_chemical_plant value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_chemical_plant value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_chemical_plant
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_explosives_factory }
+				has_variable = zwfit_left_explosives_factory
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_explosives_factory add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_explosives_factory add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_explosives_factory } }
+			set_variable = { name = zwfit_left_explosives_factory value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_explosives_factory value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_explosives_factory
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_synthetics_plant }
+				has_variable = zwfit_left_synthetics_plant
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_synthetics_plant add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_synthetics_plant add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_synthetics_plant } }
+			set_variable = { name = zwfit_left_synthetics_plant value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_synthetics_plant value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_synthetics_plant
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_steel_mill }
+				has_variable = zwfit_left_steel_mill
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_steel_mill add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_steel_mill add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_steel_mill } }
+			set_variable = { name = zwfit_left_steel_mill value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_steel_mill value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_steel_mill
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_motor_industry }
+				has_variable = zwfit_left_motor_industry
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_motor_industry add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_motor_industry add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_motor_industry } }
+			set_variable = { name = zwfit_left_motor_industry value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_motor_industry value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_motor_industry
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_automotive_industry }
+				has_variable = zwfit_left_automotive_industry
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_automotive_industry add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_automotive_industry add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_automotive_industry } }
+			set_variable = { name = zwfit_left_automotive_industry value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_automotive_industry value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_automotive_industry
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_electrics_industry }
+				has_variable = zwfit_left_electrics_industry
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_electrics_industry add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_electrics_industry add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_electrics_industry } }
+			set_variable = { name = zwfit_left_electrics_industry value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_electrics_industry value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_electrics_industry
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_arms_industry }
+				has_variable = zwfit_left_arms_industry
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_arms_industry add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_arms_industry add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_arms_industry } }
+			set_variable = { name = zwfit_left_arms_industry value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_arms_industry value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_arms_industry
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_artillery_foundry }
+				has_variable = zwfit_left_artillery_foundry
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_artillery_foundry add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_artillery_foundry add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_artillery_foundry } }
+			set_variable = { name = zwfit_left_artillery_foundry value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_artillery_foundry value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_artillery_foundry
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_munition_plant }
+				has_variable = zwfit_left_munition_plant
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_munition_plant add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_munition_plant add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_munition_plant } }
+			set_variable = { name = zwfit_left_munition_plant value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_munition_plant value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_munition_plant
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_rye_farm }
+				has_variable = zwfit_left_rye_farm
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_rye_farm add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_rye_farm add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_rye_farm } }
+			set_variable = { name = zwfit_left_rye_farm value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_rye_farm value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_rye_farm
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_wheat_farm }
+				has_variable = zwfit_left_wheat_farm
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_wheat_farm add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_wheat_farm add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_wheat_farm } }
+			set_variable = { name = zwfit_left_wheat_farm value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_wheat_farm value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_wheat_farm
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_rice_farm }
+				has_variable = zwfit_left_rice_farm
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_rice_farm add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_rice_farm add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_rice_farm } }
+			set_variable = { name = zwfit_left_rice_farm value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_rice_farm value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_rice_farm
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_maize_farm }
+				has_variable = zwfit_left_maize_farm
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_maize_farm add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_maize_farm add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_maize_farm } }
+			set_variable = { name = zwfit_left_maize_farm value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_maize_farm value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_maize_farm
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_millet_farm }
+				has_variable = zwfit_left_millet_farm
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_millet_farm add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_millet_farm add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_millet_farm } }
+			set_variable = { name = zwfit_left_millet_farm value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_millet_farm value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_millet_farm
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_vineyard }
+				has_variable = zwfit_left_vineyard
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_vineyard add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_vineyard add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_vineyard } }
+			set_variable = { name = zwfit_left_vineyard value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_vineyard value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_vineyard
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_livestock_ranch }
+				has_variable = zwfit_left_livestock_ranch
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_livestock_ranch add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_livestock_ranch add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_livestock_ranch } }
+			set_variable = { name = zwfit_left_livestock_ranch value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_livestock_ranch value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_livestock_ranch
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_coffee_plantation }
+				has_variable = zwfit_left_coffee_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_coffee_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_coffee_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_coffee_plantation } }
+			set_variable = { name = zwfit_left_coffee_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_coffee_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_coffee_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_cotton_plantation }
+				has_variable = zwfit_left_cotton_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_cotton_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_cotton_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_cotton_plantation } }
+			set_variable = { name = zwfit_left_cotton_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_cotton_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_cotton_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_dye_plantation }
+				has_variable = zwfit_left_dye_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_dye_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_dye_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_dye_plantation } }
+			set_variable = { name = zwfit_left_dye_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_dye_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_dye_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_opium_plantation }
+				has_variable = zwfit_left_opium_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_opium_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_opium_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_opium_plantation } }
+			set_variable = { name = zwfit_left_opium_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_opium_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_opium_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_tea_plantation }
+				has_variable = zwfit_left_tea_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_tea_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_tea_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_tea_plantation } }
+			set_variable = { name = zwfit_left_tea_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_tea_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_tea_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_tobacco_plantation }
+				has_variable = zwfit_left_tobacco_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_tobacco_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_tobacco_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_tobacco_plantation } }
+			set_variable = { name = zwfit_left_tobacco_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_tobacco_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_tobacco_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_sugar_plantation }
+				has_variable = zwfit_left_sugar_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_sugar_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_sugar_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_sugar_plantation } }
+			set_variable = { name = zwfit_left_sugar_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_sugar_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_sugar_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_banana_plantation }
+				has_variable = zwfit_left_banana_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_banana_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_banana_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_banana_plantation } }
+			set_variable = { name = zwfit_left_banana_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_banana_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_banana_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_silk_plantation }
+				has_variable = zwfit_left_silk_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_silk_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_silk_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_silk_plantation } }
+			set_variable = { name = zwfit_left_silk_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_silk_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_silk_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_rubber_plantation }
+				has_variable = zwfit_left_rubber_plantation
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_rubber_plantation add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_rubber_plantation add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_rubber_plantation } }
+			set_variable = { name = zwfit_left_rubber_plantation value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_rubber_plantation value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_rubber_plantation
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_coal_mine }
+				has_variable = zwfit_left_coal_mine
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_coal_mine add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_coal_mine add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_coal_mine } }
+			set_variable = { name = zwfit_left_coal_mine value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_coal_mine value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_coal_mine
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_iron_mine }
+				has_variable = zwfit_left_iron_mine
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_iron_mine add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_iron_mine add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_iron_mine } }
+			set_variable = { name = zwfit_left_iron_mine value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_iron_mine value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_iron_mine
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_lead_mine }
+				has_variable = zwfit_left_lead_mine
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_lead_mine add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_lead_mine add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_lead_mine } }
+			set_variable = { name = zwfit_left_lead_mine value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_lead_mine value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_lead_mine
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_sulfur_mine }
+				has_variable = zwfit_left_sulfur_mine
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_sulfur_mine add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_sulfur_mine add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_sulfur_mine } }
+			set_variable = { name = zwfit_left_sulfur_mine value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_sulfur_mine value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_sulfur_mine
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_gold_mine }
+				has_variable = zwfit_left_gold_mine
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_gold_mine add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_gold_mine add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_gold_mine } }
+			set_variable = { name = zwfit_left_gold_mine value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_gold_mine value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_gold_mine
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_logging_camp }
+				has_variable = zwfit_left_logging_camp
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_logging_camp add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_logging_camp add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_logging_camp } }
+			set_variable = { name = zwfit_left_logging_camp value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_logging_camp value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_logging_camp
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_fishing_wharf }
+				has_variable = zwfit_left_fishing_wharf
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_fishing_wharf add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_fishing_wharf add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_fishing_wharf } }
+			set_variable = { name = zwfit_left_fishing_wharf value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_fishing_wharf value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_fishing_wharf
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_whaling_station }
+				has_variable = zwfit_left_whaling_station
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_whaling_station add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_whaling_station add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_whaling_station } }
+			set_variable = { name = zwfit_left_whaling_station value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_whaling_station value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_whaling_station
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_oil_rig }
+				has_variable = zwfit_left_oil_rig
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_oil_rig add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_oil_rig add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_oil_rig } }
+			set_variable = { name = zwfit_left_oil_rig value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_oil_rig value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_oil_rig
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_art_academy }
+				has_variable = zwfit_left_art_academy
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_art_academy add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_art_academy add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_art_academy } }
+			set_variable = { name = zwfit_left_art_academy value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_art_academy value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_art_academy
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		if = {
+			limit = {
+				scope:zwfit_b = { is_building_type = building_port }
+				has_variable = zwfit_left_port
+			}
+			# already planned in an earlier pass: add to it
+			change_variable = { name = zwfit_left_port add = local_var:zwfit_levels }
+			change_variable = { name = zwfit_target_port add = local_var:zwfit_levels }
+		}
+		else_if = {
+			limit = { scope:zwfit_b = { is_building_type = building_port } }
+			set_variable = { name = zwfit_left_port value = local_var:zwfit_levels }
+			set_variable = { name = zwfit_b_port value = scope:zwfit_b }
+			set_variable = {
+				name = zwfit_target_port
+				value = {
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}
+			}
+		}
+		}
+	}
+	else = {
+		# no free slot: nothing planned, so no budget used
+		set_local_variable = { name = zwfit_levels value = 0 }
+	}
+}
+
+# Country scope (the player). Puts scope:zwfit_s into the first free slot.
+zwfit_take_slot = {
+	if = {
+		limit = { NOT = { has_variable = zwfit_slot_1 } }
+		set_variable = { name = zwfit_slot_1 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_2 } }
+		set_variable = { name = zwfit_slot_2 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_3 } }
+		set_variable = { name = zwfit_slot_3 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_4 } }
+		set_variable = { name = zwfit_slot_4 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_5 } }
+		set_variable = { name = zwfit_slot_5 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_6 } }
+		set_variable = { name = zwfit_slot_6 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_7 } }
+		set_variable = { name = zwfit_slot_7 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_8 } }
+		set_variable = { name = zwfit_slot_8 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_9 } }
+		set_variable = { name = zwfit_slot_9 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_10 } }
+		set_variable = { name = zwfit_slot_10 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_11 } }
+		set_variable = { name = zwfit_slot_11 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_12 } }
+		set_variable = { name = zwfit_slot_12 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_13 } }
+		set_variable = { name = zwfit_slot_13 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_14 } }
+		set_variable = { name = zwfit_slot_14 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_15 } }
+		set_variable = { name = zwfit_slot_15 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = zwfit_slot_16 } }
+		set_variable = { name = zwfit_slot_16 value = scope:zwfit_s }
+		scope:zwfit_s = { set_variable = zwfit_slotted }
+	}
+}

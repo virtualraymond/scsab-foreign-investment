@@ -1,0 +1,19 @@
+﻿# Adds the foreign scope selector and status list to Supply Chain Semi-Auto
+# Builder's "Supply Chains Management" journal entry, without editing that mod's files.
+INJECT:je_zw_expand_buildings = {
+	scripted_button = zwfit_set0_button
+	scripted_button = zwfit_set1_button
+	scripted_button = zwfit_set2_button
+	scripted_button = zwfit_set3_button
+	scripted_button = zwfit_set4_button
+	scripted_button = zwfit_set5_button
+
+	widget = {
+		gui = "gui/zwfit_widgets.gui"
+		name = "widget_zwfit_workers"
+		container = "custom_widget_container_2"
+	}
+
+	# Planning runs once a month, on SCSAB's own monthly pulse (it calls the replaced
+	# zw_effect_scsab_expand_building). No extra pulse here.
+}

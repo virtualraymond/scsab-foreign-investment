@@ -1,0 +1,100 @@
+﻿zwfit_supported_type = {
+	OR = {
+		is_building_type = building_food_industry
+		is_building_type = building_textile_mill
+		is_building_type = building_furniture_manufactory
+		is_building_type = building_glassworks
+		is_building_type = building_tooling_workshop
+		is_building_type = building_paper_mill
+		is_building_type = building_shipyard
+		is_building_type = building_chemical_plant
+		is_building_type = building_explosives_factory
+		is_building_type = building_synthetics_plant
+		is_building_type = building_steel_mill
+		is_building_type = building_motor_industry
+		is_building_type = building_automotive_industry
+		is_building_type = building_electrics_industry
+		is_building_type = building_arms_industry
+		is_building_type = building_artillery_foundry
+		is_building_type = building_munition_plant
+		is_building_type = building_rye_farm
+		is_building_type = building_wheat_farm
+		is_building_type = building_rice_farm
+		is_building_type = building_maize_farm
+		is_building_type = building_millet_farm
+		is_building_type = building_vineyard
+		is_building_type = building_livestock_ranch
+		is_building_type = building_coffee_plantation
+		is_building_type = building_cotton_plantation
+		is_building_type = building_dye_plantation
+		is_building_type = building_opium_plantation
+		is_building_type = building_tea_plantation
+		is_building_type = building_tobacco_plantation
+		is_building_type = building_sugar_plantation
+		is_building_type = building_banana_plantation
+		is_building_type = building_silk_plantation
+		is_building_type = building_rubber_plantation
+		is_building_type = building_coal_mine
+		is_building_type = building_iron_mine
+		is_building_type = building_lead_mine
+		is_building_type = building_sulfur_mine
+		is_building_type = building_gold_mine
+		is_building_type = building_logging_camp
+		is_building_type = building_fishing_wharf
+		is_building_type = building_whaling_station
+		is_building_type = building_oil_rig
+		is_building_type = building_art_academy
+		is_building_type = building_port
+	}
+}
+
+# Building scope: this building already has a plan running in its state.
+zwfit_building_pending = {
+	OR = {
+		AND = { is_building_type = building_food_industry state = { has_variable = zwfit_left_food_industry } }
+		AND = { is_building_type = building_textile_mill state = { has_variable = zwfit_left_textile_mill } }
+		AND = { is_building_type = building_furniture_manufactory state = { has_variable = zwfit_left_furniture_manufactory } }
+		AND = { is_building_type = building_glassworks state = { has_variable = zwfit_left_glassworks } }
+		AND = { is_building_type = building_tooling_workshop state = { has_variable = zwfit_left_tooling_workshop } }
+		AND = { is_building_type = building_paper_mill state = { has_variable = zwfit_left_paper_mill } }
+		AND = { is_building_type = building_shipyard state = { has_variable = zwfit_left_shipyard } }
+		AND = { is_building_type = building_chemical_plant state = { has_variable = zwfit_left_chemical_plant } }
+		AND = { is_building_type = building_explosives_factory state = { has_variable = zwfit_left_explosives_factory } }
+		AND = { is_building_type = building_synthetics_plant state = { has_variable = zwfit_left_synthetics_plant } }
+		AND = { is_building_type = building_steel_mill state = { has_variable = zwfit_left_steel_mill } }
+		AND = { is_building_type = building_motor_industry state = { has_variable = zwfit_left_motor_industry } }
+		AND = { is_building_type = building_automotive_industry state = { has_variable = zwfit_left_automotive_industry } }
+		AND = { is_building_type = building_electrics_industry state = { has_variable = zwfit_left_electrics_industry } }
+		AND = { is_building_type = building_arms_industry state = { has_variable = zwfit_left_arms_industry } }
+		AND = { is_building_type = building_artillery_foundry state = { has_variable = zwfit_left_artillery_foundry } }
+		AND = { is_building_type = building_munition_plant state = { has_variable = zwfit_left_munition_plant } }
+		AND = { is_building_type = building_rye_farm state = { has_variable = zwfit_left_rye_farm } }
+		AND = { is_building_type = building_wheat_farm state = { has_variable = zwfit_left_wheat_farm } }
+		AND = { is_building_type = building_rice_farm state = { has_variable = zwfit_left_rice_farm } }
+		AND = { is_building_type = building_maize_farm state = { has_variable = zwfit_left_maize_farm } }
+		AND = { is_building_type = building_millet_farm state = { has_variable = zwfit_left_millet_farm } }
+		AND = { is_building_type = building_vineyard state = { has_variable = zwfit_left_vineyard } }
+		AND = { is_building_type = building_livestock_ranch state = { has_variable = zwfit_left_livestock_ranch } }
+		AND = { is_building_type = building_coffee_plantation state = { has_variable = zwfit_left_coffee_plantation } }
+		AND = { is_building_type = building_cotton_plantation state = { has_variable = zwfit_left_cotton_plantation } }
+		AND = { is_building_type = building_dye_plantation state = { has_variable = zwfit_left_dye_plantation } }
+		AND = { is_building_type = building_opium_plantation state = { has_variable = zwfit_left_opium_plantation } }
+		AND = { is_building_type = building_tea_plantation state = { has_variable = zwfit_left_tea_plantation } }
+		AND = { is_building_type = building_tobacco_plantation state = { has_variable = zwfit_left_tobacco_plantation } }
+		AND = { is_building_type = building_sugar_plantation state = { has_variable = zwfit_left_sugar_plantation } }
+		AND = { is_building_type = building_banana_plantation state = { has_variable = zwfit_left_banana_plantation } }
+		AND = { is_building_type = building_silk_plantation state = { has_variable = zwfit_left_silk_plantation } }
+		AND = { is_building_type = building_rubber_plantation state = { has_variable = zwfit_left_rubber_plantation } }
+		AND = { is_building_type = building_coal_mine state = { has_variable = zwfit_left_coal_mine } }
+		AND = { is_building_type = building_iron_mine state = { has_variable = zwfit_left_iron_mine } }
+		AND = { is_building_type = building_lead_mine state = { has_variable = zwfit_left_lead_mine } }
+		AND = { is_building_type = building_sulfur_mine state = { has_variable = zwfit_left_sulfur_mine } }
+		AND = { is_building_type = building_gold_mine state = { has_variable = zwfit_left_gold_mine } }
+		AND = { is_building_type = building_logging_camp state = { has_variable = zwfit_left_logging_camp } }
+		AND = { is_building_type = building_fishing_wharf state = { has_variable = zwfit_left_fishing_wharf } }
+		AND = { is_building_type = building_whaling_station state = { has_variable = zwfit_left_whaling_station } }
+		AND = { is_building_type = building_oil_rig state = { has_variable = zwfit_left_oil_rig } }
+		AND = { is_building_type = building_art_academy state = { has_variable = zwfit_left_art_academy } }
+		AND = { is_building_type = building_port state = { has_variable = zwfit_left_port } }
+	}
+}

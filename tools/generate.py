@@ -1,0 +1,1365 @@
+"""Generates every file of SCSAB Foreign Investment (add-on for Supply Chain Semi-Auto Builder).
+
+Run from anywhere:  C:\\Python313\\python.exe tools\\generate.py
+Building types match the ones Supply Chain Semi-Auto Builder expands at home.
+Every planned building gets its own per-type state variables, so several buildings in one
+foreign state can be expanded at once (like the domestic expansion does).
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BOM = "\ufeff"
+NL = "\\n"  # a literal backslash-n for .yml strings
+
+TYPES = """food_industry textile_mill furniture_manufactory glassworks tooling_workshop paper_mill
+shipyard chemical_plant explosives_factory synthetics_plant steel_mill motor_industry
+automotive_industry electrics_industry arms_industry artillery_foundry munition_plant
+rye_farm wheat_farm rice_farm maize_farm millet_farm vineyard livestock_ranch
+coffee_plantation cotton_plantation dye_plantation opium_plantation tea_plantation
+tobacco_plantation sugar_plantation banana_plantation silk_plantation rubber_plantation
+coal_mine iron_mine lead_mine sulfur_mine gold_mine logging_camp fishing_wharf
+whaling_station oil_rig art_academy port""".split()
+TYPES = ["building_" + t for t in TYPES]
+SLOTS = 16
+import datetime
+BUILD = "v0.12 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+
+
+def short(t):
+    return t[len("building_"):]
+
+
+WRITTEN = set()
+
+
+def write(rel, text, bom=True):
+    # Rewrite in place and only when the content changed, never delete and recreate:
+    # the game's debug-mode file watcher reloads modified files but not new ones.
+    p = ROOT / rel
+    WRITTEN.add(p.resolve())
+    p.parent.mkdir(parents=True, exist_ok=True)
+    data = ((BOM if bom else "") + text).encode("utf-8")
+    if p.exists() and p.read_bytes() == data:
+        return
+    p.write_bytes(data)
+    print("updated", rel)
+
+
+def each(fmt, sep="\n"):
+    return sep.join(fmt.format(t=t, s=short(t)) for t in TYPES)
+
+
+# ---------------------------------------------------------------- metadata
+write(".metadata/metadata.json", """{
+  "name": "SCSAB Foreign Investment",
+  "id": "raymond.scsab_foreign_test",
+  "version": "0.2.0",
+  "supported_game_version": "1.15.*",
+  "short_description": "Adds foreign investment to Supply Chain Semi-Auto Builder's Supply Chains Management.",
+  "tags": ["Utilities"],
+  "relationships": [ { "rel_type": "load_after", "id": "3357811223", "display_name": "Supply Chain Semi-Auto Builder", "resource_type": "mod" } ],
+  "game_custom_data": { "multiplayer_synchronized": true }
+}
+""", bom=False)
+
+# ---------------------------------------------------------------- journal entry inject + button
+write("common/journal_entries/zwfit_je_inject.txt", """# Adds the foreign scope selector and status list to Supply Chain Semi-Auto
+# Builder's "Supply Chains Management" journal entry, without editing that mod's files.
+INJECT:je_zw_expand_buildings = {
+	scripted_button = zwfit_set0_button
+	scripted_button = zwfit_set1_button
+	scripted_button = zwfit_set2_button
+	scripted_button = zwfit_set3_button
+	scripted_button = zwfit_set4_button
+	scripted_button = zwfit_set5_button
+
+	widget = {
+		gui = "gui/zwfit_widgets.gui"
+		name = "widget_zwfit_workers"
+		container = "custom_widget_container_2"
+	}
+
+	# Planning runs once a month, on SCSAB's own monthly pulse (it calls the replaced
+	# zw_effect_scsab_expand_building). No extra pulse here.
+}
+""")
+
+write("common/scripted_buttons/zwfit_buttons.txt", """# Six mutually exclusive buttons for the whole expansion:
+# Off, Domestic only, Subjects only, My market, Outside my market, Everywhere.
+# Every setting but Off turns SCSAB's own toggle (zw_var_expand_building) on so its labor and
+# building-type options apply; zwfit_nodom leaves domestic buildings out; zwfit_mode picks the
+# foreign countries (1 subjects, 2 my market, 3 outside my market, 4 everywhere).
+zwfit_set0_button = {
+	name = "zwfit_set0_button"
+	desc = "zwfit_set0_button_desc"
+	selected = { zwfit_combo = 0 }
+	possible = { NOT = { zwfit_combo = 0 } }
+	effect = {
+		custom_tooltip = zwfit_set0_button_desc
+		hidden_effect = {
+			# any switch drops the current foreign plans; the next monthly run replans for the new setting
+			zwfit_clear = yes
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Off (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
+			if = { limit = { has_variable = zwfit_set } remove_variable = zwfit_set }
+			if = { limit = { has_variable = zw_var_expand_building } remove_variable = zw_var_expand_building }
+			if = { limit = { has_variable = zwfit_mode } remove_variable = zwfit_mode }
+			if = { limit = { has_variable = zwfit_nodom } remove_variable = zwfit_nodom }
+		}
+	}
+}
+
+zwfit_set1_button = {
+	name = "zwfit_set1_button"
+	desc = "zwfit_set1_button_desc"
+	selected = { zwfit_combo = 1 }
+	possible = { NOT = { zwfit_combo = 1 } }
+	effect = {
+		custom_tooltip = zwfit_set1_button_desc
+		hidden_effect = {
+			# any switch drops the current foreign plans; the next monthly run replans for the new setting
+			zwfit_clear = yes
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Domestic only (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
+			set_variable = { name = zwfit_set value = 1 }
+			set_variable = { name = zw_var_expand_building value = 0 }
+			if = { limit = { has_variable = zwfit_mode } remove_variable = zwfit_mode }
+			if = { limit = { has_variable = zwfit_nodom } remove_variable = zwfit_nodom }
+		}
+	}
+}
+
+zwfit_set2_button = {
+	name = "zwfit_set2_button"
+	desc = "zwfit_set2_button_desc"
+	selected = { zwfit_combo = 2 }
+	possible = { NOT = { zwfit_combo = 2 } }
+	effect = {
+		custom_tooltip = zwfit_set2_button_desc
+		hidden_effect = {
+			# any switch drops the current foreign plans; the next monthly run replans for the new setting
+			zwfit_clear = yes
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Subjects only (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
+			set_variable = { name = zwfit_set value = 2 }
+			set_variable = { name = zw_var_expand_building value = 0 }
+			set_variable = { name = zwfit_mode value = 1 }
+			set_variable = zwfit_nodom
+		}
+	}
+}
+
+zwfit_set3_button = {
+	name = "zwfit_set3_button"
+	desc = "zwfit_set3_button_desc"
+	selected = { zwfit_combo = 3 }
+	possible = { NOT = { zwfit_combo = 3 } }
+	effect = {
+		custom_tooltip = zwfit_set3_button_desc
+		hidden_effect = {
+			# any switch drops the current foreign plans; the next monthly run replans for the new setting
+			zwfit_clear = yes
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING My market (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
+			set_variable = { name = zwfit_set value = 3 }
+			set_variable = { name = zw_var_expand_building value = 0 }
+			set_variable = { name = zwfit_mode value = 2 }
+			if = { limit = { has_variable = zwfit_nodom } remove_variable = zwfit_nodom }
+		}
+	}
+}
+
+zwfit_set4_button = {
+	name = "zwfit_set4_button"
+	desc = "zwfit_set4_button_desc"
+	selected = { zwfit_combo = 4 }
+	possible = { NOT = { zwfit_combo = 4 } }
+	effect = {
+		custom_tooltip = zwfit_set4_button_desc
+		hidden_effect = {
+			# any switch drops the current foreign plans; the next monthly run replans for the new setting
+			zwfit_clear = yes
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Outside my market (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
+			set_variable = { name = zwfit_set value = 4 }
+			set_variable = { name = zw_var_expand_building value = 0 }
+			set_variable = { name = zwfit_mode value = 3 }
+			set_variable = zwfit_nodom
+		}
+	}
+}
+
+zwfit_set5_button = {
+	name = "zwfit_set5_button"
+	desc = "zwfit_set5_button_desc"
+	selected = { zwfit_combo = 5 }
+	possible = { NOT = { zwfit_combo = 5 } }
+	effect = {
+		custom_tooltip = zwfit_set5_button_desc
+		hidden_effect = {
+			# any switch drops the current foreign plans; the next monthly run replans for the new setting
+			zwfit_clear = yes
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Everywhere (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
+			set_variable = { name = zwfit_set value = 5 }
+			set_variable = { name = zw_var_expand_building value = 0 }
+			set_variable = { name = zwfit_mode value = 4 }
+			if = { limit = { has_variable = zwfit_nodom } remove_variable = zwfit_nodom }
+		}
+	}
+}
+
+# Hide Supply Chain Semi-Auto Builder's own on/off button: the button above replaces it.
+REPLACE:zw_expand_building_button = {
+	name = "zw_expand_building_button"
+	desc = "zw_expand_building_button_desc"
+	visible = { always = no }
+	effect = {
+		custom_tooltip = {
+			text = zw_expand_building_button_effect
+			if = {
+				limit = { has_variable = zw_var_expand_building }
+				remove_variable = zw_var_expand_building
+			}
+			else = {
+				set_variable = {
+					name = zw_var_expand_building
+					value = 0
+				}
+			}
+		}
+	}
+}
+""")
+
+# ---------------------------------------------------------------- script values
+missing_values = each("""# State scope: levels of {s} still missing versus the plan.
+zwfit_missing_{s} = {{
+	value = 0
+	if = {{
+		limit = {{
+			has_variable = zwfit_b_{s}
+			has_variable = zwfit_target_{s}
+			exists = var:zwfit_b_{s}
+		}}
+		add = var:zwfit_target_{s}
+		subtract = var:zwfit_b_{s}.level_after_queued_constructions
+		min = 0
+	}}
+}}
+""")
+state_left = each("""	if = {{ limit = {{ has_variable = zwfit_left_{s} }} add = var:zwfit_left_{s} }}""")
+
+write("common/script_values/zwfit_values.txt", f"""{missing_values}
+# State scope: presses still planned in this state, all building types.
+zwfit_state_left = {{
+	value = 0
+{state_left}
+}}
+
+# Country scope: the one-button setting. 0 off, 1 domestic only, 2 subjects only, 3 my market,
+# 4 outside my market, 5 everywhere. Older saves without zwfit_set map from zwfit_mode.
+zwfit_combo = {{
+	value = 0
+	if = {{
+		limit = {{ has_variable = zwfit_set }}
+		value = var:zwfit_set
+	}}
+	else_if = {{
+		limit = {{
+			OR = {{
+				has_variable = zw_var_expand_building
+				zwfit_mode >= 1
+			}}
+		}}
+		value = 1
+		add = zwfit_mode
+	}}
+}}
+
+# Country scope: foreign investment scope. 0 = off, 1 = my subjects, 2 = my market,
+# 3 = outside my market, 4 = everywhere.
+zwfit_mode = {{
+	value = 0
+	if = {{
+		limit = {{ has_variable = zwfit_mode }}
+		value = var:zwfit_mode
+	}}
+}}
+
+# Country scope: 1 while the government construction queue is shorter than the size
+# Supply Chain Semi-Auto Builder wants (zw_value_scsab_wanted_construction_num), else 0.
+zwfit_queue_room = {{
+	value = 0
+	if = {{
+		limit = {{ has_variable = zwfit_gui_queue }}
+		if = {{
+			limit = {{ var:zwfit_gui_queue < zw_value_scsab_wanted_construction_num }}
+			value = 1
+		}}
+	}}
+	else_if = {{
+		limit = {{
+			construction_queue_num_queued_government_levels < {{ value = zw_value_scsab_wanted_construction_num }}
+		}}
+		value = 1
+	}}
+}}
+
+# Country scope: total presses still planned across every foreign state (for the JE text).
+zwfit_total_missing = {{
+	value = 0
+	every_country = {{
+		limit = {{ NOT = {{ this = root }} }}
+		every_scope_state = {{
+			limit = {{ has_variable = zwfit_any }}
+			add = zwfit_state_left
+		}}
+	}}
+}}
+""")
+
+# ---------------------------------------------------------------- triggers
+write("common/scripted_triggers/zwfit_triggers.txt", f"""zwfit_supported_type = {{
+	OR = {{
+{each("		is_building_type = {t}")}
+	}}
+}}
+
+# Building scope: this building already has a plan running in its state.
+zwfit_building_pending = {{
+	OR = {{
+{each("		AND = {{ is_building_type = {t} state = {{ has_variable = zwfit_left_{s} }} }}")}
+	}}
+}}
+""")
+
+# ---------------------------------------------------------------- effects
+clear_state = each("""	if = {{ limit = {{ has_variable = zwfit_left_{s} }} remove_variable = zwfit_left_{s} }}
+	if = {{ limit = {{ has_variable = zwfit_why_{s} }} remove_variable = zwfit_why_{s} }}
+	if = {{ limit = {{ has_variable = zwfit_target_{s} }} remove_variable = zwfit_target_{s} }}
+	if = {{ limit = {{ has_variable = zwfit_b_{s} }} remove_variable = zwfit_b_{s} }}""")
+clear_slots = "\n".join(f"\tif = {{ limit = {{ has_variable = zwfit_slot_{k} }} remove_variable = zwfit_slot_{k} }}" for k in range(1, SLOTS + 1))
+take_slot = "\n".join(f"""\t{'if' if k == 1 else 'else_if'} = {{
+\t\tlimit = {{ NOT = {{ has_variable = zwfit_slot_{k} }} }}
+\t\tset_variable = {{ name = zwfit_slot_{k} value = scope:zwfit_s }}
+\t\tscope:zwfit_s = {{ set_variable = zwfit_slotted }}
+\t}}""" for k in range(1, SLOTS + 1))
+domestic_dispatch = each("""		if = {{
+			limit = {{ scope:zwfit_d = {{ is_building_type = {t} }} }}
+			while = {{
+				count = local_var:zwfit_levels
+				start_building_construction = {t}
+			}}
+		}}""")
+mark_types = each("""		if = {{
+			limit = {{
+				scope:zwfit_b = {{ is_building_type = {t} }}
+				has_variable = zwfit_left_{s}
+			}}
+			# already planned in an earlier pass: add to it
+			change_variable = {{ name = zwfit_left_{s} add = local_var:zwfit_levels }}
+			change_variable = {{ name = zwfit_target_{s} add = local_var:zwfit_levels }}
+		}}
+		else_if = {{
+			limit = {{ scope:zwfit_b = {{ is_building_type = {t} }} }}
+			set_variable = {{ name = zwfit_left_{s} value = local_var:zwfit_levels }}
+			set_variable = {{ name = zwfit_b_{s} value = scope:zwfit_b }}
+			set_variable = {{
+				name = zwfit_target_{s}
+				value = {{
+					value = scope:zwfit_b.level_after_queued_constructions
+					add = local_var:zwfit_levels
+				}}
+			}}
+		}}""")
+
+write("common/scripted_effects/zwfit_effects.txt", f"""# Root = the player's country.
+# Replaces Supply Chain Semi-Auto Builder's monthly expansion step with one planner that ranks
+# domestic and foreign buildings together (SCSAB's filters, ordering and levels formula).
+# Domestic levels are queued directly. Foreign levels are only marked on the state (per
+# building type); the HUD widget (gui/0000_zwfit_hud.gui) then presses the game's own expand
+# button as the player until the marked levels are queued or the queue reaches the target.
+
+# State scope.
+zwfit_clear_state = {{
+{clear_state}
+	if = {{ limit = {{ has_variable = zwfit_any }} remove_variable = zwfit_any }}
+	if = {{ limit = {{ has_variable = zwfit_slotted }} remove_variable = zwfit_slotted }}
+}}
+
+zwfit_clear = {{
+	every_country = {{
+		limit = {{ has_variable = zwfit_refused }}
+		remove_variable = zwfit_refused
+	}}
+{clear_slots}
+	every_country = {{
+		limit = {{ NOT = {{ this = root }} }}
+		every_scope_state = {{
+			limit = {{ has_variable = zwfit_any }}
+			zwfit_clear_state = yes
+		}}
+	}}
+}}
+
+# Country scope. 0 = foreign off, 1 = my market, 2 = everywhere.
+# (zwfit_mode is a script value, see zwfit_values.txt: 0 off, 1 my subjects, 2 my market, 3 everywhere)
+
+# One planner for domestic AND foreign expansion. Replaces Supply Chain Semi-Auto Builder's
+# own step (called once a month from its journal entry's pulse), so both halves share one
+# ranking and one queue budget instead of racing each other.
+# Requires scope:zw_scope_wanted_construction_num, which SCSAB's pulse sets.
+REPLACE:zw_effect_scsab_expand_building = {{
+	# one button: any setting other than Off means domestic expansion (SCSAB's toggle) is on.
+	# Older saves could have foreign on with SCSAB's toggle off; turn the toggle on for them.
+	if = {{
+		limit = {{
+			zwfit_mode >= 1
+			NOT = {{ has_variable = zw_var_expand_building }}
+		}}
+		set_variable = {{ name = zw_var_expand_building value = 0 }}
+	}}
+	# saves from before the six settings: store the setting the button shows
+	if = {{
+		limit = {{
+			NOT = {{ has_variable = zwfit_set }}
+			zwfit_combo >= 1
+		}}
+		set_variable = {{ name = zwfit_set value = zwfit_combo }}
+		if = {{
+			limit = {{ OR = {{ zwfit_combo = 2 zwfit_combo = 4 }} }}
+			set_variable = zwfit_nodom
+		}}
+	}}
+	if = {{
+		limit = {{ has_variable = zw_var_expand_building }}
+		# Last month's unfinished foreign plans are dropped and planned again from scratch.
+		zwfit_clear = yes
+
+		set_local_variable = {{ name = zwfit_wanted value = {{ value = scope:zw_scope_wanted_construction_num }} }}
+		# Queue budget left = wanted - queued government levels, rounded up. The queue count is
+		# only available as a comparison trigger, so count up until the comparison fails.
+		# The script queue count leaves out levels you invest abroad, so prefer the count the
+		# HUD copies from the game's own construction queue (var zwfit_gui_queue).
+		set_local_variable = {{ name = zwfit_room value = 0 }}
+		if = {{
+			limit = {{ has_variable = zwfit_gui_queue }}
+			set_local_variable = {{
+				name = zwfit_room
+				value = {{
+					value = local_var:zwfit_wanted
+					subtract = var:zwfit_gui_queue
+					min = 0
+					floor = yes
+				}}
+			}}
+		}}
+		else = {{
+			while = {{
+				limit = {{
+					construction_queue_num_queued_government_levels < {{
+						value = local_var:zwfit_wanted
+						subtract = local_var:zwfit_room
+					}}
+				}}
+				change_local_variable = {{ name = zwfit_room add = 1 }}
+			}}
+		}}
+
+		set_local_variable = {{ name = zwfit_room0 value = local_var:zwfit_room }}
+		set_local_variable = {{ name = zwfit_ndomc value = 0 }}
+		set_local_variable = {{ name = zwfit_nforc value = 0 }}
+		set_local_variable = {{ name = zwfit_ndom value = 0 }}
+		set_local_variable = {{ name = zwfit_nfor value = 0 }}
+
+		# --- domestic candidates: exactly zw_effect_scsab_expand_building_sub's filter
+		# (left out for the Subjects only and Outside my market settings)
+		if = {{
+			limit = {{
+				has_variable = zw_var_expand_building
+				NOT = {{ has_variable = zwfit_nodom }}
+			}}
+			every_scope_building = {{
+				limit = {{
+					zw_trigger_scsab_building_type = yes
+					occupancy >= 0.95
+					weekly_profit > 0
+					can_queue_building_levels = 1
+					state = {{
+						trigger_if = {{
+							limit = {{ exists = root.var:zw_var_develop_incorporated_states }}
+							is_incorporated = yes
+						}}
+						trigger_if = {{
+							limit = {{ exists = root.var:zw_var_labor_threshold }}
+							zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+						}}
+					}}
+				}}
+				add_to_temporary_list = zwfit_cands
+				set_local_variable = {{ name = zwfit_found value = 1 }}
+				change_local_variable = {{ name = zwfit_ndomc add = 1 }}
+			}}
+		}}
+
+		# --- foreign candidates: same rules as domestic (no ownership requirement, like SCSAB)
+		if = {{
+			limit = {{ zwfit_mode >= 1 }}
+			# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
+			# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
+			clear_variable_list = zwfit_ctry
+			every_country = {{
+				limit = {{
+					NOT = {{ this = root }}
+					any_scope_building = {{ zwfit_supported_type = yes }}
+				}}
+				save_scope_as = zwfit_c
+				root = {{ add_to_variable_list = {{ name = zwfit_ctry target = scope:zwfit_c }} }}
+			}}
+			every_country = {{
+				limit = {{
+					NOT = {{ this = root }}
+					# mode 1 = my subjects only
+					trigger_if = {{
+						limit = {{ root = {{ zwfit_mode = 1 }} }}
+						is_direct_subject_of = root
+					}}
+					# only countries where the game lets you invest: same market, your subject, or a
+					# foreign investment rights treaty in your favour, or same power bloc. The HUD also checks
+					# the game's own expand-button validity before every press.
+					OR = {{
+						# the game itself says you may invest here (checked by the HUD)
+						has_variable = zwfit_rights
+						# not checked yet: fall back to the script's own guess
+						AND = {{
+							NOT = {{ has_variable = zwfit_rchk }}
+							OR = {{
+								market = root.market
+								is_direct_subject_of = root
+								any_scope_treaty = {{
+									binds = root
+									any_scope_article = {{
+										has_type = foreign_investment_rights
+										source_country = root
+									}}
+								}}
+								is_in_same_power_bloc = root
+							}}
+						}}
+					}}
+				}}
+				every_scope_building = {{
+					limit = {{
+						zwfit_supported_type = yes
+						trigger_if = {{
+							limit = {{ root = {{ has_variable = zw_var_expand_building }} }}
+							zw_trigger_scsab_building_type = yes
+						}}
+						occupancy >= 0.95
+						weekly_profit > 0
+						can_queue_building_levels = 1
+						state = {{
+							# mode 2 = my market only; subjects and everywhere may be outside it
+							trigger_if = {{
+								limit = {{ root = {{ zwfit_mode = 2 }} }}
+								market = root.market
+							}}
+							# mode 3 = only states outside my market (subjects there included)
+							trigger_if = {{
+								limit = {{ root = {{ zwfit_mode = 3 }} }}
+								NOT = {{ market = root.market }}
+							}}
+							trigger_if = {{
+								limit = {{ exists = root.var:zw_var_labor_threshold }}
+								zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+							}}
+						}}
+					}}
+					add_to_temporary_list = zwfit_cands
+					set_local_variable = {{ name = zwfit_found value = 1 }}
+					change_local_variable = {{ name = zwfit_nforc add = 1 }}
+				}}
+			}}
+		}}
+
+		# --- one ranking over all pools: SCSAB's own order (profit per level), no foreign bias
+		if = {{
+			limit = {{ has_local_variable = zwfit_found }}
+			ordered_in_list = {{
+				list = zwfit_cands
+				order_by = {{
+					value = weekly_profit
+					divide = level
+					multiply = {{
+						add = 1
+						add = state.modifier:state_construction_mult
+					}}
+					if = {{
+						limit = {{
+							OR = {{
+								is_under_construction = yes
+								state.market_access < 1
+								building_has_goods_shortage = yes
+							}}
+						}}
+						subtract = 1000
+					}}
+				}}
+				min = 0
+				max = local_var:zwfit_wanted
+				check_range_bounds = no
+				# spend the budget: each building takes at most what is left
+				if = {{
+					limit = {{ local_var:zwfit_room >= 1 }}
+					zwfit_calc_levels = yes
+					if = {{
+						limit = {{ state = {{ owner = root }} }}
+							zwfit_queue_domestic = yes
+							change_local_variable = {{ name = zwfit_ndom add = local_var:zwfit_levels }}
+							set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+					}}
+					else = {{
+						zwfit_mark_building = yes
+						change_local_variable = {{ name = zwfit_nfor add = local_var:zwfit_levels }}
+						set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
+						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+					}}
+					change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
+				}}
+			}}
+			# extra passes: if budget is left (few candidates, small per-building counts), go
+			# down the same ranking again; each building's count shrinks as its queued levels grow
+			# pass 2
+			if = {{
+				limit = {{ local_var:zwfit_room >= 1 }}
+				ordered_in_list = {{
+					list = zwfit_cands
+					order_by = {{
+						value = weekly_profit
+						divide = level
+						multiply = {{
+							add = 1
+							add = state.modifier:state_construction_mult
+						}}
+						if = {{
+							limit = {{
+								OR = {{
+									is_under_construction = yes
+									state.market_access < 1
+									building_has_goods_shortage = yes
+								}}
+							}}
+							subtract = 1000
+						}}
+					}}
+					min = 0
+					max = local_var:zwfit_wanted
+					check_range_bounds = no
+					# spend the budget: each building takes at most what is left
+					if = {{
+						limit = {{ local_var:zwfit_room >= 1 }}
+						zwfit_calc_levels = yes
+						if = {{
+							limit = {{ state = {{ owner = root }} }}
+								zwfit_queue_domestic = yes
+								change_local_variable = {{ name = zwfit_ndom add = local_var:zwfit_levels }}
+								set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
+								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						}}
+						else = {{
+							zwfit_mark_building = yes
+							change_local_variable = {{ name = zwfit_nfor add = local_var:zwfit_levels }}
+							set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						}}
+						change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
+					}}
+				}}
+			}}
+			# pass 3
+			if = {{
+				limit = {{ local_var:zwfit_room >= 1 }}
+				ordered_in_list = {{
+					list = zwfit_cands
+					order_by = {{
+						value = weekly_profit
+						divide = level
+						multiply = {{
+							add = 1
+							add = state.modifier:state_construction_mult
+						}}
+						if = {{
+							limit = {{
+								OR = {{
+									is_under_construction = yes
+									state.market_access < 1
+									building_has_goods_shortage = yes
+								}}
+							}}
+							subtract = 1000
+						}}
+					}}
+					min = 0
+					max = local_var:zwfit_wanted
+					check_range_bounds = no
+					# spend the budget: each building takes at most what is left
+					if = {{
+						limit = {{ local_var:zwfit_room >= 1 }}
+						zwfit_calc_levels = yes
+						if = {{
+							limit = {{ state = {{ owner = root }} }}
+								zwfit_queue_domestic = yes
+								change_local_variable = {{ name = zwfit_ndom add = local_var:zwfit_levels }}
+								set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
+								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						}}
+						else = {{
+							zwfit_mark_building = yes
+							change_local_variable = {{ name = zwfit_nfor add = local_var:zwfit_levels }}
+							set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						}}
+						change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
+					}}
+				}}
+			}}
+		}}
+		# last-run report for the status text
+		set_variable = {{ name = zwfit_dbg_room0 value = local_var:zwfit_room0 }}
+		set_variable = {{ name = zwfit_dbg_ndomc value = local_var:zwfit_ndomc }}
+		set_variable = {{ name = zwfit_dbg_nforc value = local_var:zwfit_nforc }}
+		set_variable = {{ name = zwfit_dbg_ndom value = local_var:zwfit_ndom }}
+		set_variable = {{ name = zwfit_dbg_nfor value = local_var:zwfit_nfor }}
+		set_variable = {{ name = zwfit_dbg_room1 value = local_var:zwfit_room }}
+		set_variable = {{ name = zwfit_dbg_date value = 1 }}
+		set_variable = {{ name = zwfit_dbg_wanted value = local_var:zwfit_wanted }}
+		set_variable = {{ name = zwfit_dbg_pts value = modifier:country_construction_add }}
+		set_variable = {{ name = zwfit_dbg_maxp value = modifier:country_max_weekly_construction_progress_add }}
+		set_variable = {{ name = zwfit_dbg_priv value = modifier:country_private_construction_allocation_mult }}
+		set_variable = {{
+			name = zwfit_dbg_weight
+			value = {{
+				value = 1
+				if = {{
+					limit = {{ has_variable = zw_var_added_constructions }}
+					value = var:zw_var_added_constructions
+				}}
+			}}
+		}}
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0]"
+	}}
+}}
+
+# Building scope (own state). Queues local_var:zwfit_levels levels of this building's type in
+# the government queue. Same dispatch as SCSAB's zw_effect_scsab_start_building_construction.
+zwfit_queue_domestic = {{
+	save_scope_as = zwfit_d
+	state = {{
+{domestic_dispatch}
+	}}
+}}
+
+# Diagnostic for "Everywhere": remember one foreign state outside your market where you own
+# levels, so the status line can show whether the interface can reach it through a variable.
+zwfit_probe = {{
+	if = {{ limit = {{ has_variable = zwfit_probe_state }} remove_variable = zwfit_probe_state }}
+	random_country = {{
+		limit = {{
+			NOT = {{ this = root }}
+			any_scope_building = {{
+				levels_owned_by_country = {{ target = root value >= 1 }}
+				NOT = {{ state = {{ market = root.market }} }}
+			}}
+		}}
+		random_scope_building = {{
+			limit = {{
+				levels_owned_by_country = {{ target = root value >= 1 }}
+				NOT = {{ state = {{ market = root.market }} }}
+			}}
+			state = {{ save_scope_as = zwfit_probe_s }}
+		}}
+	}}
+	if = {{
+		limit = {{ exists = scope:zwfit_probe_s }}
+		set_variable = {{ name = zwfit_probe_state value = scope:zwfit_probe_s }}
+	}}
+}}
+
+# Building scope. Sets local_var:zwfit_levels = SCSAB's levels-per-building formula
+# (zw_effect_scsab_start_building_construction_sub), capped at the queue budget left.
+zwfit_calc_levels = {{
+	set_local_variable = {{
+		name = zwfit_levels
+		value = {{
+			add = weekly_profit
+			divide = level_after_queued_constructions
+			multiply = {{
+				add = local_var:zwfit_wanted
+				divide = 25000
+				min = 0.002
+				max = 0.010
+			}}
+			max = {{
+				add = state.infrastructure_delta
+				divide = 3
+			}}
+			min = 1
+		}}
+	}}
+	state = {{
+		if = {{
+			limit = {{ exists = root.var:zw_var_labor_threshold }}
+			set_local_variable = {{
+				name = zwfit_levels
+				value = {{
+					value = local_var:zwfit_levels
+					max = {{
+						add = zw_value_scsab_state_available_labor
+						divide = 3000
+					}}
+					min = 1
+				}}
+			}}
+		}}
+	}}
+	set_local_variable = {{
+		name = zwfit_levels
+		value = {{
+			value = local_var:zwfit_levels
+			max = local_var:zwfit_room
+			min = 1
+			floor = yes
+		}}
+	}}
+}}
+
+# Building scope, after zwfit_calc_levels. Stores the plan on the foreign state for the HUD.
+zwfit_mark_building = {{
+	save_scope_as = zwfit_b
+	state = {{ save_scope_as = zwfit_s }}
+	# States outside your market are not in the HUD's market list, so they get one of the
+	# player's {SLOTS} slot variables (zwfit_slot_N) that the HUD reads instead.
+	if = {{
+		limit = {{
+			scope:zwfit_s = {{
+				NOT = {{ market = root.market }}
+				NOT = {{ has_variable = zwfit_slotted }}
+			}}
+		}}
+		root = {{ zwfit_take_slot = yes }}
+	}}
+	if = {{
+		limit = {{
+			scope:zwfit_s = {{
+				OR = {{
+					market = root.market
+					has_variable = zwfit_slotted
+				}}
+			}}
+		}}
+		scope:zwfit_s = {{
+			set_variable = zwfit_any
+{mark_types}
+		}}
+	}}
+	else = {{
+		# no free slot: nothing planned, so no budget used
+		set_local_variable = {{ name = zwfit_levels value = 0 }}
+	}}
+}}
+
+# Country scope (the player). Puts scope:zwfit_s into the first free slot.
+zwfit_take_slot = {{
+{take_slot}
+}}
+""")
+
+# ---------------------------------------------------------------- scripted GUIs (one per type)
+write("common/scripted_guis/zwfit_scripted_guis.txt", """# Called by the HUD every second: copies the game's government construction queue count
+# (which includes levels you invest abroad) for the planner. Scope = the player.
+zwfit_sync = {
+	scope = country
+	effect = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_variable = zwfit_gui_queue }
+					NOT = { var:zwfit_gui_queue = scope:gq }
+				}
+			}
+			set_variable = { name = zwfit_gui_queue value = scope:gq }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] QUEUE government queue now [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] (target [THIS.GetCountry.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0])"
+		}
+	}
+}
+
+# Called by the HUD when the game's answer to "may I invest in this country?" differs from what
+# script last stored. Scope = that country.
+zwfit_rights = {
+	scope = country
+	effect = {
+		set_variable = zwfit_rchk
+		if = {
+			limit = { scope:ok > 0 }
+			set_variable = zwfit_rights
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RIGHTS yes: you may invest in [THIS.GetCountry.GetNameNoFormatting]"
+		}
+		else = {
+			if = { limit = { has_variable = zwfit_rights } remove_variable = zwfit_rights }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RIGHTS no: you may not invest in [THIS.GetCountry.GetNameNoFormatting]"
+		}
+	}
+}
+
+# Called by the HUD queue-order fixer just before it moves one of your foreign investments
+# from the top of the queue to the bottom. Scope = that building's state. Logging only.
+zwfit_moved = {
+	scope = state
+	effect = {
+		set_variable = { name = zwfit_f_idx value = scope:idx }
+		set_variable = { name = zwfit_f_qn value = scope:qn }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] MOVED a new foreign level in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) from queue position [THIS.GetState.MakeScope.Var('zwfit_f_idx').GetValue|0] to the bottom (queue [THIS.GetState.MakeScope.Var('zwfit_f_qn').GetValue|0])"
+	}
+}
+
+# Called by the HUD ticker after each expand press. Scope = the foreign state.
+""" + each("""zwfit_tick_{s} = {{
+	scope = state
+	is_valid = {{ has_variable = zwfit_left_{s} }}
+	effect = {{
+		set_variable = {{ name = zwfit_f_valid value = scope:valid }}
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS {s} in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_{s}').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_{s}').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_{s}')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
+		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
+		set_variable = {{ name = zwfit_pressed days = 7 }}
+		change_variable = {{ name = zwfit_left_{s} subtract = 1 }}
+		if = {{
+			limit = {{ var:zwfit_left_{s} < 1 }}
+			remove_variable = zwfit_left_{s}
+		}}
+	}}
+}}
+
+# Called by the 10-press ticker after each batch of 10 expand presses.
+zwfit_tick10_{s} = {{
+	scope = state
+	is_valid = {{ has_variable = zwfit_left_{s} }}
+	effect = {{
+		set_variable = {{ name = zwfit_f_valid value = scope:valid }}
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 {s} in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_{s}').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_{s}').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_{s}')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
+		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
+		set_variable = {{ name = zwfit_pressed days = 7 }}
+		change_variable = {{ name = zwfit_left_{s} subtract = 10 }}
+		if = {{
+			limit = {{ var:zwfit_left_{s} < 1 }}
+			remove_variable = zwfit_left_{s}
+		}}
+	}}
+}}
+
+# Called once per plan by the HUD when a plan exists but no press happens. Logs why.
+zwfit_why_{s} = {{
+	scope = state
+	saved_scopes = {{ player valid room missing }}
+	is_valid = {{
+		has_variable = zwfit_left_{s}
+		NOT = {{ has_variable = zwfit_why_{s} }}
+	}}
+	effect = {{
+		set_variable = zwfit_why_{s}
+		set_variable = {{ name = zwfit_f_valid value = scope:valid }}
+		set_variable = {{ name = zwfit_f_room value = scope:room }}
+		set_variable = {{ name = zwfit_f_missing value = scope:missing }}
+		set_variable = {{ name = zwfit_f_mkt value = 0 }}
+		set_variable = {{ name = zwfit_f_sub value = 0 }}
+		set_variable = {{ name = zwfit_f_treaty value = 0 }}
+		set_variable = {{ name = zwfit_f_bloc value = 0 }}
+		set_variable = {{ name = zwfit_f_own value = 0 }}
+		set_variable = {{ name = zwfit_f_canq value = 0 }}
+		set_variable = {{ name = zwfit_f_bexists value = 0 }}
+		if = {{ limit = {{ owner = {{ market = scope:player.market }} }} set_variable = {{ name = zwfit_f_mkt value = 1 }} }}
+		if = {{ limit = {{ owner = {{ is_direct_subject_of = scope:player }} }} set_variable = {{ name = zwfit_f_sub value = 1 }} }}
+		if = {{
+			limit = {{
+				owner = {{
+					any_scope_treaty = {{
+						binds = scope:player
+						any_scope_article = {{
+							has_type = foreign_investment_rights
+							source_country = scope:player
+						}}
+					}}
+				}}
+			}}
+			set_variable = {{ name = zwfit_f_treaty value = 1 }}
+		}}
+		if = {{ limit = {{ owner = {{ is_in_same_power_bloc = scope:player }} }} set_variable = {{ name = zwfit_f_bloc value = 1 }} }}
+		if = {{
+			limit = {{ exists = var:zwfit_b_{s} }}
+			set_variable = {{ name = zwfit_f_bexists value = 1 }}
+			if = {{
+				limit = {{ var:zwfit_b_{s} = {{ levels_owned_by_country = {{ target = scope:player value >= 1 }} }} }}
+				set_variable = {{ name = zwfit_f_own value = 1 }}
+			}}
+			if = {{
+				limit = {{ var:zwfit_b_{s} = {{ can_queue_building_levels = 1 }} }}
+				set_variable = {{ name = zwfit_f_canq value = 1 }}
+			}}
+		}}
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT {s} in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_{s}').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
+	}}
+}}
+
+# Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
+# drops this plan (replanned next month).
+zwfit_drop_{s} = {{
+	scope = state
+	is_valid = {{ has_variable = zwfit_left_{s} }}
+	effect = {{
+		remove_variable = zwfit_left_{s}
+		if = {{ limit = {{ has_variable = zwfit_target_{s} }} remove_variable = zwfit_target_{s} }}
+		if = {{ limit = {{ has_variable = zwfit_b_{s} }} remove_variable = zwfit_b_{s} }}
+	}}
+}}
+"""))
+
+# ---------------------------------------------------------------- GUI
+# One ticker per (state, building type). Its datamodel holds 1 item only while
+# queue has room AND the per-type counter >= 1 AND levels are still missing, so the ticker is
+# destroyed (and stops) the moment any of those fails. Each cycle presses expand once, then the
+# scripted GUI takes 1 off the counter whether or not the press succeeded.
+hud_workers = each("""					flowcontainer = {{
+						datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('{t}').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_{s}').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_{s}').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_{s}'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+						item = {{
+							widget = {{
+								size = {{ 1 1 }}
+								state = {{
+									name = zwfit_tick10_a
+									trigger_on_create = yes
+									duration = 0.25
+									next = zwfit_tick10_b
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[GetScriptedGui('zwfit_tick10_{s}').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('{t}').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+								}}
+								state = {{
+									name = zwfit_tick10_b
+									duration = 0.25
+									next = zwfit_tick10_a
+								}}
+							}}
+						}}
+					}}
+
+					flowcontainer = {{
+						datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('{t}').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_{s}').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_{s}'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_{s}').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_{s}').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_{s}'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+						item = {{
+							widget = {{
+								size = {{ 1 1 }}
+								state = {{
+									name = zwfit_tick_a
+									trigger_on_create = yes
+									duration = 0.25
+									next = zwfit_tick_b
+									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
+									on_start = "[GetScriptedGui('zwfit_tick_{s}').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('{t}').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+								}}
+								state = {{
+									name = zwfit_tick_b
+									duration = 0.25
+									next = zwfit_tick_a
+								}}
+							}}
+						}}
+					}}
+					flowcontainer = {{
+						datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_{s}').IsSet, Not(State.MakeScope.Var('zwfit_why_{s}').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('{t}').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_{s}'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+						item = {{
+							widget = {{
+								size = {{ 1 1 }}
+								state = {{
+									name = zwfit_why
+									trigger_on_create = yes
+									duration = 2
+									on_finish = "[GetScriptedGui('zwfit_why_{s}').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('{t}').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_{s}'))).End)]"
+								}}
+							}}
+						}}
+					}}""")
+
+# Diagnostic: for each planned type the game would refuse, show the game's own reason.
+REASONS = "\n".join(f"""		textbox = {{
+			visible = "[And(State.MakeScope.Var('zwfit_left_{short(t)}').IsSet, Not(IsValid(State.GetBuilding('{t}').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! {short(t)}: [State.GetBuilding('{t}').GetQueueConstructionTooltip]"
+		}}""" for t in TYPES)
+write("gui/zwfit_widgets.gui", """# SCSAB Foreign Investment: status shown in Supply Chains Management.
+
+flowcontainer = {
+	name = "widget_zwfit_workers"
+	direction = vertical
+	ignoreinvisible = yes
+	spacing = 2
+
+	textbox = {
+		autoresize = yes
+		align = nobaseline
+		text = "zwfit_status"
+	}
+
+	textbox = {
+		visible = "[GetPlayer.MakeScope.Var('zwfit_dbg_date').IsSet]"
+		autoresize = yes
+		max_width = 500
+		multiline = yes
+		align = nobaseline
+		text = "zwfit_report"
+	}
+
+	textbox = {
+		visible = "[GetPlayer.MakeScope.Var('zwfit_dbg_date').IsSet]"
+		autoresize = yes
+		max_width = 500
+		multiline = yes
+		align = nobaseline
+		text = "zwfit_report2"
+	}
+
+
+	flowcontainer = {
+		direction = vertical
+		ignoreinvisible = yes
+		datacontext = "[AccessPlayer.AccessFirstMarket]"
+		datamodel = "[Market.AccessMarketStates]"
+		item = {
+			textbox = {
+				visible = "[GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_state_left'), '(CFixedPoint)1')]"
+				autoresize = yes
+				align = nobaseline
+				text = "zwfit_row"
+			}
+		}
+	}
+""" + "\n".join(f"""	flowcontainer = {{
+		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_{k}').IsSet]"
+		datacontext = "[GetPlayer.MakeScope.Var('zwfit_slot_{k}').GetState]"
+		direction = vertical
+		ignoreinvisible = yes
+		textbox = {{
+			autoresize = yes
+			align = nobaseline
+			text = "zwfit_row_outside"
+		}}
+""" + REASONS + """
+	}""" for k in range(1, SLOTS + 1)) + """
+}
+""", bom=False)
+
+def slot_group(k, inner, indent):
+    pad = "\t" * indent
+    return (f"{pad}flowcontainer = {{\n"
+            f"{pad}\tdirection = vertical\n"
+            f"{pad}\tignoreinvisible = yes\n"
+            f"{pad}\tvisible = \"[GetPlayer.MakeScope.Var('zwfit_slot_{k}').IsSet]\"\n"
+            f"{pad}\tdatacontext = \"[GetPlayer.MakeScope.Var('zwfit_slot_{k}').GetState]\"\n"
+            f"{inner}\n"
+            f"{pad}}}")
+slot_workers = "\n".join(slot_group(k, "\n".join(l[3:] if l.startswith("\t\t\t") else l for l in hud_workers.split("\n")), 2) for k in range(1, SLOTS + 1))
+VANILLA = Path(r"C:/Program Files (x86)/Steam/steamapps/common/Victoria 3/game/gui/timemanip.gui")
+lines = VANILLA.read_text(encoding="utf-8-sig").split("\n")
+start = next(i for i, l in enumerate(lines) if l.startswith("\ttype pause_border = widget {"))
+end = next(i for i in range(start + 1, len(lines)) if lines[i] == "\t}")
+pause_border = "\n".join(lines[start:end])
+write("gui/0000_zwfit_hud.gui", f"""# SCSAB Foreign Investment: always-on investor.
+# Copy of vanilla pause_border (gui/timemanip.gui, 1.15.3) with one extra child. GUI types are
+# first-loaded-wins and this file sorts first, so this copy replaces the vanilla one.
+# pause_border is part of the in-game HUD, so the workers below run whenever you are in game.
+
+types zwfit_hud_types
+{{
+{pause_border}
+
+		# ---- zwfit: queue-count sync (sets a variable only, never builds) ----
+		widget = {{
+			size = {{ 1 1 }}
+			state = {{
+				name = zwfit_sync_a
+				trigger_on_create = yes
+				duration = 1
+				next = zwfit_sync_b
+				on_start = "[GetScriptedGui('zwfit_sync').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('gq', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))).End)]"
+			}}
+			state = {{
+				name = zwfit_sync_b
+				duration = 1
+				next = zwfit_sync_a
+			}}
+		}}
+
+		# ---- zwfit: queue-order fixer ----
+		# The expand press is the game's own invest button, which queues at the top while Alt is
+		# held (and 5/10 levels with Shift/Ctrl). If the top of the queue is a brand-new (0%)
+		# foreign investment of yours while a started construction sits behind it, it was put on
+		# top: move it to the bottom. One worker per started element among the next 30.
+		flowcontainer = {{
+			direction = vertical
+			datamodel = "[DataModelFirst(DataModelSkipFirst(AccessPlayer.AccessGovernmentConstructionQueue, '(int32)1'), '(int32)30')]"
+			item = {{
+				flowcontainer = {{
+					direction = vertical
+					datamodel = "[DataModelRepeatedItem(Select_int32(And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_mode'), '(CFixedPoint)1'), GreaterThan_float(ConstructionQueueElement.CalcPercentComplete, '(float)0')), '(int32)1', '(int32)0'))]"
+					item = {{
+						flowcontainer = {{
+							direction = vertical
+							datamodel = "[DataModelFirst(AccessPlayer.AccessGovernmentConstructionQueue, '(int32)1')]"
+							item = {{
+								flowcontainer = {{
+									direction = vertical
+									datamodel = "[DataModelRepeatedItem(Select_int32(And3(And(Not(ConstructionQueueElement.GetState.GetOwner.IsLocalPlayer), ConstructionQueueElement.GetState.MakeScope.Var('zwfit_pressed').IsSet), And(ConstructionQueueElement.GetInvestorCountry.IsLocalPlayer, Not(ConstructionQueueElement.IsPrivatelyFundedConstruction)), And(LessThanOrEqualTo_float(ConstructionQueueElement.CalcPercentComplete, '(float)0'), ConstructionQueueElement.IsValidConstruction)), '(int32)1', '(int32)0'))]"
+									item = {{
+										widget = {{
+											size = {{ 1 1 }}
+											state = {{
+												name = zwfit_fix_a
+												trigger_on_create = yes
+												duration = 0.3
+												next = zwfit_fix_b
+												on_start = "[GetScriptedGui('zwfit_moved').Execute(GuiScope.SetRoot(ConstructionQueueElement.GetState.MakeScope).AddScope('idx', MakeScopeValue(IntToFixedPoint(ConstructionQueueElement.GetIndex))).AddScope('qn', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))).End)]"
+												on_finish = "[Execute(ConstructionQueueElement.MoveToBottom)]"
+											}}
+											state = {{
+												name = zwfit_fix_b
+												duration = 0.3
+												next = zwfit_fix_a
+											}}
+										}}
+									}}
+								}}
+							}}
+						}}
+					}}
+				}}
+			}}
+		}}
+
+		# ---- zwfit: investment-rights scanner ----
+		# For every foreign country on the planner's list, asks the game whether you may invest
+		# there and stores the answer when it is new or has changed.
+		flowcontainer = {{
+			direction = vertical
+			datamodel = "[GetPlayer.MakeScope.GetList('zwfit_ctry')]"
+			item = {{
+				flowcontainer = {{
+				direction = vertical
+				datacontext = "[Scope.GetCountry]"
+				flowcontainer = {{
+					direction = vertical
+					datamodel = "[DataModelRepeatedItem(Select_int32(Or(Not(Country.MakeScope.Var('zwfit_rchk').IsSet), Or(And(GetPlayer.HasForeignInvestmentRights(Country.Self), Not(Country.MakeScope.Var('zwfit_rights').IsSet)), And(Not(GetPlayer.HasForeignInvestmentRights(Country.Self)), Country.MakeScope.Var('zwfit_rights').IsSet))), '(int32)1', '(int32)0'))]"
+					item = {{
+						widget = {{
+							size = {{ 1 1 }}
+							state = {{
+								name = zwfit_rights_a
+								trigger_on_create = yes
+								duration = 0.5
+								next = zwfit_rights_b
+								on_finish = "[GetScriptedGui('zwfit_rights').Execute(GuiScope.SetRoot(Country.MakeScope).AddScope('ok', MakeScopeValue(Select_CFixedPoint(GetPlayer.HasForeignInvestmentRights(Country.Self), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+							}}
+							state = {{
+								name = zwfit_rights_b
+								duration = 1
+								next = zwfit_rights_a
+							}}
+						}}
+					}}
+				}}
+				}}
+			}}
+		}}
+
+		# ---- zwfit: foreign investment workers (invisible, 1x1) ----
+		flowcontainer = {{
+			direction = vertical
+			ignoreinvisible = yes
+			datacontext = "[AccessPlayer.AccessFirstMarket]"
+			datamodel = "[Market.AccessMarketStates]"
+			item = {{
+				flowcontainer = {{
+					direction = vertical
+					ignoreinvisible = yes
+					visible = "[State.MakeScope.Var('zwfit_any').IsSet]"
+{hud_workers}
+				}}
+			}}
+		}}
+{slot_workers}
+	}}
+}}
+""", bom=False)
+
+# ---------------------------------------------------------------- localization
+write("localization/english/zwfit_l_english.yml", f"""l_english:
+ zwfit_set0_button: "{BUILD} - Expansion: Off"
+ zwfit_set0_button_desc: "Stops all automatic expansion, domestic and foreign."
+ zwfit_set1_button: "Expansion: Domestic only"
+ zwfit_set1_button_desc: "Expands only your own buildings."
+ zwfit_set2_button: "Expansion: Subjects only"
+ zwfit_set2_button_desc: "Invests only in your subjects' buildings (no domestic expansion)."
+ zwfit_set3_button: "Expansion: My market"
+ zwfit_set3_button_desc: "Expands your own buildings and invests in foreign buildings inside your market, subjects in your market included."
+ zwfit_set4_button: "Expansion: Outside my market"
+ zwfit_set4_button_desc: "Invests only in foreign buildings outside your market (no domestic expansion)."
+ zwfit_set5_button: "Expansion: Everywhere"
+ zwfit_set5_button_desc: "Expands your own buildings and invests in foreign buildings everywhere you have investment rights."
+ zwfit_status: "#g Build {BUILD}#!{NL}Foreign levels still to invest: #v [GetPlayer.MakeScope.ScriptValue('zwfit_total_missing')|0]#!{NL}Queue target: #v [GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0]#!, queue now: #v [GetPlayer.GetNumGovernmentConstructionsInQueue]#! (script count #v [GetPlayer.MakeScope.Var('zwfit_gui_queue').GetValue|0]#! synced). Investing: #v [Select_CString(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), 'yes', 'no, queue full')]#!"
+ zwfit_probe: "Everywhere test (send this line to Claude): state outside your market = '[GetPlayer.MakeScope.Var('zwfit_probe_state').GetState.GetName]'"
+ zwfit_report2: "Target formula: gov points #v [GetPlayer.MakeScope.Var('zwfit_dbg_pts').GetValue|0]#! x (1 - private share #v [GetPlayer.MakeScope.Var('zwfit_dbg_priv').GetValue|2]#!) / max progress per construction #v [GetPlayer.MakeScope.Var('zwfit_dbg_maxp').GetValue|2]#! x 2 x added constructions #v [GetPlayer.MakeScope.Var('zwfit_dbg_weight').GetValue|2]#! = target #v [GetPlayer.MakeScope.Var('zwfit_dbg_wanted').GetValue|0]#! levels. Queued at run start: about #v [GetPlayer.MakeScope.Var('zwfit_dbg_wanted').GetValue|0]#! - #v [GetPlayer.MakeScope.Var('zwfit_dbg_room0').GetValue|0]#!. Per-building lines: logs/game.log, search zwfit."
+ zwfit_report: "Last run: budget #v [GetPlayer.MakeScope.Var('zwfit_dbg_room0').GetValue|0]#! levels. Candidates: #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0]#! domestic, #v [GetPlayer.MakeScope.Var('zwfit_dbg_nforc').GetValue|0]#! foreign. Planned: #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndom').GetValue|0]#! domestic, #v [GetPlayer.MakeScope.Var('zwfit_dbg_nfor').GetValue|0]#! foreign levels. Budget left: #v [GetPlayer.MakeScope.Var('zwfit_dbg_room1').GetValue|0]#!"
+ zwfit_row_outside: "[State.GetName] (outside your market): #v [State.MakeScope.ScriptValue('zwfit_state_left')|0]#! levels to invest"
+ zwfit_row: "[State.GetName]: #v [State.MakeScope.ScriptValue('zwfit_state_left')|0]#! levels to invest"
+""")
+
+write("README.md", """# SCSAB Foreign Investment
+
+Add-on for Supply Chain Semi-Auto Builder (workshop 3357811223). Adds a
+"Foreign investment: Off / My subjects / My market / Outside my market / Everywhere" button to its Supply Chains Management
+journal entry. Works whether or not SCSAB's general expand toggle is on.
+
+- Replaces SCSAB's monthly expansion step (REPLACE:zw_effect_scsab_expand_building) with one
+  planner: domestic buildings (if SCSAB's toggle is on) and foreign buildings you already own
+  levels in (if this mode is on) are filtered with SCSAB's rules and ranked together by
+  SCSAB's profit-per-level order, with no foreign bias.
+- One queue budget: wanted - queued government levels. Each building takes SCSAB's
+  levels-per-building count, capped at what is left of the budget.
+- Each monthly run first drops last month's unfinished foreign plans, then replans.
+- Domestic levels are queued directly. Foreign levels are marked on the state; an invisible
+  HUD widget (copy of vanilla pause_border in gui/0000_zwfit_hud.gui) presses the game's own
+  expand button as you, about once per second.
+- Hard caps per ticker: per-type counter decremented by a scripted GUI each press, the
+  levels-missing check, and the queue-length check. Any one failing destroys the ticker.
+- "Outside my market": only states outside your market.
+- "My subjects": only your direct subjects, in any market. "My market": any foreign owner in
+  your market. "Everywhere": anywhere.
+- States outside your market are served through 16 slot variables on the player
+  (zwfit_slot_N); further out-of-market buildings are skipped that month.
+
+Single player only: plans are stored on states without an owner tag.
+
+Does not edit the workshop mod; it INJECTs into je_zw_expand_buildings and REPLACEs its
+expansion step (zw_effect_scsab_expand_building).
+Regenerate: C:\\Python313\\python.exe tools\\generate.py
+""", bom=False)
+
+# files from older versions that this generator no longer writes
+for d in ("common", "gui", "localization"):
+    for f in (ROOT / d).rglob("*"):
+        if f.is_file() and f.resolve() not in WRITTEN:
+            f.unlink()
+            print("removed stale", f.relative_to(ROOT))
+print("done:", ROOT)
