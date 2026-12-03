@@ -1,0 +1,90 @@
+﻿# Copied from Supply Chain Semi-Auto Builder (zw_scsab_effects_3_railway.txt) at build time.
+REPLACE:zw_effect_scsab_construct_railway = {
+	if = {
+		limit = {
+			has_variable = zw_var_scsab_construct_railway
+			NOT = { has_variable = zwfit_nodom }
+			has_technology_researched = railways
+		}
+		ordered_scope_state = {
+			limit = {
+				trigger_if = {
+					limit = { exists = b:building_railway }
+					OR = {
+						infrastructure_delta < 3
+						AND = {
+							sg:transportation.state_goods_pricier >= 0.20
+							b:building_railway = { building_has_goods_shortage = no }
+						}
+					}
+					b:building_railway = {
+						occupancy >= 0.95
+						is_under_construction = no
+						OR = {
+							is_subsidized = yes
+							weekly_profit > 0
+						}
+					}
+				}
+				trigger_else = {
+					OR = {
+						infrastructure_delta < 3
+						AND = {
+							sg:transportation = { state_goods_pricier >= 0.20 }
+							has_building = building_urban_center
+						}
+					}
+				}
+				trigger_if = {
+					limit = { exists = root.var:zw_var_develop_incorporated_states }
+					is_incorporated = yes
+				}
+			}
+			order_by = {
+				value = infrastructure_usage
+				if = {
+					limit = { infrastructure_delta < 0 }
+					add = 200
+				}
+			}
+			min = 0
+			max = {
+				value = scope:zw_scope_wanted_construction_num
+				multiply = 0.25
+				min = 1
+			}
+			check_range_bounds = no
+			while = {
+				# expanded_level = -delta / production_per_level
+				count = {
+					if = {
+						limit = { exists = b:building_railway }
+						# transportation_delta
+						subtract = sg:transportation.state_goods_delta
+						# expanded_level = -transporation_delta / production_per_level
+						b:building_railway = {
+							multiply = level
+							divide = modifier:goods_output_transportation_add
+							# to avoid over-expanding
+							multiply = 0.80
+							# to make sure infrastructure is enough:
+							min = {
+								subtract = prev.infrastructure_delta
+								multiply = level
+								divide = prev.modifier:state_infrastructure_add
+							}
+						}
+					}
+					# lower_limit
+					min = 1
+					# upper_limit
+					if = {
+						limit = { root.var:zw_var_scsab_construct_railway < 11 }
+						max = root.var:zw_var_scsab_construct_railway
+					}
+				}
+				start_building_construction = building_railway
+			}
+		}
+	}
+}

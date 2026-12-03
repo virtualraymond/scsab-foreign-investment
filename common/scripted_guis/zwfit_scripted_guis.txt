@@ -4455,3 +4455,101 @@ zwfit_drop_port = {
 		if = { limit = { has_variable = zwfit_b_port } remove_variable = zwfit_b_port }
 	}
 }
+
+zwfit_tick_railway = {
+	scope = state
+	is_valid = { has_variable = zwfit_left_railway }
+	effect = {
+		set_variable = { name = zwfit_f_valid value = scope:valid }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS railway in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_railway').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_railway').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_railway')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
+		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
+		set_variable = { name = zwfit_pressed days = 7 }
+		change_variable = { name = zwfit_left_railway subtract = 1 }
+		if = {
+			limit = { var:zwfit_left_railway < 1 }
+			remove_variable = zwfit_left_railway
+		}
+	}
+}
+
+# Called by the 10-press ticker after each batch of 10 expand presses.
+zwfit_tick10_railway = {
+	scope = state
+	is_valid = { has_variable = zwfit_left_railway }
+	effect = {
+		set_variable = { name = zwfit_f_valid value = scope:valid }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 railway in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_railway').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_railway').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_railway')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
+		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
+		set_variable = { name = zwfit_pressed days = 7 }
+		change_variable = { name = zwfit_left_railway subtract = 10 }
+		if = {
+			limit = { var:zwfit_left_railway < 1 }
+			remove_variable = zwfit_left_railway
+		}
+	}
+}
+
+# Called once per plan by the HUD when a plan exists but no press happens. Logs why.
+zwfit_why_railway = {
+	scope = state
+	saved_scopes = { player valid room missing }
+	is_valid = {
+		has_variable = zwfit_left_railway
+		NOT = { has_variable = zwfit_why_railway }
+	}
+	effect = {
+		set_variable = zwfit_why_railway
+		set_variable = { name = zwfit_f_valid value = scope:valid }
+		set_variable = { name = zwfit_f_room value = scope:room }
+		set_variable = { name = zwfit_f_missing value = scope:missing }
+		set_variable = { name = zwfit_f_mkt value = 0 }
+		set_variable = { name = zwfit_f_sub value = 0 }
+		set_variable = { name = zwfit_f_treaty value = 0 }
+		set_variable = { name = zwfit_f_bloc value = 0 }
+		set_variable = { name = zwfit_f_own value = 0 }
+		set_variable = { name = zwfit_f_canq value = 0 }
+		set_variable = { name = zwfit_f_bexists value = 0 }
+		if = { limit = { owner = { market = scope:player.market } } set_variable = { name = zwfit_f_mkt value = 1 } }
+		if = { limit = { owner = { is_direct_subject_of = scope:player } } set_variable = { name = zwfit_f_sub value = 1 } }
+		if = {
+			limit = {
+				owner = {
+					any_scope_treaty = {
+						binds = scope:player
+						any_scope_article = {
+							has_type = foreign_investment_rights
+							source_country = scope:player
+						}
+					}
+				}
+			}
+			set_variable = { name = zwfit_f_treaty value = 1 }
+		}
+		if = { limit = { owner = { is_in_same_power_bloc = scope:player } } set_variable = { name = zwfit_f_bloc value = 1 } }
+		if = {
+			limit = { exists = var:zwfit_b_railway }
+			set_variable = { name = zwfit_f_bexists value = 1 }
+			if = {
+				limit = { var:zwfit_b_railway = { levels_owned_by_country = { target = scope:player value >= 1 } } }
+				set_variable = { name = zwfit_f_own value = 1 }
+			}
+			if = {
+				limit = { var:zwfit_b_railway = { can_queue_building_levels = 1 } }
+				set_variable = { name = zwfit_f_canq value = 1 }
+			}
+		}
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT railway in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_railway').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
+	}
+}
+
+# Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
+# drops this plan (replanned next month).
+zwfit_drop_railway = {
+	scope = state
+	is_valid = { has_variable = zwfit_left_railway }
+	effect = {
+		remove_variable = zwfit_left_railway
+		if = { limit = { has_variable = zwfit_target_railway } remove_variable = zwfit_target_railway }
+		if = { limit = { has_variable = zwfit_b_railway } remove_variable = zwfit_b_railway }
+	}
+}

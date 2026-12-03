@@ -1,4 +1,38 @@
-﻿zwfit_supported_type = {
+﻿# Country scope, root = the player: a foreign country the current setting lets you invest in.
+zwfit_country_ok = {
+		NOT = { this = root }
+		# mode 1 = my subjects only
+		trigger_if = {
+			limit = { root = { zwfit_mode = 1 } }
+			is_direct_subject_of = root
+		}
+		# only countries where the game lets you invest: same market, your subject, or a
+		# foreign investment rights treaty in your favour, or same power bloc. The HUD also checks
+		# the game's own expand-button validity before every press.
+		OR = {
+			# the game itself says you may invest here (checked by the HUD)
+			has_variable = zwfit_rights
+			# not checked yet: fall back to the script's own guess
+			AND = {
+				NOT = { has_variable = zwfit_rchk }
+				OR = {
+					market = root.market
+					is_direct_subject_of = root
+					any_scope_treaty = {
+						binds = root
+						any_scope_article = {
+							has_type = foreign_investment_rights
+							source_country = root
+						}
+					}
+					is_in_same_power_bloc = root
+				}
+			}
+		}
+	
+}
+
+zwfit_supported_type = {
 	OR = {
 		is_building_type = building_food_industry
 		is_building_type = building_textile_mill
@@ -45,6 +79,7 @@
 		is_building_type = building_oil_rig
 		is_building_type = building_art_academy
 		is_building_type = building_port
+		is_building_type = building_railway
 	}
 }
 
@@ -96,5 +131,6 @@ zwfit_building_pending = {
 		AND = { is_building_type = building_oil_rig state = { has_variable = zwfit_left_oil_rig } }
 		AND = { is_building_type = building_art_academy state = { has_variable = zwfit_left_art_academy } }
 		AND = { is_building_type = building_port state = { has_variable = zwfit_left_port } }
+		AND = { is_building_type = building_railway state = { has_variable = zwfit_left_railway } }
 	}
 }

@@ -3252,6 +3252,72 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_tick10_a
+									trigger_on_create = yes
+									duration = 0.25
+									next = zwfit_tick10_b
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+								}
+								state = {
+									name = zwfit_tick10_b
+									duration = 0.25
+									next = zwfit_tick10_a
+								}
+							}
+						}
+					}
+
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_tick_a
+									trigger_on_create = yes
+									duration = 0.25
+									next = zwfit_tick_b
+									on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+									on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+								}
+								state = {
+									name = zwfit_tick_b
+									duration = 0.25
+									next = zwfit_tick_a
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_why
+									trigger_on_create = yes
+									duration = 2
+									on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -6226,6 +6292,72 @@ types zwfit_hud_types
 						trigger_on_create = yes
 						duration = 2
 						on_finish = "[GetScriptedGui('zwfit_why_port').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_port').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_port'))).End)]"
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
 					}
 				}
 			}
@@ -9206,6 +9338,72 @@ types zwfit_hud_types
 				}
 			}
 		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+					}
+				}
+			}
+		}
 		}
 		flowcontainer = {
 			direction = vertical
@@ -12178,6 +12376,72 @@ types zwfit_hud_types
 						trigger_on_create = yes
 						duration = 2
 						on_finish = "[GetScriptedGui('zwfit_why_port').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_port').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_port'))).End)]"
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
 					}
 				}
 			}
@@ -15158,6 +15422,72 @@ types zwfit_hud_types
 				}
 			}
 		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+					}
+				}
+			}
+		}
 		}
 		flowcontainer = {
 			direction = vertical
@@ -18130,6 +18460,72 @@ types zwfit_hud_types
 						trigger_on_create = yes
 						duration = 2
 						on_finish = "[GetScriptedGui('zwfit_why_port').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_port').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_port'))).End)]"
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
 					}
 				}
 			}
@@ -21110,6 +21506,72 @@ types zwfit_hud_types
 				}
 			}
 		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+					}
+				}
+			}
+		}
 		}
 		flowcontainer = {
 			direction = vertical
@@ -24082,6 +24544,72 @@ types zwfit_hud_types
 						trigger_on_create = yes
 						duration = 2
 						on_finish = "[GetScriptedGui('zwfit_why_port').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_port').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_port'))).End)]"
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
 					}
 				}
 			}
@@ -27062,6 +27590,72 @@ types zwfit_hud_types
 				}
 			}
 		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+					}
+				}
+			}
+		}
 		}
 		flowcontainer = {
 			direction = vertical
@@ -30034,6 +30628,72 @@ types zwfit_hud_types
 						trigger_on_create = yes
 						duration = 2
 						on_finish = "[GetScriptedGui('zwfit_why_port').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_port').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_port'))).End)]"
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
 					}
 				}
 			}
@@ -33014,6 +33674,72 @@ types zwfit_hud_types
 				}
 			}
 		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+					}
+				}
+			}
+		}
 		}
 		flowcontainer = {
 			direction = vertical
@@ -35986,6 +36712,72 @@ types zwfit_hud_types
 						trigger_on_create = yes
 						duration = 2
 						on_finish = "[GetScriptedGui('zwfit_why_port').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_port').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_port'))).End)]"
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
 					}
 				}
 			}
@@ -38966,6 +39758,72 @@ types zwfit_hud_types
 				}
 			}
 		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+					}
+				}
+			}
+		}
 		}
 		flowcontainer = {
 			direction = vertical
@@ -41938,6 +42796,72 @@ types zwfit_hud_types
 						trigger_on_create = yes
 						duration = 2
 						on_finish = "[GetScriptedGui('zwfit_why_port').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_port').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_port'))).End)]"
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
 					}
 				}
 			}
@@ -44918,6 +45842,72 @@ types zwfit_hud_types
 				}
 			}
 		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+					}
+				}
+			}
+		}
 		}
 		flowcontainer = {
 			direction = vertical
@@ -47894,6 +48884,72 @@ types zwfit_hud_types
 				}
 			}
 		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+					}
+				}
+			}
+		}
 		}
 		flowcontainer = {
 			direction = vertical
@@ -50866,6 +51922,72 @@ types zwfit_hud_types
 						trigger_on_create = yes
 						duration = 2
 						on_finish = "[GetScriptedGui('zwfit_why_port').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_port').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_port'))).End)]"
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick10_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick10_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick10_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick10_b
+						duration = 0.25
+						next = zwfit_tick10_a
+					}
+				}
+			}
+		}
+
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_railway').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_railway').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_tick_a
+						trigger_on_create = yes
+						duration = 0.25
+						next = zwfit_tick_b
+						on_start = "[Execute(State.GetBuilding('building_railway').QueueConstruction)]"
+						on_start = "[GetScriptedGui('zwfit_tick_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+					}
+					state = {
+						name = zwfit_tick_b
+						duration = 0.25
+						next = zwfit_tick_a
+					}
+				}
+			}
+		}
+		flowcontainer = {
+			datamodel = "[DataModelRepeatedItem(Select_int32(And3(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(State.MakeScope.Var('zwfit_why_railway').IsSet), Not(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('building_railway').QueueConstruction), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_railway'), '(CFixedPoint)1')))), '(int32)1', '(int32)0'))]"
+			item = {
+				widget = {
+					size = { 1 1 }
+					state = {
+						name = zwfit_why
+						trigger_on_create = yes
+						duration = 2
+						on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
 					}
 				}
 			}

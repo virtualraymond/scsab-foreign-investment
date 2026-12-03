@@ -18,11 +18,11 @@ rye_farm wheat_farm rice_farm maize_farm millet_farm vineyard livestock_ranch
 coffee_plantation cotton_plantation dye_plantation opium_plantation tea_plantation
 tobacco_plantation sugar_plantation banana_plantation silk_plantation rubber_plantation
 coal_mine iron_mine lead_mine sulfur_mine gold_mine logging_camp fishing_wharf
-whaling_station oil_rig art_academy port""".split()
+whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v0.12 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.1 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -314,7 +314,41 @@ zwfit_total_missing = {{
 """)
 
 # ---------------------------------------------------------------- triggers
-write("common/scripted_triggers/zwfit_triggers.txt", f"""zwfit_supported_type = {{
+write("common/scripted_triggers/zwfit_triggers.txt", f"""# Country scope, root = the player: a foreign country the current setting lets you invest in.
+zwfit_country_ok = {{
+		NOT = {{ this = root }}
+		# mode 1 = my subjects only
+		trigger_if = {{
+			limit = {{ root = {{ zwfit_mode = 1 }} }}
+			is_direct_subject_of = root
+		}}
+		# only countries where the game lets you invest: same market, your subject, or a
+		# foreign investment rights treaty in your favour, or same power bloc. The HUD also checks
+		# the game's own expand-button validity before every press.
+		OR = {{
+			# the game itself says you may invest here (checked by the HUD)
+			has_variable = zwfit_rights
+			# not checked yet: fall back to the script's own guess
+			AND = {{
+				NOT = {{ has_variable = zwfit_rchk }}
+				OR = {{
+					market = root.market
+					is_direct_subject_of = root
+					any_scope_treaty = {{
+						binds = root
+						any_scope_article = {{
+							has_type = foreign_investment_rights
+							source_country = root
+						}}
+					}}
+					is_in_same_power_bloc = root
+				}}
+			}}
+		}}
+	
+}}
+
+zwfit_supported_type = {{
 	OR = {{
 {each("		is_building_type = {t}")}
 	}}
@@ -467,6 +501,109 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		set_local_variable = {{ name = zwfit_ndom value = 0 }}
 		set_local_variable = {{ name = zwfit_nfor value = 0 }}
 
+		# --- foreign railways: SCSAB's railway rule (zw_effect_scsab_construct_railway) applied to
+		# foreign states the current setting covers. Only states that already have a railway,
+		# since the expand press needs an existing building. Uses the same queue budget.
+		if = {{
+			limit = {{
+				zwfit_mode >= 1
+				has_variable = zw_var_scsab_construct_railway
+				has_technology_researched = railways
+			}}
+			every_country = {{
+				limit = {{ zwfit_country_ok = yes }}
+				every_scope_state = {{
+					limit = {{
+						exists = b:building_railway
+						trigger_if = {{
+							limit = {{ root = {{ zwfit_mode = 2 }} }}
+							market = root.market
+						}}
+						trigger_if = {{
+							limit = {{ root = {{ zwfit_mode = 3 }} }}
+							NOT = {{ market = root.market }}
+						}}
+						OR = {{
+							infrastructure_delta < 3
+							AND = {{
+								sg:transportation.state_goods_pricier >= 0.20
+								b:building_railway = {{ building_has_goods_shortage = no }}
+							}}
+						}}
+						b:building_railway = {{
+							occupancy >= 0.95
+							is_under_construction = no
+							can_queue_building_levels = 1
+							OR = {{
+								is_subsidized = yes
+								weekly_profit > 0
+							}}
+						}}
+					}}
+					add_to_temporary_list = zwfit_rail
+				}}
+			}}
+			ordered_in_list = {{
+				list = zwfit_rail
+				order_by = {{
+					value = infrastructure_usage
+					if = {{
+						limit = {{ infrastructure_delta < 0 }}
+						add = 200
+					}}
+				}}
+				min = 0
+				max = {{
+					value = local_var:zwfit_wanted
+					multiply = 0.25
+					min = 1
+				}}
+				check_range_bounds = no
+				if = {{
+					limit = {{ local_var:zwfit_room >= 1 }}
+					# SCSAB's railway level count
+					set_local_variable = {{
+						name = zwfit_levels
+						value = {{
+							subtract = sg:transportation.state_goods_delta
+							b:building_railway = {{
+								multiply = level
+								divide = modifier:goods_output_transportation_add
+								multiply = 0.80
+								min = {{
+									subtract = prev.infrastructure_delta
+									multiply = level
+									divide = prev.modifier:state_infrastructure_add
+								}}
+							}}
+							min = 1
+							if = {{
+								limit = {{ root.var:zw_var_scsab_construct_railway < 11 }}
+								max = root.var:zw_var_scsab_construct_railway
+							}}
+						}}
+					}}
+					set_local_variable = {{
+						name = zwfit_levels
+						value = {{
+							value = local_var:zwfit_levels
+							max = local_var:zwfit_room
+							min = 1
+							floor = yes
+						}}
+					}}
+					b:building_railway = {{ zwfit_mark_building = yes }}
+					if = {{
+						limit = {{ local_var:zwfit_levels >= 1 }}
+						set_variable = {{ name = zwfit_dbg_rl value = local_var:zwfit_levels }}
+						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY FOREIGN [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) +[THIS.GetState.MakeScope.Var('zwfit_dbg_rl').GetValue|0] levels"
+						change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
+						change_local_variable = {{ name = zwfit_nfor add = 1 }}
+					}}
+				}}
+			}}
+		}}
+
 		# --- domestic candidates: exactly zw_effect_scsab_expand_building_sub's filter
 		# (left out for the Subjects only and Outside my market settings)
 		if = {{
@@ -513,39 +650,12 @@ REPLACE:zw_effect_scsab_expand_building = {{
 			}}
 			every_country = {{
 				limit = {{
-					NOT = {{ this = root }}
-					# mode 1 = my subjects only
-					trigger_if = {{
-						limit = {{ root = {{ zwfit_mode = 1 }} }}
-						is_direct_subject_of = root
-					}}
-					# only countries where the game lets you invest: same market, your subject, or a
-					# foreign investment rights treaty in your favour, or same power bloc. The HUD also checks
-					# the game's own expand-button validity before every press.
-					OR = {{
-						# the game itself says you may invest here (checked by the HUD)
-						has_variable = zwfit_rights
-						# not checked yet: fall back to the script's own guess
-						AND = {{
-							NOT = {{ has_variable = zwfit_rchk }}
-							OR = {{
-								market = root.market
-								is_direct_subject_of = root
-								any_scope_treaty = {{
-									binds = root
-									any_scope_article = {{
-										has_type = foreign_investment_rights
-										source_country = root
-									}}
-								}}
-								is_in_same_power_bloc = root
-							}}
-						}}
-					}}
+					zwfit_country_ok = yes
 				}}
 				every_scope_building = {{
 					limit = {{
 						zwfit_supported_type = yes
+						NOT = {{ is_building_type = building_railway }}
 						trigger_if = {{
 							limit = {{ root = {{ has_variable = zw_var_expand_building }} }}
 							zw_trigger_scsab_building_type = yes
@@ -869,6 +979,14 @@ zwfit_take_slot = {{
 {take_slot}
 }}
 """)
+
+# SCSAB's own domestic railway step, unchanged except that settings without domestic expansion
+# (Subjects only, Outside my market) skip it.
+_rail = Path(r"C:/Program Files (x86)/Steam/steamapps/workshop/content/529340/3357811223/common/scripted_effects/zw_scsab_effects_3_railway.txt").read_text(encoding="utf-8-sig")
+assert _rail.count("\t\t\thas_variable = zw_var_scsab_construct_railway\n") == 1
+_rail = _rail.replace("\t\t\thas_variable = zw_var_scsab_construct_railway\n", "\t\t\thas_variable = zw_var_scsab_construct_railway\n\t\t\tNOT = { has_variable = zwfit_nodom }\n")
+_rail = _rail.replace("zw_effect_scsab_construct_railway = {", "REPLACE:zw_effect_scsab_construct_railway = {", 1)
+write("common/scripted_effects/zwfit_railway.txt", "# Copied from Supply Chain Semi-Auto Builder (zw_scsab_effects_3_railway.txt) at build time.\n" + _rail)
 
 # ---------------------------------------------------------------- scripted GUIs (one per type)
 write("common/scripted_guis/zwfit_scripted_guis.txt", """# Called by the HUD every second: copies the game's government construction queue count

@@ -415,6 +415,14 @@ flowcontainer = {
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
 		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
+		}
 	}
 	flowcontainer = {
 		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_2').IsSet]"
@@ -785,6 +793,14 @@ flowcontainer = {
 			max_width = 480
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
+		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
 		}
 	}
 	flowcontainer = {
@@ -1157,6 +1173,14 @@ flowcontainer = {
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
 		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
+		}
 	}
 	flowcontainer = {
 		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_4').IsSet]"
@@ -1527,6 +1551,14 @@ flowcontainer = {
 			max_width = 480
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
+		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
 		}
 	}
 	flowcontainer = {
@@ -1899,6 +1931,14 @@ flowcontainer = {
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
 		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
+		}
 	}
 	flowcontainer = {
 		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_6').IsSet]"
@@ -2269,6 +2309,14 @@ flowcontainer = {
 			max_width = 480
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
+		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
 		}
 	}
 	flowcontainer = {
@@ -2641,6 +2689,14 @@ flowcontainer = {
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
 		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
+		}
 	}
 	flowcontainer = {
 		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_8').IsSet]"
@@ -3011,6 +3067,14 @@ flowcontainer = {
 			max_width = 480
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
+		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
 		}
 	}
 	flowcontainer = {
@@ -3383,6 +3447,14 @@ flowcontainer = {
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
 		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
+		}
 	}
 	flowcontainer = {
 		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_10').IsSet]"
@@ -3753,6 +3825,14 @@ flowcontainer = {
 			max_width = 480
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
+		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
 		}
 	}
 	flowcontainer = {
@@ -4125,6 +4205,14 @@ flowcontainer = {
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
 		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
+		}
 	}
 	flowcontainer = {
 		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_12').IsSet]"
@@ -4495,6 +4583,14 @@ flowcontainer = {
 			max_width = 480
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
+		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
 		}
 	}
 	flowcontainer = {
@@ -4867,6 +4963,14 @@ flowcontainer = {
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
 		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
+		}
 	}
 	flowcontainer = {
 		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_14').IsSet]"
@@ -5237,6 +5341,14 @@ flowcontainer = {
 			max_width = 480
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
+		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
 		}
 	}
 	flowcontainer = {
@@ -5609,6 +5721,14 @@ flowcontainer = {
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
 		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
+		}
 	}
 	flowcontainer = {
 		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_16').IsSet]"
@@ -5979,6 +6099,14 @@ flowcontainer = {
 			max_width = 480
 			align = nobaseline
 			text = "    #R refused#! port: [State.GetBuilding('building_port').GetQueueConstructionTooltip]"
+		}
+		textbox = {
+			visible = "[And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction)))]"
+			autoresize = yes
+			multiline = yes
+			max_width = 480
+			align = nobaseline
+			text = "    #R refused#! railway: [State.GetBuilding('building_railway').GetQueueConstructionTooltip]"
 		}
 	}
 }

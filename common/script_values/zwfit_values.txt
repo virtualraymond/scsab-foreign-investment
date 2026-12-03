@@ -673,6 +673,21 @@ zwfit_missing_port = {
 	}
 }
 
+# State scope: levels of railway still missing versus the plan.
+zwfit_missing_railway = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = zwfit_b_railway
+			has_variable = zwfit_target_railway
+			exists = var:zwfit_b_railway
+		}
+		add = var:zwfit_target_railway
+		subtract = var:zwfit_b_railway.level_after_queued_constructions
+		min = 0
+	}
+}
+
 # State scope: presses still planned in this state, all building types.
 zwfit_state_left = {
 	value = 0
@@ -721,6 +736,7 @@ zwfit_state_left = {
 	if = { limit = { has_variable = zwfit_left_oil_rig } add = var:zwfit_left_oil_rig }
 	if = { limit = { has_variable = zwfit_left_art_academy } add = var:zwfit_left_art_academy }
 	if = { limit = { has_variable = zwfit_left_port } add = var:zwfit_left_port }
+	if = { limit = { has_variable = zwfit_left_railway } add = var:zwfit_left_railway }
 }
 
 # Country scope: the one-button setting. 0 off, 1 domestic only, 2 subjects only, 3 my market,
