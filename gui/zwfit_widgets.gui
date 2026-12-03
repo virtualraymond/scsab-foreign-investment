@@ -9,6 +9,299 @@ flowcontainer = {
 
 	divider_clean = {}
 
+	# ---- settings
+	textbox = {
+		autoresize = yes
+		align = nobaseline
+		text = "zwfit_h_build"
+	}
+	flowcontainer = {
+		direction = vertical
+		spacing = 4
+		margin_left = 12
+		flowcontainer = {
+			direction = horizontal
+			spacing = 6
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)0')]"
+				tooltip = "zwfit_set0_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_b_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)0'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_0"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)0')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_0"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)1')]"
+				tooltip = "zwfit_set1_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_b_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)1'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_1"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)1')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_1"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)2')]"
+				tooltip = "zwfit_set2_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_b_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)2'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_2"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)2')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_2"
+				}
+			}
+		}
+		flowcontainer = {
+			direction = horizontal
+			spacing = 6
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)3')]"
+				tooltip = "zwfit_set3_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_b_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)3'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_3"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)3')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_3"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)4')]"
+				tooltip = "zwfit_set4_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_b_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)4'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_4"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)4')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_4"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)5')]"
+				tooltip = "zwfit_set5_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_b_5').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)5'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_5"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_combo'), '(CFixedPoint)5')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_5"
+				}
+			}
+		}
+	}
+
+	textbox = {
+		autoresize = yes
+		align = nobaseline
+		text = "zwfit_h_rail"
+	}
+	flowcontainer = {
+		direction = vertical
+		spacing = 4
+		margin_left = 12
+		flowcontainer = {
+			direction = horizontal
+			spacing = 6
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)0')]"
+				tooltip = "zwfit_rset0_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_r_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)0'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_0"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)0')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_0"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)1')]"
+				tooltip = "zwfit_rset1_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_r_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)1'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_1"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)1')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_1"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)2')]"
+				tooltip = "zwfit_rset2_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_r_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)2'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_2"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)2')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_2"
+				}
+			}
+		}
+		flowcontainer = {
+			direction = horizontal
+			spacing = 6
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)3')]"
+				tooltip = "zwfit_rset3_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_r_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)3'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_3"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)3')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_3"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)4')]"
+				tooltip = "zwfit_rset4_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_r_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)4'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_4"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)4')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_4"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)5')]"
+				tooltip = "zwfit_rset5_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_r_5').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)5'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_5"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rcombo'), '(CFixedPoint)5')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_5"
+				}
+			}
+		}
+	}
+
+	divider_clean = {}
+
 	# ---- status
 	textbox = {
 		autoresize = yes
