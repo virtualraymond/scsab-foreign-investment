@@ -982,7 +982,7 @@ REPLACE:zw_effect_scsab_expand_building = {{
 							if = {{ limit = {{ is_under_construction = yes }} change_local_variable = {{ name = zwfit_bxuc add = 1 }} }}
 							if = {{ limit = {{ is_building_group = bg_manufacturing }} change_local_variable = {{ name = zwfit_bxman add = 1 }} }}
 							if = {{ limit = {{ state = {{ free_arable_land < 1 }} }} change_local_variable = {{ name = zwfit_bxland add = 1 }} }}
-						}}}
+						}}
 						if = {{
 							limit = {{ can_queue_building_levels = 1 }}
 							change_local_variable = {{ name = zwfit_bd3 add = 1 }}
