@@ -304,6 +304,12 @@ REPLACE:zw_effect_scsab_expand_building = {
 		set_local_variable = { name = zwfit_nfor value = 0 }
 		set_local_variable = { name = zwfit_nrailall value = 0 }
 		set_local_variable = { name = zwfit_nrailc value = 0 }
+		set_local_variable = { name = zwfit_nrin value = 0 }
+		set_local_variable = { name = zwfit_nrout value = 0 }
+		set_local_variable = { name = zwfit_nrinf value = 0 }
+		set_local_variable = { name = zwfit_nrocc value = 0 }
+		set_local_variable = { name = zwfit_nrq value = 0 }
+		set_local_variable = { name = zwfit_nrprof value = 0 }
 
 		# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
 		# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
@@ -341,6 +347,38 @@ REPLACE:zw_effect_scsab_expand_building = {
 				every_scope_state = {
 					limit = { exists = b:building_railway }
 					change_local_variable = { name = zwfit_nrailall add = 1 }
+					# stage counters for the RAILRUN line
+					if = {
+						limit = { market = root.market }
+						change_local_variable = { name = zwfit_nrin add = 1 }
+					}
+					else = {
+						change_local_variable = { name = zwfit_nrout add = 1 }
+					}
+					if = {
+						limit = {
+							OR = {
+								infrastructure_delta < 3
+								AND = {
+									sg:transportation.state_goods_pricier >= 0.20
+									b:building_railway = { building_has_goods_shortage = no }
+								}
+							}
+						}
+						change_local_variable = { name = zwfit_nrinf add = 1 }
+					}
+					if = {
+						limit = { b:building_railway = { occupancy >= 0.95 } }
+						change_local_variable = { name = zwfit_nrocc add = 1 }
+					}
+					if = {
+						limit = { b:building_railway = { is_under_construction = no can_queue_building_levels = 1 } }
+						change_local_variable = { name = zwfit_nrq add = 1 }
+					}
+					if = {
+						limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
+						change_local_variable = { name = zwfit_nrprof add = 1 }
+					}
 				}
 				every_scope_state = {
 					limit = {
@@ -446,7 +484,19 @@ REPLACE:zw_effect_scsab_expand_building = {
 		if = { limit = { has_local_variable = zwfit_nrailall } set_variable = { name = zwfit_dbg_rall value = local_var:zwfit_nrailall } }
 		set_variable = { name = zwfit_dbg_rcand value = 0 }
 		if = { limit = { has_local_variable = zwfit_nrailc } set_variable = { name = zwfit_dbg_rcand value = local_var:zwfit_nrailc } }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILRUN railway setting [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rset').GetValue|0] (foreign scope [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rmode').GetValue|0]) SCSAB railway button on [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rhas').GetValue|0] railways tech [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rtech').GetValue|0] | foreign railway states in allowed countries [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rall').GetValue|0], passing SCSAB's railway rule [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rcand').GetValue|0]"
+		set_variable = { name = zwfit_dbg_nrin value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrin } set_variable = { name = zwfit_dbg_nrin value = local_var:zwfit_nrin } }
+		set_variable = { name = zwfit_dbg_nrout value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrout } set_variable = { name = zwfit_dbg_nrout value = local_var:zwfit_nrout } }
+		set_variable = { name = zwfit_dbg_nrinf value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrinf } set_variable = { name = zwfit_dbg_nrinf value = local_var:zwfit_nrinf } }
+		set_variable = { name = zwfit_dbg_nrocc value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrocc } set_variable = { name = zwfit_dbg_nrocc value = local_var:zwfit_nrocc } }
+		set_variable = { name = zwfit_dbg_nrq value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrq } set_variable = { name = zwfit_dbg_nrq value = local_var:zwfit_nrq } }
+		set_variable = { name = zwfit_dbg_nrprof value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrprof } set_variable = { name = zwfit_dbg_nrprof value = local_var:zwfit_nrprof } }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILRUN railway setting [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rset').GetValue|0] (foreign scope [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rmode').GetValue|0]) SCSAB railway button on [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rhas').GetValue|0] railways tech [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rtech').GetValue|0] | foreign railway states in allowed countries [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rall').GetValue|0], passing SCSAB's railway rule [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rcand').GetValue|0] | of all: in my market [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrin').GetValue|0], outside [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrout').GetValue|0], need more infrastructure or pricey transport [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrinf').GetValue|0], occupancy 95%+ [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrocc').GetValue|0], can queue [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrq').GetValue|0], subsidized or profitable [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrprof').GetValue|0]"
 
 		# --- domestic candidates: exactly zw_effect_scsab_expand_building_sub's filter
 		# (left out for the Subjects only and Outside my market settings)
