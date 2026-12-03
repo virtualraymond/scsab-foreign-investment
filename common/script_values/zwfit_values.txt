@@ -759,6 +759,33 @@ zwfit_combo = {
 	}
 }
 
+# Country scope: reason code for the panel (set by the monthly run).
+zwfit_dwhy = {
+	value = 0
+	if = {
+		limit = { has_variable = zwfit_dbg_dwhy }
+		value = var:zwfit_dbg_dwhy
+	}
+}
+
+# Country scope: reason code for the panel (set by the monthly run).
+zwfit_fwhy = {
+	value = 0
+	if = {
+		limit = { has_variable = zwfit_dbg_fwhy }
+		value = var:zwfit_dbg_fwhy
+	}
+}
+
+# Country scope: reason code for the panel (set by the monthly run).
+zwfit_rwhy = {
+	value = 0
+	if = {
+		limit = { has_variable = zwfit_dbg_rwhy }
+		value = var:zwfit_dbg_rwhy
+	}
+}
+
 # Country scope: the railway setting, separate from the building setting.
 # 0 off, 1 domestic only (default, like SCSAB), 2 subjects only, 3 my market,
 # 4 outside my market, 5 everywhere.

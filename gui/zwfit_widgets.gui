@@ -367,6 +367,260 @@ flowcontainer = {
 			align = nobaseline
 			text = "zwfit_run_planned"
 		}
+		textbox = {
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_b_dom"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_dwhy'), '(CFixedPoint)1')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_dwhy_1"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_dwhy'), '(CFixedPoint)2')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_dwhy_2"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_dwhy'), '(CFixedPoint)3')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_dwhy_3"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_dwhy'), '(CFixedPoint)4')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_dwhy_4"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_dwhy'), '(CFixedPoint)5')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_dwhy_5"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_dwhy'), '(CFixedPoint)6')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_dwhy_6"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_dwhy'), '(CFixedPoint)7')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_dwhy_7"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_dwhy'), '(CFixedPoint)8')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_dwhy_8"
+		}
+		textbox = {
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_b_for"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_fwhy'), '(CFixedPoint)1')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_fwhy_1"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_fwhy'), '(CFixedPoint)2')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_fwhy_2"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_fwhy'), '(CFixedPoint)3')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_fwhy_3"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_fwhy'), '(CFixedPoint)4')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_fwhy_4"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_fwhy'), '(CFixedPoint)5')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_fwhy_5"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_fwhy'), '(CFixedPoint)6')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_fwhy_6"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_fwhy'), '(CFixedPoint)7')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_fwhy_7"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_fwhy'), '(CFixedPoint)8')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_fwhy_8"
+		}
+	}
+
+	# ---- last monthly run: railways
+	textbox = {
+		visible = "[GetPlayer.MakeScope.Var('zwfit_dbg_date').IsSet]"
+		autoresize = yes
+		align = nobaseline
+		text = "zwfit_h_rrun"
+		tooltip = "zwfit_h_rrun_desc"
+	}
+	flowcontainer = {
+		visible = "[GetPlayer.MakeScope.Var('zwfit_dbg_date').IsSet]"
+		direction = vertical
+		ignoreinvisible = yes
+		spacing = 3
+		margin_left = 12
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)1')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_rwhy_1"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)2')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_rwhy_2"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)3')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_rwhy_3"
+		}
+		textbox = {
+			visible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)4')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_r_funnel"
+		}
+		textbox = {
+			visible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)4')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_r_alone"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)4')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_rwhy_4"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)5')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_rwhy_5"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)6')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_rwhy_6"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)7')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_rwhy_7"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)8')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_rwhy_8"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)9')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_rwhy_9"
+		}
+		textbox = {
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rwhy'), '(CFixedPoint)10')]"
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
+			text = "zwfit_r_planned"
+		}
 	}
 
 	# ---- planned investments
