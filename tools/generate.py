@@ -23,7 +23,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v1.13 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.14 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -623,39 +623,10 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		zwfit_clear = yes
 
 		set_local_variable = {{ name = zwfit_wanted value = {{ value = scope:zw_scope_wanted_construction_num }} }}
-		# Queue budget left = wanted - queued government levels, rounded up. The queue count is
-		# only available as a comparison trigger, so count up until the comparison fails.
-		# The script queue count leaves out levels you invest abroad, so prefer the count the
-		# HUD copies from the game's own construction queue (var zwfit_gui_queue).
-		set_local_variable = {{ name = zwfit_room value = 0 }}
-		if = {{
-			limit = {{ has_variable = zwfit_gui_queue }}
-			set_local_variable = {{
-				name = zwfit_room
-				value = {{
-					value = local_var:zwfit_wanted
-					subtract = var:zwfit_gui_queue
-					min = 0
-					floor = yes
-				}}
-			}}
-		}}
-		else = {{
-			while = {{
-				limit = {{
-					construction_queue_num_queued_government_levels < {{
-						value = local_var:zwfit_wanted
-						subtract = local_var:zwfit_room
-					}}
-				}}
-				change_local_variable = {{ name = zwfit_room add = 1 }}
-			}}
-		}}
-
-		# The HUD copy (zwfit_gui_queue) is only refreshed by the interface, after this script
-		# tick. Anything Supply Chain Semi-Auto Builder queued earlier in this same monthly run
-		# (government admin, railways, power plants) is not in it yet, so the budget would count
-		# those slots as free. Subtract the own-country levels queued since the last sync.
+		# Queue budget left = wanted - levels already queued, rounded down.
+		# Own-country levels are counted by script right now (the count is only available as a
+		# comparison trigger, so count up until the comparison fails). That is always fresh and
+		# already holds what Supply Chain Semi-Auto Builder queued earlier in this monthly run.
 		set_local_variable = {{ name = zwfit_domnow value = 0 }}
 		while = {{
 			limit = {{
@@ -664,29 +635,37 @@ REPLACE:zw_effect_scsab_expand_building = {{
 			}}
 			change_local_variable = {{ name = zwfit_domnow add = 1 }}
 		}}
+		# Levels you invest abroad are invisible to script. Estimate them from the HUD's last copy
+		# of the game's own queue count: (queue count - own-country levels) at that same moment.
+		# v1.13 subtracted the stored queue count itself; when the HUD copy went stale (810 stored
+		# while the real queue had drained to about 110) the budget froze at target - 810. Now a
+		# stale copy can only affect this foreign part, never the own-country part.
 		set_local_variable = {{ name = zwfit_extra value = 0 }}
 		if = {{
 			limit = {{ has_variable = zwfit_gui_queue has_variable = zwfit_sync_dom }}
 			set_local_variable = {{
 				name = zwfit_extra
 				value = {{
-					value = local_var:zwfit_domnow
+					value = var:zwfit_gui_queue
 					subtract = var:zwfit_sync_dom
 					min = 0
 				}}
 			}}
-			set_local_variable = {{
-				name = zwfit_room
-				value = {{
-					value = local_var:zwfit_room
-					subtract = local_var:zwfit_extra
-					min = 0
-				}}
+		}}
+		set_local_variable = {{
+			name = zwfit_room
+			value = {{
+				value = local_var:zwfit_wanted
+				subtract = local_var:zwfit_domnow
+				subtract = local_var:zwfit_extra
+				min = 0
+				floor = yes
 			}}
 		}}
 
 		set_local_variable = {{ name = zwfit_room0 value = local_var:zwfit_room }}
 		set_local_variable = {{ name = zwfit_ndomc value = 0 }}
+		set_local_variable = {{ name = zwfit_ncap value = 0 }}
 		set_local_variable = {{ name = zwfit_nforc value = 0 }}
 		set_local_variable = {{ name = zwfit_ndom value = 0 }}
 		set_local_variable = {{ name = zwfit_nfor value = 0 }}
@@ -1298,6 +1277,12 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		set_variable = {{ name = zwfit_dbg_room0 value = local_var:zwfit_room0 }}
 		set_variable = {{ name = zwfit_dbg_domnow value = local_var:zwfit_domnow }}
 		set_variable = {{ name = zwfit_dbg_extra value = local_var:zwfit_extra }}
+		set_variable = {{ name = zwfit_dbg_ncap value = local_var:zwfit_ncap }}
+		if = {{ limit = {{ NOT = {{ has_variable = zwfit_runs }} }} set_variable = {{ name = zwfit_runs value = 0 }} }}
+		change_variable = {{ name = zwfit_runs add = 1 }}
+		if = {{ limit = {{ has_variable = zwfit_gui_queue }} set_variable = {{ name = zwfit_dbg_gq value = var:zwfit_gui_queue }} }}
+		if = {{ limit = {{ has_variable = zwfit_sync_dom }} set_variable = {{ name = zwfit_dbg_sd value = var:zwfit_sync_dom }} }}
+		if = {{ limit = {{ has_variable = zwfit_sync_n }} set_variable = {{ name = zwfit_dbg_syncn value = var:zwfit_sync_n }} }}
 		set_variable = {{ name = zwfit_dbg_ndomc value = local_var:zwfit_ndomc }}
 		set_variable = {{ name = zwfit_dbg_nforc value = local_var:zwfit_nforc }}
 		set_variable = {{ name = zwfit_dbg_ndom value = local_var:zwfit_ndom }}
@@ -1360,7 +1345,7 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		else_if = {{ limit = {{ local_var:zwfit_nrps < 1 }} set_variable = {{ name = zwfit_dbg_rwhy value = 9 }} }}
 		else = {{ set_variable = {{ name = zwfit_dbg_rwhy value = 10 }} }}
 		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] REASONS domestic [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_dwhy').GetValue|0] | foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fwhy').GetValue|0] | railways why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rwhy').GetValue|0] planned [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrps').GetValue|0] states [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrpl').GetValue|0] levels"
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownNow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_domnow').GetValue|0] ownAtSync [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] addedSinceSync [THIS.GetCountry.MakeScope.Var('zwfit_dbg_extra').GetValue|0] inactiveAtSync [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0]"
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownNow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_domnow').GetValue|0] ownAtSync [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] foreignEstimate [THIS.GetCountry.MakeScope.Var('zwfit_dbg_extra').GetValue|0] levelsCappedByGame [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ncap').GetValue|0] syncCount [THIS.GetCountry.MakeScope.Var('zwfit_sync_n').GetValue|0] guiRows [THIS.GetCountry.MakeScope.Var('zwfit_gui_rows').GetValue|0] inactiveAtSync [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0]"
 	}}
 }}
 
@@ -1445,6 +1430,20 @@ zwfit_calc_levels = {{
 			floor = yes
 		}}
 	}}
+	# Never plan more levels than the game accepts (resource, arable land and level caps).
+	# Refused levels used to be charged to the budget anyway. can_queue_building_levels = N is
+	# the game's own check for N more levels; step down until it passes (1 passed the filter).
+	set_local_variable = {{ name = zwfit_capn value = 0 }}
+	while = {{
+		limit = {{
+			local_var:zwfit_levels > 1
+			local_var:zwfit_capn < 200
+			NOT = {{ can_queue_building_levels = local_var:zwfit_levels }}
+		}}
+		change_local_variable = {{ name = zwfit_levels subtract = 1 }}
+		change_local_variable = {{ name = zwfit_capn add = 1 }}
+		change_local_variable = {{ name = zwfit_ncap add = 1 }}
+	}}
 }}
 
 # Building scope, after zwfit_calc_levels. Stores the plan on the foreign state for the HUD.
@@ -1523,8 +1522,20 @@ zwfit_sync = {
 			}
 			set_variable = { name = zwfit_sync_dom value = local_var:zwfit_d }
 			set_variable = { name = zwfit_gui_idle value = scope:gi }
+			if = { limit = { NOT = { has_variable = zwfit_sync_n } } set_variable = { name = zwfit_sync_n value = 0 } }
+			change_variable = { name = zwfit_sync_n add = 1 }
+			if = { limit = { has_variable = zwfit_runs } set_variable = { name = zwfit_sync_run value = var:zwfit_runs } }
 			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] QUEUE government queue now [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownCountryLevels [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] inactiveOrNotShown [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0] (target [THIS.GetCountry.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0])"
 		}
+	}
+}
+
+# Diagnostic, called next to zwfit_sync: number of rows in the government queue as the
+# interface lists them (to tell rows from levels). Scope = the player.
+zwfit_sync_rows = {
+	scope = country
+	effect = {
+		set_variable = { name = zwfit_gui_rows value = scope:gr }
 	}
 }
 
@@ -1791,6 +1802,7 @@ types zwfit_hud_types
 						duration = 0.2
 						next = zwfit_sync_b
 						on_start = "[GetScriptedGui('zwfit_sync').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('gq', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))).AddScope('gi', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumInactiveAndNonShownGovernmentConstructionQueueElements))).End)]"
+						on_start = "[GetScriptedGui('zwfit_sync_rows').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('gr', MakeScopeValue(IntToFixedPoint(GetDataModelSize(AccessPlayer.AccessGovernmentConstructionQueue)))).End)]"
 					}}
 					state = {{
 						name = zwfit_sync_b
@@ -1944,7 +1956,7 @@ write("localization/english/zwfit_l_english.yml", f"""l_english:
  zwfit_chip_sel_5: "#v Everywhere#!"
  zwfit_h_status: "#bold Automatic expansion#! #g ({BUILD})#!"
  zwfit_st_queue: "Construction queue: #v [GetPlayer.GetNumGovernmentConstructionsInQueue]#! of #v [GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0]#! target"
- zwfit_st_queue2: "Of these, #v [GetPlayer.MakeScope.Var('zwfit_sync_dom').GetValue|0]#! levels are in your own country (the only ones SCSAB itself counts); #v [GetPlayer.GetNumInactiveAndNonShownGovernmentConstructionQueueElements]#! inactive or not shown in the vanilla queue"
+ zwfit_st_queue2: "#g Last copy taken by the interface: [GetPlayer.MakeScope.Var('zwfit_gui_queue').GetValue|0] in the queue, [GetPlayer.MakeScope.Var('zwfit_sync_dom').GetValue|0] of them in your own country. If the first number differs from the line above for long, the copy is stuck (the budget no longer depends on it).#!"
  zwfit_st_invest: "Adding more: #v [Select_CString(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), 'yes', 'no, the queue is full')]#!"
  zwfit_st_left: "Foreign levels still to invest: #v [GetPlayer.MakeScope.ScriptValue('zwfit_total_missing')|0]#!"
  zwfit_h_run: "#bold Last monthly run#! #g (hover a line for details)#!"
