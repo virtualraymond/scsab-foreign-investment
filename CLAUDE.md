@@ -28,3 +28,7 @@ agreement. Give him all the context to judge whether it is valid:
   hot reload, mode switches, wars/annexations/lost rights, several sources queueing at once,
   his manual Alt-click construction, hard stops against runaway queueing).
 Act as a professional software engineer: corner cases need real care, not a footnote.
+
+## Always push
+Raymond's standing rule: after every commit, push both branches to GitHub
+(`git push origin main prod`, retry once if auth fails), without asking.
