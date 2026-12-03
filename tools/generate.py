@@ -23,7 +23,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v1.4 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.5 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -1141,11 +1141,13 @@ zwfit_sync = {
 		if = {
 			limit = {
 				OR = {
+					NOT = { has_variable = zwfit_sync_hb }
 					NOT = { has_variable = zwfit_gui_queue }
 					NOT = { var:zwfit_gui_queue = scope:gq }
 				}
 			}
 			set_variable = { name = zwfit_gui_queue value = scope:gq }
+			set_variable = { name = zwfit_sync_hb days = 30 }
 			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] QUEUE government queue now [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] (target [THIS.GetCountry.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0])"
 		}
 	}

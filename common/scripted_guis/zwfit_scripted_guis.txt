@@ -6,11 +6,13 @@ zwfit_sync = {
 		if = {
 			limit = {
 				OR = {
+					NOT = { has_variable = zwfit_sync_hb }
 					NOT = { has_variable = zwfit_gui_queue }
 					NOT = { var:zwfit_gui_queue = scope:gq }
 				}
 			}
 			set_variable = { name = zwfit_gui_queue value = scope:gq }
+			set_variable = { name = zwfit_sync_hb days = 30 }
 			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] QUEUE government queue now [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] (target [THIS.GetCountry.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0])"
 		}
 	}
