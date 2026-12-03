@@ -33,11 +33,18 @@ def short(t):
 WRITTEN = set()
 
 
+# PROD = True strips every debug_log line (the prod branch sets this).
+PROD = False
+
+
 def write(rel, text, bom=True):
     # Rewrite in place and only when the content changed, never delete and recreate:
     # the game's debug-mode file watcher reloads modified files but not new ones.
     p = ROOT / rel
     WRITTEN.add(p.resolve())
+    if PROD and rel.endswith(".txt"):
+        # prod build: no zwfit log lines
+        text = "".join(l for l in text.splitlines(True) if not l.lstrip().startswith("debug_log ="))
     p.parent.mkdir(parents=True, exist_ok=True)
     data = ((BOM if bom else "") + text).encode("utf-8")
     if p.exists() and p.read_bytes() == data:
