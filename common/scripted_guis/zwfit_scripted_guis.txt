@@ -13,7 +13,6 @@ zwfit_sync = {
 			}
 			set_variable = { name = zwfit_gui_queue value = scope:gq }
 			set_variable = { name = zwfit_sync_hb days = 30 }
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] QUEUE government queue now [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] (target [THIS.GetCountry.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0])"
 		}
 	}
 }
@@ -27,11 +26,9 @@ zwfit_rights = {
 		if = {
 			limit = { scope:ok > 0 }
 			set_variable = zwfit_rights
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RIGHTS yes: you may invest in [THIS.GetCountry.GetNameNoFormatting]"
 		}
 		else = {
 			if = { limit = { has_variable = zwfit_rights } remove_variable = zwfit_rights }
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RIGHTS no: you may not invest in [THIS.GetCountry.GetNameNoFormatting]"
 		}
 	}
 }
@@ -43,7 +40,6 @@ zwfit_moved = {
 	effect = {
 		set_variable = { name = zwfit_f_idx value = scope:idx }
 		set_variable = { name = zwfit_f_qn value = scope:qn }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] MOVED a new foreign level in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) from queue position [THIS.GetState.MakeScope.Var('zwfit_f_idx').GetValue|0] to the bottom (queue [THIS.GetState.MakeScope.Var('zwfit_f_qn').GetValue|0])"
 	}
 }
 
@@ -53,7 +49,6 @@ zwfit_tick_food_industry = {
 	is_valid = { has_variable = zwfit_left_food_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS food_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_food_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_food_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_food_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_food_industry subtract = 1 }
@@ -70,7 +65,6 @@ zwfit_tick10_food_industry = {
 	is_valid = { has_variable = zwfit_left_food_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 food_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_food_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_food_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_food_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_food_industry subtract = 10 }
@@ -130,7 +124,6 @@ zwfit_why_food_industry = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT food_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_food_industry').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -151,7 +144,6 @@ zwfit_tick_textile_mill = {
 	is_valid = { has_variable = zwfit_left_textile_mill }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS textile_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_textile_mill').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_textile_mill').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_textile_mill')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_textile_mill subtract = 1 }
@@ -168,7 +160,6 @@ zwfit_tick10_textile_mill = {
 	is_valid = { has_variable = zwfit_left_textile_mill }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 textile_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_textile_mill').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_textile_mill').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_textile_mill')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_textile_mill subtract = 10 }
@@ -228,7 +219,6 @@ zwfit_why_textile_mill = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT textile_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_textile_mill').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -249,7 +239,6 @@ zwfit_tick_furniture_manufactory = {
 	is_valid = { has_variable = zwfit_left_furniture_manufactory }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS furniture_manufactory in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_furniture_manufactory').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_furniture_manufactory').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_furniture_manufactory')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_furniture_manufactory subtract = 1 }
@@ -266,7 +255,6 @@ zwfit_tick10_furniture_manufactory = {
 	is_valid = { has_variable = zwfit_left_furniture_manufactory }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 furniture_manufactory in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_furniture_manufactory').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_furniture_manufactory').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_furniture_manufactory')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_furniture_manufactory subtract = 10 }
@@ -326,7 +314,6 @@ zwfit_why_furniture_manufactory = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT furniture_manufactory in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_furniture_manufactory').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -347,7 +334,6 @@ zwfit_tick_glassworks = {
 	is_valid = { has_variable = zwfit_left_glassworks }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS glassworks in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_glassworks').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_glassworks').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_glassworks')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_glassworks subtract = 1 }
@@ -364,7 +350,6 @@ zwfit_tick10_glassworks = {
 	is_valid = { has_variable = zwfit_left_glassworks }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 glassworks in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_glassworks').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_glassworks').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_glassworks')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_glassworks subtract = 10 }
@@ -424,7 +409,6 @@ zwfit_why_glassworks = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT glassworks in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_glassworks').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -445,7 +429,6 @@ zwfit_tick_tooling_workshop = {
 	is_valid = { has_variable = zwfit_left_tooling_workshop }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS tooling_workshop in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_tooling_workshop').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_tooling_workshop').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_tooling_workshop')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_tooling_workshop subtract = 1 }
@@ -462,7 +445,6 @@ zwfit_tick10_tooling_workshop = {
 	is_valid = { has_variable = zwfit_left_tooling_workshop }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 tooling_workshop in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_tooling_workshop').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_tooling_workshop').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_tooling_workshop')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_tooling_workshop subtract = 10 }
@@ -522,7 +504,6 @@ zwfit_why_tooling_workshop = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT tooling_workshop in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_tooling_workshop').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -543,7 +524,6 @@ zwfit_tick_paper_mill = {
 	is_valid = { has_variable = zwfit_left_paper_mill }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS paper_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_paper_mill').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_paper_mill').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_paper_mill')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_paper_mill subtract = 1 }
@@ -560,7 +540,6 @@ zwfit_tick10_paper_mill = {
 	is_valid = { has_variable = zwfit_left_paper_mill }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 paper_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_paper_mill').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_paper_mill').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_paper_mill')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_paper_mill subtract = 10 }
@@ -620,7 +599,6 @@ zwfit_why_paper_mill = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT paper_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_paper_mill').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -641,7 +619,6 @@ zwfit_tick_shipyard = {
 	is_valid = { has_variable = zwfit_left_shipyard }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS shipyard in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_shipyard').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_shipyard').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_shipyard')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_shipyard subtract = 1 }
@@ -658,7 +635,6 @@ zwfit_tick10_shipyard = {
 	is_valid = { has_variable = zwfit_left_shipyard }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 shipyard in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_shipyard').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_shipyard').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_shipyard')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_shipyard subtract = 10 }
@@ -718,7 +694,6 @@ zwfit_why_shipyard = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT shipyard in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_shipyard').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -739,7 +714,6 @@ zwfit_tick_chemical_plant = {
 	is_valid = { has_variable = zwfit_left_chemical_plant }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS chemical_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_chemical_plant').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_chemical_plant').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_chemical_plant')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_chemical_plant subtract = 1 }
@@ -756,7 +730,6 @@ zwfit_tick10_chemical_plant = {
 	is_valid = { has_variable = zwfit_left_chemical_plant }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 chemical_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_chemical_plant').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_chemical_plant').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_chemical_plant')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_chemical_plant subtract = 10 }
@@ -816,7 +789,6 @@ zwfit_why_chemical_plant = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT chemical_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_chemical_plant').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -837,7 +809,6 @@ zwfit_tick_explosives_factory = {
 	is_valid = { has_variable = zwfit_left_explosives_factory }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS explosives_factory in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_explosives_factory').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_explosives_factory').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_explosives_factory')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_explosives_factory subtract = 1 }
@@ -854,7 +825,6 @@ zwfit_tick10_explosives_factory = {
 	is_valid = { has_variable = zwfit_left_explosives_factory }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 explosives_factory in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_explosives_factory').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_explosives_factory').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_explosives_factory')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_explosives_factory subtract = 10 }
@@ -914,7 +884,6 @@ zwfit_why_explosives_factory = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT explosives_factory in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_explosives_factory').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -935,7 +904,6 @@ zwfit_tick_synthetics_plant = {
 	is_valid = { has_variable = zwfit_left_synthetics_plant }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS synthetics_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_synthetics_plant').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_synthetics_plant').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_synthetics_plant')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_synthetics_plant subtract = 1 }
@@ -952,7 +920,6 @@ zwfit_tick10_synthetics_plant = {
 	is_valid = { has_variable = zwfit_left_synthetics_plant }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 synthetics_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_synthetics_plant').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_synthetics_plant').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_synthetics_plant')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_synthetics_plant subtract = 10 }
@@ -1012,7 +979,6 @@ zwfit_why_synthetics_plant = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT synthetics_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_synthetics_plant').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1033,7 +999,6 @@ zwfit_tick_steel_mill = {
 	is_valid = { has_variable = zwfit_left_steel_mill }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS steel_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_steel_mill').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_steel_mill').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_steel_mill')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_steel_mill subtract = 1 }
@@ -1050,7 +1015,6 @@ zwfit_tick10_steel_mill = {
 	is_valid = { has_variable = zwfit_left_steel_mill }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 steel_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_steel_mill').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_steel_mill').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_steel_mill')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_steel_mill subtract = 10 }
@@ -1110,7 +1074,6 @@ zwfit_why_steel_mill = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT steel_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_steel_mill').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1131,7 +1094,6 @@ zwfit_tick_motor_industry = {
 	is_valid = { has_variable = zwfit_left_motor_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS motor_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_motor_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_motor_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_motor_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_motor_industry subtract = 1 }
@@ -1148,7 +1110,6 @@ zwfit_tick10_motor_industry = {
 	is_valid = { has_variable = zwfit_left_motor_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 motor_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_motor_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_motor_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_motor_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_motor_industry subtract = 10 }
@@ -1208,7 +1169,6 @@ zwfit_why_motor_industry = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT motor_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_motor_industry').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1229,7 +1189,6 @@ zwfit_tick_automotive_industry = {
 	is_valid = { has_variable = zwfit_left_automotive_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS automotive_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_automotive_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_automotive_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_automotive_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_automotive_industry subtract = 1 }
@@ -1246,7 +1205,6 @@ zwfit_tick10_automotive_industry = {
 	is_valid = { has_variable = zwfit_left_automotive_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 automotive_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_automotive_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_automotive_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_automotive_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_automotive_industry subtract = 10 }
@@ -1306,7 +1264,6 @@ zwfit_why_automotive_industry = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT automotive_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_automotive_industry').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1327,7 +1284,6 @@ zwfit_tick_electrics_industry = {
 	is_valid = { has_variable = zwfit_left_electrics_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS electrics_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_electrics_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_electrics_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_electrics_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_electrics_industry subtract = 1 }
@@ -1344,7 +1300,6 @@ zwfit_tick10_electrics_industry = {
 	is_valid = { has_variable = zwfit_left_electrics_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 electrics_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_electrics_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_electrics_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_electrics_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_electrics_industry subtract = 10 }
@@ -1404,7 +1359,6 @@ zwfit_why_electrics_industry = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT electrics_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_electrics_industry').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1425,7 +1379,6 @@ zwfit_tick_arms_industry = {
 	is_valid = { has_variable = zwfit_left_arms_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS arms_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_arms_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_arms_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_arms_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_arms_industry subtract = 1 }
@@ -1442,7 +1395,6 @@ zwfit_tick10_arms_industry = {
 	is_valid = { has_variable = zwfit_left_arms_industry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 arms_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_arms_industry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_arms_industry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_arms_industry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_arms_industry subtract = 10 }
@@ -1502,7 +1454,6 @@ zwfit_why_arms_industry = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT arms_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_arms_industry').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1523,7 +1474,6 @@ zwfit_tick_artillery_foundry = {
 	is_valid = { has_variable = zwfit_left_artillery_foundry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS artillery_foundry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_artillery_foundry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_artillery_foundry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_artillery_foundry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_artillery_foundry subtract = 1 }
@@ -1540,7 +1490,6 @@ zwfit_tick10_artillery_foundry = {
 	is_valid = { has_variable = zwfit_left_artillery_foundry }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 artillery_foundry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_artillery_foundry').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_artillery_foundry').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_artillery_foundry')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_artillery_foundry subtract = 10 }
@@ -1600,7 +1549,6 @@ zwfit_why_artillery_foundry = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT artillery_foundry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_artillery_foundry').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1621,7 +1569,6 @@ zwfit_tick_munition_plant = {
 	is_valid = { has_variable = zwfit_left_munition_plant }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS munition_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_munition_plant').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_munition_plant').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_munition_plant')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_munition_plant subtract = 1 }
@@ -1638,7 +1585,6 @@ zwfit_tick10_munition_plant = {
 	is_valid = { has_variable = zwfit_left_munition_plant }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 munition_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_munition_plant').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_munition_plant').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_munition_plant')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_munition_plant subtract = 10 }
@@ -1698,7 +1644,6 @@ zwfit_why_munition_plant = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT munition_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_munition_plant').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1719,7 +1664,6 @@ zwfit_tick_rye_farm = {
 	is_valid = { has_variable = zwfit_left_rye_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS rye_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_rye_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_rye_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_rye_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_rye_farm subtract = 1 }
@@ -1736,7 +1680,6 @@ zwfit_tick10_rye_farm = {
 	is_valid = { has_variable = zwfit_left_rye_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 rye_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_rye_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_rye_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_rye_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_rye_farm subtract = 10 }
@@ -1796,7 +1739,6 @@ zwfit_why_rye_farm = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT rye_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_rye_farm').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1817,7 +1759,6 @@ zwfit_tick_wheat_farm = {
 	is_valid = { has_variable = zwfit_left_wheat_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS wheat_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_wheat_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_wheat_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_wheat_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_wheat_farm subtract = 1 }
@@ -1834,7 +1775,6 @@ zwfit_tick10_wheat_farm = {
 	is_valid = { has_variable = zwfit_left_wheat_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 wheat_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_wheat_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_wheat_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_wheat_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_wheat_farm subtract = 10 }
@@ -1894,7 +1834,6 @@ zwfit_why_wheat_farm = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT wheat_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_wheat_farm').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -1915,7 +1854,6 @@ zwfit_tick_rice_farm = {
 	is_valid = { has_variable = zwfit_left_rice_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS rice_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_rice_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_rice_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_rice_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_rice_farm subtract = 1 }
@@ -1932,7 +1870,6 @@ zwfit_tick10_rice_farm = {
 	is_valid = { has_variable = zwfit_left_rice_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 rice_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_rice_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_rice_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_rice_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_rice_farm subtract = 10 }
@@ -1992,7 +1929,6 @@ zwfit_why_rice_farm = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT rice_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_rice_farm').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2013,7 +1949,6 @@ zwfit_tick_maize_farm = {
 	is_valid = { has_variable = zwfit_left_maize_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS maize_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_maize_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_maize_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_maize_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_maize_farm subtract = 1 }
@@ -2030,7 +1965,6 @@ zwfit_tick10_maize_farm = {
 	is_valid = { has_variable = zwfit_left_maize_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 maize_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_maize_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_maize_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_maize_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_maize_farm subtract = 10 }
@@ -2090,7 +2024,6 @@ zwfit_why_maize_farm = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT maize_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_maize_farm').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2111,7 +2044,6 @@ zwfit_tick_millet_farm = {
 	is_valid = { has_variable = zwfit_left_millet_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS millet_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_millet_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_millet_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_millet_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_millet_farm subtract = 1 }
@@ -2128,7 +2060,6 @@ zwfit_tick10_millet_farm = {
 	is_valid = { has_variable = zwfit_left_millet_farm }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 millet_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_millet_farm').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_millet_farm').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_millet_farm')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_millet_farm subtract = 10 }
@@ -2188,7 +2119,6 @@ zwfit_why_millet_farm = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT millet_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_millet_farm').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2209,7 +2139,6 @@ zwfit_tick_vineyard = {
 	is_valid = { has_variable = zwfit_left_vineyard }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS vineyard in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_vineyard').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_vineyard').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_vineyard')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_vineyard subtract = 1 }
@@ -2226,7 +2155,6 @@ zwfit_tick10_vineyard = {
 	is_valid = { has_variable = zwfit_left_vineyard }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 vineyard in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_vineyard').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_vineyard').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_vineyard')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_vineyard subtract = 10 }
@@ -2286,7 +2214,6 @@ zwfit_why_vineyard = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT vineyard in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_vineyard').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2307,7 +2234,6 @@ zwfit_tick_livestock_ranch = {
 	is_valid = { has_variable = zwfit_left_livestock_ranch }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS livestock_ranch in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_livestock_ranch').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_livestock_ranch').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_livestock_ranch')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_livestock_ranch subtract = 1 }
@@ -2324,7 +2250,6 @@ zwfit_tick10_livestock_ranch = {
 	is_valid = { has_variable = zwfit_left_livestock_ranch }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 livestock_ranch in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_livestock_ranch').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_livestock_ranch').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_livestock_ranch')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_livestock_ranch subtract = 10 }
@@ -2384,7 +2309,6 @@ zwfit_why_livestock_ranch = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT livestock_ranch in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_livestock_ranch').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2405,7 +2329,6 @@ zwfit_tick_coffee_plantation = {
 	is_valid = { has_variable = zwfit_left_coffee_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS coffee_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_coffee_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_coffee_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_coffee_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_coffee_plantation subtract = 1 }
@@ -2422,7 +2345,6 @@ zwfit_tick10_coffee_plantation = {
 	is_valid = { has_variable = zwfit_left_coffee_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 coffee_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_coffee_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_coffee_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_coffee_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_coffee_plantation subtract = 10 }
@@ -2482,7 +2404,6 @@ zwfit_why_coffee_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT coffee_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_coffee_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2503,7 +2424,6 @@ zwfit_tick_cotton_plantation = {
 	is_valid = { has_variable = zwfit_left_cotton_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS cotton_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_cotton_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_cotton_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_cotton_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_cotton_plantation subtract = 1 }
@@ -2520,7 +2440,6 @@ zwfit_tick10_cotton_plantation = {
 	is_valid = { has_variable = zwfit_left_cotton_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 cotton_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_cotton_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_cotton_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_cotton_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_cotton_plantation subtract = 10 }
@@ -2580,7 +2499,6 @@ zwfit_why_cotton_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT cotton_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_cotton_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2601,7 +2519,6 @@ zwfit_tick_dye_plantation = {
 	is_valid = { has_variable = zwfit_left_dye_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS dye_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_dye_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_dye_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_dye_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_dye_plantation subtract = 1 }
@@ -2618,7 +2535,6 @@ zwfit_tick10_dye_plantation = {
 	is_valid = { has_variable = zwfit_left_dye_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 dye_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_dye_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_dye_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_dye_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_dye_plantation subtract = 10 }
@@ -2678,7 +2594,6 @@ zwfit_why_dye_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT dye_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_dye_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2699,7 +2614,6 @@ zwfit_tick_opium_plantation = {
 	is_valid = { has_variable = zwfit_left_opium_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS opium_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_opium_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_opium_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_opium_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_opium_plantation subtract = 1 }
@@ -2716,7 +2630,6 @@ zwfit_tick10_opium_plantation = {
 	is_valid = { has_variable = zwfit_left_opium_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 opium_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_opium_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_opium_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_opium_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_opium_plantation subtract = 10 }
@@ -2776,7 +2689,6 @@ zwfit_why_opium_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT opium_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_opium_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2797,7 +2709,6 @@ zwfit_tick_tea_plantation = {
 	is_valid = { has_variable = zwfit_left_tea_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS tea_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_tea_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_tea_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_tea_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_tea_plantation subtract = 1 }
@@ -2814,7 +2725,6 @@ zwfit_tick10_tea_plantation = {
 	is_valid = { has_variable = zwfit_left_tea_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 tea_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_tea_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_tea_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_tea_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_tea_plantation subtract = 10 }
@@ -2874,7 +2784,6 @@ zwfit_why_tea_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT tea_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_tea_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2895,7 +2804,6 @@ zwfit_tick_tobacco_plantation = {
 	is_valid = { has_variable = zwfit_left_tobacco_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS tobacco_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_tobacco_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_tobacco_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_tobacco_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_tobacco_plantation subtract = 1 }
@@ -2912,7 +2820,6 @@ zwfit_tick10_tobacco_plantation = {
 	is_valid = { has_variable = zwfit_left_tobacco_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 tobacco_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_tobacco_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_tobacco_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_tobacco_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_tobacco_plantation subtract = 10 }
@@ -2972,7 +2879,6 @@ zwfit_why_tobacco_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT tobacco_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_tobacco_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -2993,7 +2899,6 @@ zwfit_tick_sugar_plantation = {
 	is_valid = { has_variable = zwfit_left_sugar_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS sugar_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_sugar_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_sugar_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_sugar_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_sugar_plantation subtract = 1 }
@@ -3010,7 +2915,6 @@ zwfit_tick10_sugar_plantation = {
 	is_valid = { has_variable = zwfit_left_sugar_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 sugar_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_sugar_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_sugar_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_sugar_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_sugar_plantation subtract = 10 }
@@ -3070,7 +2974,6 @@ zwfit_why_sugar_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT sugar_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_sugar_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3091,7 +2994,6 @@ zwfit_tick_banana_plantation = {
 	is_valid = { has_variable = zwfit_left_banana_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS banana_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_banana_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_banana_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_banana_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_banana_plantation subtract = 1 }
@@ -3108,7 +3010,6 @@ zwfit_tick10_banana_plantation = {
 	is_valid = { has_variable = zwfit_left_banana_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 banana_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_banana_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_banana_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_banana_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_banana_plantation subtract = 10 }
@@ -3168,7 +3069,6 @@ zwfit_why_banana_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT banana_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_banana_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3189,7 +3089,6 @@ zwfit_tick_silk_plantation = {
 	is_valid = { has_variable = zwfit_left_silk_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS silk_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_silk_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_silk_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_silk_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_silk_plantation subtract = 1 }
@@ -3206,7 +3105,6 @@ zwfit_tick10_silk_plantation = {
 	is_valid = { has_variable = zwfit_left_silk_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 silk_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_silk_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_silk_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_silk_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_silk_plantation subtract = 10 }
@@ -3266,7 +3164,6 @@ zwfit_why_silk_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT silk_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_silk_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3287,7 +3184,6 @@ zwfit_tick_rubber_plantation = {
 	is_valid = { has_variable = zwfit_left_rubber_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS rubber_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_rubber_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_rubber_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_rubber_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_rubber_plantation subtract = 1 }
@@ -3304,7 +3200,6 @@ zwfit_tick10_rubber_plantation = {
 	is_valid = { has_variable = zwfit_left_rubber_plantation }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 rubber_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_rubber_plantation').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_rubber_plantation').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_rubber_plantation')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_rubber_plantation subtract = 10 }
@@ -3364,7 +3259,6 @@ zwfit_why_rubber_plantation = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT rubber_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_rubber_plantation').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3385,7 +3279,6 @@ zwfit_tick_coal_mine = {
 	is_valid = { has_variable = zwfit_left_coal_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS coal_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_coal_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_coal_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_coal_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_coal_mine subtract = 1 }
@@ -3402,7 +3295,6 @@ zwfit_tick10_coal_mine = {
 	is_valid = { has_variable = zwfit_left_coal_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 coal_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_coal_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_coal_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_coal_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_coal_mine subtract = 10 }
@@ -3462,7 +3354,6 @@ zwfit_why_coal_mine = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT coal_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_coal_mine').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3483,7 +3374,6 @@ zwfit_tick_iron_mine = {
 	is_valid = { has_variable = zwfit_left_iron_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS iron_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_iron_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_iron_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_iron_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_iron_mine subtract = 1 }
@@ -3500,7 +3390,6 @@ zwfit_tick10_iron_mine = {
 	is_valid = { has_variable = zwfit_left_iron_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 iron_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_iron_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_iron_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_iron_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_iron_mine subtract = 10 }
@@ -3560,7 +3449,6 @@ zwfit_why_iron_mine = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT iron_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_iron_mine').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3581,7 +3469,6 @@ zwfit_tick_lead_mine = {
 	is_valid = { has_variable = zwfit_left_lead_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS lead_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_lead_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_lead_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_lead_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_lead_mine subtract = 1 }
@@ -3598,7 +3485,6 @@ zwfit_tick10_lead_mine = {
 	is_valid = { has_variable = zwfit_left_lead_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 lead_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_lead_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_lead_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_lead_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_lead_mine subtract = 10 }
@@ -3658,7 +3544,6 @@ zwfit_why_lead_mine = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT lead_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_lead_mine').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3679,7 +3564,6 @@ zwfit_tick_sulfur_mine = {
 	is_valid = { has_variable = zwfit_left_sulfur_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS sulfur_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_sulfur_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_sulfur_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_sulfur_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_sulfur_mine subtract = 1 }
@@ -3696,7 +3580,6 @@ zwfit_tick10_sulfur_mine = {
 	is_valid = { has_variable = zwfit_left_sulfur_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 sulfur_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_sulfur_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_sulfur_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_sulfur_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_sulfur_mine subtract = 10 }
@@ -3756,7 +3639,6 @@ zwfit_why_sulfur_mine = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT sulfur_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_sulfur_mine').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3777,7 +3659,6 @@ zwfit_tick_gold_mine = {
 	is_valid = { has_variable = zwfit_left_gold_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS gold_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_gold_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_gold_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_gold_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_gold_mine subtract = 1 }
@@ -3794,7 +3675,6 @@ zwfit_tick10_gold_mine = {
 	is_valid = { has_variable = zwfit_left_gold_mine }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 gold_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_gold_mine').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_gold_mine').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_gold_mine')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_gold_mine subtract = 10 }
@@ -3854,7 +3734,6 @@ zwfit_why_gold_mine = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT gold_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_gold_mine').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3875,7 +3754,6 @@ zwfit_tick_logging_camp = {
 	is_valid = { has_variable = zwfit_left_logging_camp }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS logging_camp in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_logging_camp').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_logging_camp').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_logging_camp')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_logging_camp subtract = 1 }
@@ -3892,7 +3770,6 @@ zwfit_tick10_logging_camp = {
 	is_valid = { has_variable = zwfit_left_logging_camp }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 logging_camp in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_logging_camp').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_logging_camp').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_logging_camp')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_logging_camp subtract = 10 }
@@ -3952,7 +3829,6 @@ zwfit_why_logging_camp = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT logging_camp in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_logging_camp').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -3973,7 +3849,6 @@ zwfit_tick_fishing_wharf = {
 	is_valid = { has_variable = zwfit_left_fishing_wharf }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS fishing_wharf in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_fishing_wharf').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_fishing_wharf').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_fishing_wharf')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_fishing_wharf subtract = 1 }
@@ -3990,7 +3865,6 @@ zwfit_tick10_fishing_wharf = {
 	is_valid = { has_variable = zwfit_left_fishing_wharf }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 fishing_wharf in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_fishing_wharf').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_fishing_wharf').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_fishing_wharf')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_fishing_wharf subtract = 10 }
@@ -4050,7 +3924,6 @@ zwfit_why_fishing_wharf = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT fishing_wharf in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_fishing_wharf').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -4071,7 +3944,6 @@ zwfit_tick_whaling_station = {
 	is_valid = { has_variable = zwfit_left_whaling_station }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS whaling_station in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_whaling_station').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_whaling_station').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_whaling_station')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_whaling_station subtract = 1 }
@@ -4088,7 +3960,6 @@ zwfit_tick10_whaling_station = {
 	is_valid = { has_variable = zwfit_left_whaling_station }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 whaling_station in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_whaling_station').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_whaling_station').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_whaling_station')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_whaling_station subtract = 10 }
@@ -4148,7 +4019,6 @@ zwfit_why_whaling_station = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT whaling_station in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_whaling_station').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -4169,7 +4039,6 @@ zwfit_tick_oil_rig = {
 	is_valid = { has_variable = zwfit_left_oil_rig }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS oil_rig in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_oil_rig').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_oil_rig').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_oil_rig')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_oil_rig subtract = 1 }
@@ -4186,7 +4055,6 @@ zwfit_tick10_oil_rig = {
 	is_valid = { has_variable = zwfit_left_oil_rig }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 oil_rig in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_oil_rig').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_oil_rig').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_oil_rig')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_oil_rig subtract = 10 }
@@ -4246,7 +4114,6 @@ zwfit_why_oil_rig = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT oil_rig in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_oil_rig').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -4267,7 +4134,6 @@ zwfit_tick_art_academy = {
 	is_valid = { has_variable = zwfit_left_art_academy }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS art_academy in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_art_academy').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_art_academy').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_art_academy')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_art_academy subtract = 1 }
@@ -4284,7 +4150,6 @@ zwfit_tick10_art_academy = {
 	is_valid = { has_variable = zwfit_left_art_academy }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 art_academy in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_art_academy').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_art_academy').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_art_academy')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_art_academy subtract = 10 }
@@ -4344,7 +4209,6 @@ zwfit_why_art_academy = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT art_academy in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_art_academy').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -4365,7 +4229,6 @@ zwfit_tick_port = {
 	is_valid = { has_variable = zwfit_left_port }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS port in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_port').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_port').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_port')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_port subtract = 1 }
@@ -4382,7 +4245,6 @@ zwfit_tick10_port = {
 	is_valid = { has_variable = zwfit_left_port }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 port in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_port').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_port').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_port')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_port subtract = 10 }
@@ -4442,7 +4304,6 @@ zwfit_why_port = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT port in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_port').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 
@@ -4463,7 +4324,6 @@ zwfit_tick_railway = {
 	is_valid = { has_variable = zwfit_left_railway }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS railway in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_railway').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_railway').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_railway')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_railway subtract = 1 }
@@ -4480,7 +4340,6 @@ zwfit_tick10_railway = {
 	is_valid = { has_variable = zwfit_left_railway }
 	effect = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 railway in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_railway').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_railway').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_railway')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
 		change_variable = { name = zwfit_left_railway subtract = 10 }
@@ -4540,7 +4399,6 @@ zwfit_why_railway = {
 				set_variable = { name = zwfit_f_canq value = 1 }
 			}
 		}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] WAIT railway in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_railway').GetValue|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0] queueRoom [THIS.GetState.MakeScope.Var('zwfit_f_room').GetValue|0] missing [THIS.GetState.MakeScope.Var('zwfit_f_missing').GetValue|0] | sameMarket [THIS.GetState.MakeScope.Var('zwfit_f_mkt').GetValue|0] subject [THIS.GetState.MakeScope.Var('zwfit_f_sub').GetValue|0] rightsTreaty [THIS.GetState.MakeScope.Var('zwfit_f_treaty').GetValue|0] bloc [THIS.GetState.MakeScope.Var('zwfit_f_bloc').GetValue|0] ownLevels [THIS.GetState.MakeScope.Var('zwfit_f_own').GetValue|0] buildingExists [THIS.GetState.MakeScope.Var('zwfit_f_bexists').GetValue|0] canQueue [THIS.GetState.MakeScope.Var('zwfit_f_canq').GetValue|0]"
 	}
 }
 

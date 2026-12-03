@@ -23,7 +23,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v1.12 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.12 prod " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -34,7 +34,7 @@ WRITTEN = set()
 
 
 # PROD = True strips every debug_log line (the prod branch sets this).
-PROD = False
+PROD = True
 
 
 def write(rel, text, bom=True):

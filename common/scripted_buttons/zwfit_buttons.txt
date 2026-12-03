@@ -13,7 +13,6 @@ zwfit_set0_button = {
 		hidden_effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Off (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
 			if = { limit = { has_variable = zwfit_set } remove_variable = zwfit_set }
 			if = { limit = { has_variable = zw_var_expand_building } remove_variable = zw_var_expand_building }
 			if = { limit = { has_variable = zwfit_mode } remove_variable = zwfit_mode }
@@ -32,7 +31,6 @@ zwfit_set1_button = {
 		hidden_effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Domestic only (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
 			set_variable = { name = zwfit_set value = 1 }
 			set_variable = { name = zw_var_expand_building value = 0 }
 			if = { limit = { has_variable = zwfit_mode } remove_variable = zwfit_mode }
@@ -51,7 +49,6 @@ zwfit_set2_button = {
 		hidden_effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Subjects only (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
 			set_variable = { name = zwfit_set value = 2 }
 			set_variable = { name = zw_var_expand_building value = 0 }
 			set_variable = { name = zwfit_mode value = 1 }
@@ -70,7 +67,6 @@ zwfit_set3_button = {
 		hidden_effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING My market (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
 			set_variable = { name = zwfit_set value = 3 }
 			set_variable = { name = zw_var_expand_building value = 0 }
 			set_variable = { name = zwfit_mode value = 2 }
@@ -89,7 +85,6 @@ zwfit_set4_button = {
 		hidden_effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Outside my market (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
 			set_variable = { name = zwfit_set value = 4 }
 			set_variable = { name = zw_var_expand_building value = 0 }
 			set_variable = { name = zwfit_mode value = 3 }
@@ -108,7 +103,6 @@ zwfit_set5_button = {
 		hidden_effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] SETTING Everywhere (before: [THIS.GetCountry.MakeScope.ScriptValue('zwfit_combo')|0])"
 			set_variable = { name = zwfit_set value = 5 }
 			set_variable = { name = zw_var_expand_building value = 0 }
 			set_variable = { name = zwfit_mode value = 4 }
@@ -128,7 +122,6 @@ zwfit_rset0_button = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
 			set_variable = { name = zwfit_rset value = 0 }
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Off"
 		}
 	}
 }
@@ -144,7 +137,6 @@ zwfit_rset1_button = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
 			set_variable = { name = zwfit_rset value = 1 }
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Domestic only"
 		}
 	}
 }
@@ -160,7 +152,6 @@ zwfit_rset2_button = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
 			set_variable = { name = zwfit_rset value = 2 }
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Subjects only"
 		}
 	}
 }
@@ -176,7 +167,6 @@ zwfit_rset3_button = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
 			set_variable = { name = zwfit_rset value = 3 }
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING My market"
 		}
 	}
 }
@@ -192,7 +182,6 @@ zwfit_rset4_button = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
 			set_variable = { name = zwfit_rset value = 4 }
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Outside my market"
 		}
 	}
 }
@@ -208,7 +197,6 @@ zwfit_rset5_button = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
 			set_variable = { name = zwfit_rset value = 5 }
-			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Everywhere"
 		}
 	}
 }
