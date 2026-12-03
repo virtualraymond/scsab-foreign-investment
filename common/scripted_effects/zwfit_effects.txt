@@ -297,6 +297,39 @@ REPLACE:zw_effect_scsab_expand_building = {
 			}
 		}
 
+		# The HUD copy (zwfit_gui_queue) is only refreshed by the interface, after this script
+		# tick. Anything Supply Chain Semi-Auto Builder queued earlier in this same monthly run
+		# (government admin, railways, power plants) is not in it yet, so the budget would count
+		# those slots as free. Subtract the own-country levels queued since the last sync.
+		set_local_variable = { name = zwfit_domnow value = 0 }
+		while = {
+			limit = {
+				local_var:zwfit_domnow < 2000
+				construction_queue_num_queued_government_levels > { value = local_var:zwfit_domnow }
+			}
+			change_local_variable = { name = zwfit_domnow add = 1 }
+		}
+		set_local_variable = { name = zwfit_extra value = 0 }
+		if = {
+			limit = { has_variable = zwfit_gui_queue has_variable = zwfit_sync_dom }
+			set_local_variable = {
+				name = zwfit_extra
+				value = {
+					value = local_var:zwfit_domnow
+					subtract = var:zwfit_sync_dom
+					min = 0
+				}
+			}
+			set_local_variable = {
+				name = zwfit_room
+				value = {
+					value = local_var:zwfit_room
+					subtract = local_var:zwfit_extra
+					min = 0
+				}
+			}
+		}
+
 		set_local_variable = { name = zwfit_room0 value = local_var:zwfit_room }
 		set_local_variable = { name = zwfit_ndomc value = 0 }
 		set_local_variable = { name = zwfit_nforc value = 0 }
@@ -899,6 +932,8 @@ REPLACE:zw_effect_scsab_expand_building = {
 		}
 		# last-run report for the status text
 		set_variable = { name = zwfit_dbg_room0 value = local_var:zwfit_room0 }
+		set_variable = { name = zwfit_dbg_domnow value = local_var:zwfit_domnow }
+		set_variable = { name = zwfit_dbg_extra value = local_var:zwfit_extra }
 		set_variable = { name = zwfit_dbg_ndomc value = local_var:zwfit_ndomc }
 		set_variable = { name = zwfit_dbg_nforc value = local_var:zwfit_nforc }
 		set_variable = { name = zwfit_dbg_ndom value = local_var:zwfit_ndom }

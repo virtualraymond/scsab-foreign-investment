@@ -13,6 +13,17 @@ zwfit_sync = {
 			}
 			set_variable = { name = zwfit_gui_queue value = scope:gq }
 			set_variable = { name = zwfit_sync_hb days = 30 }
+			# Same moment, the script's own count (own-country government levels only).
+			set_local_variable = { name = zwfit_d value = 0 }
+			while = {
+				limit = {
+					local_var:zwfit_d < 2000
+					construction_queue_num_queued_government_levels > { value = local_var:zwfit_d }
+				}
+				change_local_variable = { name = zwfit_d add = 1 }
+			}
+			set_variable = { name = zwfit_sync_dom value = local_var:zwfit_d }
+			set_variable = { name = zwfit_gui_idle value = scope:gi }
 		}
 	}
 }
