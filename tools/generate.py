@@ -668,6 +668,9 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		set_local_variable = {{ name = zwfit_room0 value = local_var:zwfit_room }}
 		set_local_variable = {{ name = zwfit_ndomc value = 0 }}
 		set_local_variable = {{ name = zwfit_ncap value = 0 }}
+		set_local_variable = {{ name = zwfit_bxuc value = 0 }}
+		set_local_variable = {{ name = zwfit_bxman value = 0 }}
+		set_local_variable = {{ name = zwfit_bxland value = 0 }}
 		set_local_variable = {{ name = zwfit_ndoma value = 0 }}
 		set_local_variable = {{ name = zwfit_nforc value = 0 }}
 		set_local_variable = {{ name = zwfit_ndom value = 0 }}
@@ -973,6 +976,13 @@ REPLACE:zw_effect_scsab_expand_building = {{
 					if = {{
 						limit = {{ weekly_profit > 0 }}
 						change_local_variable = {{ name = zwfit_bd2 add = 1 }}
+						# diagnostic: why staffed, profitable buildings cannot take one more level
+						if = {{
+							limit = {{ NOT = {{ can_queue_building_levels = 1 }} }}
+							if = {{ limit = {{ is_under_construction = yes }} change_local_variable = {{ name = zwfit_bxuc add = 1 }} }}
+							if = {{ limit = {{ is_building_group = bg_manufacturing }} change_local_variable = {{ name = zwfit_bxman add = 1 }} }}
+							if = {{ limit = {{ state = {{ free_arable_land < 1 }} }} change_local_variable = {{ name = zwfit_bxland add = 1 }} }}
+						}}
 						if = {{
 							limit = {{ can_queue_building_levels = 1 }}
 							change_local_variable = {{ name = zwfit_bd3 add = 1 }}
@@ -1294,6 +1304,9 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		set_variable = {{ name = zwfit_dbg_domnow value = local_var:zwfit_domnow }}
 		set_variable = {{ name = zwfit_dbg_extra value = local_var:zwfit_extra }}
 		set_variable = {{ name = zwfit_dbg_ncap value = local_var:zwfit_ncap }}
+		set_variable = {{ name = zwfit_dbg_bxuc value = local_var:zwfit_bxuc }}
+		set_variable = {{ name = zwfit_dbg_bxman value = local_var:zwfit_bxman }}
+		set_variable = {{ name = zwfit_dbg_bxland value = local_var:zwfit_bxland }}
 		set_variable = {{ name = zwfit_dbg_ndoma value = local_var:zwfit_ndoma }}
 		if = {{ limit = {{ NOT = {{ has_variable = zwfit_runs }} }} set_variable = {{ name = zwfit_runs value = 0 }} }}
 		change_variable = {{ name = zwfit_runs add = 1 }}
@@ -1362,7 +1375,7 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		else_if = {{ limit = {{ local_var:zwfit_nrps < 1 }} set_variable = {{ name = zwfit_dbg_rwhy value = 9 }} }}
 		else = {{ set_variable = {{ name = zwfit_dbg_rwhy value = 10 }} }}
 		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] REASONS domestic [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_dwhy').GetValue|0] | foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fwhy').GetValue|0] | railways why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rwhy').GetValue|0] planned [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrps').GetValue|0] states [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrpl').GetValue|0] levels"
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownNow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_domnow').GetValue|0] ownAtSync [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] foreignEstimate [THIS.GetCountry.MakeScope.Var('zwfit_dbg_extra').GetValue|0] domesticReallyAdded [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndoma').GetValue|0] levelsCappedByGame [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ncap').GetValue|0] syncCount [THIS.GetCountry.MakeScope.Var('zwfit_sync_n').GetValue|0] guiRows [THIS.GetCountry.MakeScope.Var('zwfit_gui_rows').GetValue|0] inactiveAtSync [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0]"
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownNow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_domnow').GetValue|0] ownAtSync [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] foreignEstimate [THIS.GetCountry.MakeScope.Var('zwfit_dbg_extra').GetValue|0] domesticReallyAdded [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndoma').GetValue|0] cannotAdd: underConstruction [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxuc').GetValue|0] manufacturing [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxman').GetValue|0] noFreeArableLand [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxland').GetValue|0] levelsCappedByGame [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ncap').GetValue|0] syncCount [THIS.GetCountry.MakeScope.Var('zwfit_sync_n').GetValue|0] guiRows [THIS.GetCountry.MakeScope.Var('zwfit_gui_rows').GetValue|0] inactiveAtSync [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0]"
 	}}
 }}
 
