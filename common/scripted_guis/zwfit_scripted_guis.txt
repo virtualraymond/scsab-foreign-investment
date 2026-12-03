@@ -13,6 +13,8 @@ zwfit_sync = {
 			}
 			set_variable = { name = zwfit_gui_queue value = scope:gq }
 			set_variable = { name = zwfit_sync_hb days = 30 }
+			# no further copy for 10 game days (the planner only needs it once a month)
+			set_variable = { name = zwfit_sync_cd days = 10 }
 			# Same moment, the script's own count (own-country government levels only).
 			set_local_variable = { name = zwfit_d value = 0 }
 			while = {
@@ -28,6 +30,14 @@ zwfit_sync = {
 			change_variable = { name = zwfit_sync_n add = 1 }
 			if = { limit = { has_variable = zwfit_runs } set_variable = { name = zwfit_sync_run value = var:zwfit_runs } }
 		}
+	}
+}
+
+# Called by the HUD 6 real seconds after the monthly run opened the rights scanner.
+zwfit_scan_done = {
+	scope = country
+	effect = {
+		if = { limit = { has_variable = zwfit_scan } remove_variable = zwfit_scan }
 	}
 }
 
@@ -74,6 +84,8 @@ zwfit_tick_food_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_food_industry subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_food_industry < 1 }
@@ -90,6 +102,8 @@ zwfit_tick10_food_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_food_industry subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_food_industry < 1 }
@@ -169,6 +183,8 @@ zwfit_tick_textile_mill = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_textile_mill subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_textile_mill < 1 }
@@ -185,6 +201,8 @@ zwfit_tick10_textile_mill = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_textile_mill subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_textile_mill < 1 }
@@ -264,6 +282,8 @@ zwfit_tick_furniture_manufactory = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_furniture_manufactory subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_furniture_manufactory < 1 }
@@ -280,6 +300,8 @@ zwfit_tick10_furniture_manufactory = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_furniture_manufactory subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_furniture_manufactory < 1 }
@@ -359,6 +381,8 @@ zwfit_tick_glassworks = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_glassworks subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_glassworks < 1 }
@@ -375,6 +399,8 @@ zwfit_tick10_glassworks = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_glassworks subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_glassworks < 1 }
@@ -454,6 +480,8 @@ zwfit_tick_tooling_workshop = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_tooling_workshop subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_tooling_workshop < 1 }
@@ -470,6 +498,8 @@ zwfit_tick10_tooling_workshop = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_tooling_workshop subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_tooling_workshop < 1 }
@@ -549,6 +579,8 @@ zwfit_tick_paper_mill = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_paper_mill subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_paper_mill < 1 }
@@ -565,6 +597,8 @@ zwfit_tick10_paper_mill = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_paper_mill subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_paper_mill < 1 }
@@ -644,6 +678,8 @@ zwfit_tick_shipyard = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_shipyard subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_shipyard < 1 }
@@ -660,6 +696,8 @@ zwfit_tick10_shipyard = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_shipyard subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_shipyard < 1 }
@@ -739,6 +777,8 @@ zwfit_tick_chemical_plant = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_chemical_plant subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_chemical_plant < 1 }
@@ -755,6 +795,8 @@ zwfit_tick10_chemical_plant = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_chemical_plant subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_chemical_plant < 1 }
@@ -834,6 +876,8 @@ zwfit_tick_explosives_factory = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_explosives_factory subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_explosives_factory < 1 }
@@ -850,6 +894,8 @@ zwfit_tick10_explosives_factory = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_explosives_factory subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_explosives_factory < 1 }
@@ -929,6 +975,8 @@ zwfit_tick_synthetics_plant = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_synthetics_plant subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_synthetics_plant < 1 }
@@ -945,6 +993,8 @@ zwfit_tick10_synthetics_plant = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_synthetics_plant subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_synthetics_plant < 1 }
@@ -1024,6 +1074,8 @@ zwfit_tick_steel_mill = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_steel_mill subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_steel_mill < 1 }
@@ -1040,6 +1092,8 @@ zwfit_tick10_steel_mill = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_steel_mill subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_steel_mill < 1 }
@@ -1119,6 +1173,8 @@ zwfit_tick_motor_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_motor_industry subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_motor_industry < 1 }
@@ -1135,6 +1191,8 @@ zwfit_tick10_motor_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_motor_industry subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_motor_industry < 1 }
@@ -1214,6 +1272,8 @@ zwfit_tick_automotive_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_automotive_industry subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_automotive_industry < 1 }
@@ -1230,6 +1290,8 @@ zwfit_tick10_automotive_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_automotive_industry subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_automotive_industry < 1 }
@@ -1309,6 +1371,8 @@ zwfit_tick_electrics_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_electrics_industry subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_electrics_industry < 1 }
@@ -1325,6 +1389,8 @@ zwfit_tick10_electrics_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_electrics_industry subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_electrics_industry < 1 }
@@ -1404,6 +1470,8 @@ zwfit_tick_arms_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_arms_industry subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_arms_industry < 1 }
@@ -1420,6 +1488,8 @@ zwfit_tick10_arms_industry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_arms_industry subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_arms_industry < 1 }
@@ -1499,6 +1569,8 @@ zwfit_tick_artillery_foundry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_artillery_foundry subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_artillery_foundry < 1 }
@@ -1515,6 +1587,8 @@ zwfit_tick10_artillery_foundry = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_artillery_foundry subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_artillery_foundry < 1 }
@@ -1594,6 +1668,8 @@ zwfit_tick_munition_plant = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_munition_plant subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_munition_plant < 1 }
@@ -1610,6 +1686,8 @@ zwfit_tick10_munition_plant = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_munition_plant subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_munition_plant < 1 }
@@ -1689,6 +1767,8 @@ zwfit_tick_rye_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_rye_farm subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_rye_farm < 1 }
@@ -1705,6 +1785,8 @@ zwfit_tick10_rye_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_rye_farm subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_rye_farm < 1 }
@@ -1784,6 +1866,8 @@ zwfit_tick_wheat_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_wheat_farm subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_wheat_farm < 1 }
@@ -1800,6 +1884,8 @@ zwfit_tick10_wheat_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_wheat_farm subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_wheat_farm < 1 }
@@ -1879,6 +1965,8 @@ zwfit_tick_rice_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_rice_farm subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_rice_farm < 1 }
@@ -1895,6 +1983,8 @@ zwfit_tick10_rice_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_rice_farm subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_rice_farm < 1 }
@@ -1974,6 +2064,8 @@ zwfit_tick_maize_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_maize_farm subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_maize_farm < 1 }
@@ -1990,6 +2082,8 @@ zwfit_tick10_maize_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_maize_farm subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_maize_farm < 1 }
@@ -2069,6 +2163,8 @@ zwfit_tick_millet_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_millet_farm subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_millet_farm < 1 }
@@ -2085,6 +2181,8 @@ zwfit_tick10_millet_farm = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_millet_farm subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_millet_farm < 1 }
@@ -2164,6 +2262,8 @@ zwfit_tick_vineyard = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_vineyard subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_vineyard < 1 }
@@ -2180,6 +2280,8 @@ zwfit_tick10_vineyard = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_vineyard subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_vineyard < 1 }
@@ -2259,6 +2361,8 @@ zwfit_tick_livestock_ranch = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_livestock_ranch subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_livestock_ranch < 1 }
@@ -2275,6 +2379,8 @@ zwfit_tick10_livestock_ranch = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_livestock_ranch subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_livestock_ranch < 1 }
@@ -2354,6 +2460,8 @@ zwfit_tick_coffee_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_coffee_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_coffee_plantation < 1 }
@@ -2370,6 +2478,8 @@ zwfit_tick10_coffee_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_coffee_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_coffee_plantation < 1 }
@@ -2449,6 +2559,8 @@ zwfit_tick_cotton_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_cotton_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_cotton_plantation < 1 }
@@ -2465,6 +2577,8 @@ zwfit_tick10_cotton_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_cotton_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_cotton_plantation < 1 }
@@ -2544,6 +2658,8 @@ zwfit_tick_dye_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_dye_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_dye_plantation < 1 }
@@ -2560,6 +2676,8 @@ zwfit_tick10_dye_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_dye_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_dye_plantation < 1 }
@@ -2639,6 +2757,8 @@ zwfit_tick_opium_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_opium_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_opium_plantation < 1 }
@@ -2655,6 +2775,8 @@ zwfit_tick10_opium_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_opium_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_opium_plantation < 1 }
@@ -2734,6 +2856,8 @@ zwfit_tick_tea_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_tea_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_tea_plantation < 1 }
@@ -2750,6 +2874,8 @@ zwfit_tick10_tea_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_tea_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_tea_plantation < 1 }
@@ -2829,6 +2955,8 @@ zwfit_tick_tobacco_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_tobacco_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_tobacco_plantation < 1 }
@@ -2845,6 +2973,8 @@ zwfit_tick10_tobacco_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_tobacco_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_tobacco_plantation < 1 }
@@ -2924,6 +3054,8 @@ zwfit_tick_sugar_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_sugar_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_sugar_plantation < 1 }
@@ -2940,6 +3072,8 @@ zwfit_tick10_sugar_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_sugar_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_sugar_plantation < 1 }
@@ -3019,6 +3153,8 @@ zwfit_tick_banana_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_banana_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_banana_plantation < 1 }
@@ -3035,6 +3171,8 @@ zwfit_tick10_banana_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_banana_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_banana_plantation < 1 }
@@ -3114,6 +3252,8 @@ zwfit_tick_silk_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_silk_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_silk_plantation < 1 }
@@ -3130,6 +3270,8 @@ zwfit_tick10_silk_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_silk_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_silk_plantation < 1 }
@@ -3209,6 +3351,8 @@ zwfit_tick_rubber_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_rubber_plantation subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_rubber_plantation < 1 }
@@ -3225,6 +3369,8 @@ zwfit_tick10_rubber_plantation = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_rubber_plantation subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_rubber_plantation < 1 }
@@ -3304,6 +3450,8 @@ zwfit_tick_coal_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_coal_mine subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_coal_mine < 1 }
@@ -3320,6 +3468,8 @@ zwfit_tick10_coal_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_coal_mine subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_coal_mine < 1 }
@@ -3399,6 +3549,8 @@ zwfit_tick_iron_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_iron_mine subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_iron_mine < 1 }
@@ -3415,6 +3567,8 @@ zwfit_tick10_iron_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_iron_mine subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_iron_mine < 1 }
@@ -3494,6 +3648,8 @@ zwfit_tick_lead_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_lead_mine subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_lead_mine < 1 }
@@ -3510,6 +3666,8 @@ zwfit_tick10_lead_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_lead_mine subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_lead_mine < 1 }
@@ -3589,6 +3747,8 @@ zwfit_tick_sulfur_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_sulfur_mine subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_sulfur_mine < 1 }
@@ -3605,6 +3765,8 @@ zwfit_tick10_sulfur_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_sulfur_mine subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_sulfur_mine < 1 }
@@ -3684,6 +3846,8 @@ zwfit_tick_gold_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_gold_mine subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_gold_mine < 1 }
@@ -3700,6 +3864,8 @@ zwfit_tick10_gold_mine = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_gold_mine subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_gold_mine < 1 }
@@ -3779,6 +3945,8 @@ zwfit_tick_logging_camp = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_logging_camp subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_logging_camp < 1 }
@@ -3795,6 +3963,8 @@ zwfit_tick10_logging_camp = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_logging_camp subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_logging_camp < 1 }
@@ -3874,6 +4044,8 @@ zwfit_tick_fishing_wharf = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_fishing_wharf subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_fishing_wharf < 1 }
@@ -3890,6 +4062,8 @@ zwfit_tick10_fishing_wharf = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_fishing_wharf subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_fishing_wharf < 1 }
@@ -3969,6 +4143,8 @@ zwfit_tick_whaling_station = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_whaling_station subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_whaling_station < 1 }
@@ -3985,6 +4161,8 @@ zwfit_tick10_whaling_station = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_whaling_station subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_whaling_station < 1 }
@@ -4064,6 +4242,8 @@ zwfit_tick_oil_rig = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_oil_rig subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_oil_rig < 1 }
@@ -4080,6 +4260,8 @@ zwfit_tick10_oil_rig = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_oil_rig subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_oil_rig < 1 }
@@ -4159,6 +4341,8 @@ zwfit_tick_art_academy = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_art_academy subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_art_academy < 1 }
@@ -4175,6 +4359,8 @@ zwfit_tick10_art_academy = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_art_academy subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_art_academy < 1 }
@@ -4254,6 +4440,8 @@ zwfit_tick_port = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_port subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_port < 1 }
@@ -4270,6 +4458,8 @@ zwfit_tick10_port = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_port subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_port < 1 }
@@ -4349,6 +4539,8 @@ zwfit_tick_railway = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_railway subtract = 1 }
 		if = {
 			limit = { var:zwfit_left_railway < 1 }
@@ -4365,6 +4557,8 @@ zwfit_tick10_railway = {
 		set_variable = { name = zwfit_f_valid value = scope:valid }
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = { name = zwfit_pressed days = 7 }
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = { limit = { exists = scope:player } scope:player = { set_variable = { name = zwfit_pressing days = 14 } } }
 		change_variable = { name = zwfit_left_railway subtract = 10 }
 		if = {
 			limit = { var:zwfit_left_railway < 1 }

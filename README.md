@@ -19,8 +19,8 @@ journal entry. Works whether or not SCSAB's general expand toggle is on.
 - "Outside my market": only states outside your market.
 - "My subjects": only your direct subjects, in any market. "My market": any foreign owner in
   your market. "Everywhere": anywhere.
-- States outside your market are served through 16 slot variables on the player
-  (zwfit_slot_N); further out-of-market buildings are skipped that month.
+- Every planned state sits on a per-type list on the player (zwfit_q_<type>); the HUD walks
+  only those lists, in or outside your market alike.
 
 Single player only: plans are stored on states without an owner tag.
 
