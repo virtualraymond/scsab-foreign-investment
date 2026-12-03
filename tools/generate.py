@@ -22,7 +22,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v1.1 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.2 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -1212,72 +1212,25 @@ hud_workers = each("""					flowcontainer = {{
 REASONS = "\n".join(f"""		textbox = {{
 			visible = "[And(State.MakeScope.Var('zwfit_left_{short(t)}').IsSet, Not(IsValid(State.GetBuilding('{t}').QueueConstruction)))]"
 			autoresize = yes
-			multiline = yes
-			max_width = 480
 			align = nobaseline
-			text = "    #R refused#! {short(t)}: [State.GetBuilding('{t}').GetQueueConstructionTooltip]"
+			margin_left = 16
+			raw_text = "#R Can't invest#! in {short(t).replace('_', ' ')} (hover for the reason)"
+			tooltip = "[State.GetBuilding('{t}').GetQueueConstructionTooltip]"
 		}}""" for t in TYPES)
-write("gui/zwfit_widgets.gui", """# SCSAB Foreign Investment: status shown in Supply Chains Management.
-
-flowcontainer = {
-	name = "widget_zwfit_workers"
-	direction = vertical
-	ignoreinvisible = yes
-	spacing = 2
-
-	textbox = {
-		autoresize = yes
-		align = nobaseline
-		text = "zwfit_status"
-	}
-
-	textbox = {
-		visible = "[GetPlayer.MakeScope.Var('zwfit_dbg_date').IsSet]"
-		autoresize = yes
-		max_width = 500
-		multiline = yes
-		align = nobaseline
-		text = "zwfit_report"
-	}
-
-	textbox = {
-		visible = "[GetPlayer.MakeScope.Var('zwfit_dbg_date').IsSet]"
-		autoresize = yes
-		max_width = 500
-		multiline = yes
-		align = nobaseline
-		text = "zwfit_report2"
-	}
-
-
-	flowcontainer = {
-		direction = vertical
-		ignoreinvisible = yes
-		datacontext = "[AccessPlayer.AccessFirstMarket]"
-		datamodel = "[Market.AccessMarketStates]"
-		item = {
-			textbox = {
-				visible = "[GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_state_left'), '(CFixedPoint)1')]"
+ZWFIT_HEAD = '# SCSAB Foreign Investment: status shown in Supply Chains Management.\n\nflowcontainer = {\n\tname = "widget_zwfit_workers"\n\tdirection = vertical\n\tignoreinvisible = yes\n\tspacing = 6\n\tmargin_top = 8\n\n\tdivider_clean = {}\n\n\t# ---- status\n\ttextbox = {\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_status"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tignoreinvisible = yes\n\t\tspacing = 3\n\t\tmargin_left = 12\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_queue"\n\t\t}\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_invest"\n\t\t}\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_left"\n\t\t}\n\t}\n\n\t# ---- last monthly run\n\tdivider_clean = {\n\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_dbg_date\').IsSet]"\n\t}\n\ttextbox = {\n\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_dbg_date\').IsSet]"\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_run"\n\t\ttooltip = "zwfit_report2"\n\t}\n\tflowcontainer = {\n\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_dbg_date\').IsSet]"\n\t\tdirection = vertical\n\t\tignoreinvisible = yes\n\t\tspacing = 3\n\t\tmargin_left = 12\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_run_cands"\n\t\t}\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_run_planned"\n\t\t}\n\t}\n\n\t# ---- planned investments\n\tdivider_clean = {\n\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_total_missing\'), \'(CFixedPoint)1\')]"\n\t}\n\ttextbox = {\n\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_total_missing\'), \'(CFixedPoint)1\')]"\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_plans"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tignoreinvisible = yes\n\t\tspacing = 2\n\t\tmargin_left = 12\n\t\tflowcontainer = {\n\t\t\tdirection = vertical\n\t\t\tignoreinvisible = yes\n\t\t\tspacing = 2\n\t\t\tdatacontext = "[AccessPlayer.AccessFirstMarket]"\n\t\t\tdatamodel = "[Market.AccessMarketStates]"\n\t\t\titem = {\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue(\'zwfit_state_left\'), \'(CFixedPoint)1\')]"\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_row"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n'
+write("gui/zwfit_widgets.gui", ZWFIT_HEAD + "\n".join(f"""		flowcontainer = {{
+			visible = "[GetPlayer.MakeScope.Var('zwfit_slot_{k}').IsSet]"
+			datacontext = "[GetPlayer.MakeScope.Var('zwfit_slot_{k}').GetState]"
+			direction = vertical
+			ignoreinvisible = yes
+			spacing = 2
+			textbox = {{
 				autoresize = yes
 				align = nobaseline
-				text = "zwfit_row"
-			}
-		}
-	}
-""" + "\n".join(f"""	flowcontainer = {{
-		visible = "[GetPlayer.MakeScope.Var('zwfit_slot_{k}').IsSet]"
-		datacontext = "[GetPlayer.MakeScope.Var('zwfit_slot_{k}').GetState]"
-		direction = vertical
-		ignoreinvisible = yes
-		textbox = {{
-			autoresize = yes
-			align = nobaseline
-			text = "zwfit_row_outside"
-		}}
+				text = "zwfit_row_outside"
+			}}
 """ + REASONS + """
-	}""" for k in range(1, SLOTS + 1)) + """
-}
-""", bom=False)
+		}""" for k in range(1, SLOTS + 1)) + "\n\t}\n}\n", bom=False)
 
 def slot_group(k, inner, indent):
     pad = "\t" * indent
@@ -1435,12 +1388,18 @@ write("localization/english/zwfit_l_english.yml", f"""l_english:
  zwfit_set4_button_desc: "Invests only in foreign buildings outside your market (no domestic expansion)."
  zwfit_set5_button: "Expansion: Everywhere"
  zwfit_set5_button_desc: "Expands your own buildings and invests in foreign buildings everywhere you have investment rights."
- zwfit_status: "#g Build {BUILD}#!{NL}Foreign levels still to invest: #v [GetPlayer.MakeScope.ScriptValue('zwfit_total_missing')|0]#!{NL}Queue target: #v [GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0]#!, queue now: #v [GetPlayer.GetNumGovernmentConstructionsInQueue]#! (script count #v [GetPlayer.MakeScope.Var('zwfit_gui_queue').GetValue|0]#! synced). Investing: #v [Select_CString(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), 'yes', 'no, queue full')]#!"
+ zwfit_h_status: "#bold Automatic expansion#! #g ({BUILD})#!"
+ zwfit_st_queue: "Construction queue: #v [GetPlayer.GetNumGovernmentConstructionsInQueue]#! of #v [GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0]#! target"
+ zwfit_st_invest: "Adding more: #v [Select_CString(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), 'yes', 'no, the queue is full')]#!"
+ zwfit_st_left: "Foreign levels still to invest: #v [GetPlayer.MakeScope.ScriptValue('zwfit_total_missing')|0]#!"
+ zwfit_h_run: "#bold Last monthly run#! (hover for the target formula)"
+ zwfit_run_cands: "Candidates: #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0]#! domestic, #v [GetPlayer.MakeScope.Var('zwfit_dbg_nforc').GetValue|0]#! foreign"
+ zwfit_run_planned: "Planned: #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndom').GetValue|0]#! domestic and #v [GetPlayer.MakeScope.Var('zwfit_dbg_nfor').GetValue|0]#! foreign, from a budget of #v [GetPlayer.MakeScope.Var('zwfit_dbg_room0').GetValue|0]#! levels (#v [GetPlayer.MakeScope.Var('zwfit_dbg_room1').GetValue|0]#! left)"
+ zwfit_h_plans: "#bold Planned foreign investments#!"
+ zwfit_row: "[State.GetName] ([State.GetOwner.GetNameNoFormatting]): #v [State.MakeScope.ScriptValue('zwfit_state_left')|0]#! levels to go"
+ zwfit_row_outside: "[State.GetName] ([State.GetOwner.GetNameNoFormatting]) #g outside your market#!: #v [State.MakeScope.ScriptValue('zwfit_state_left')|0]#! levels to go"
  zwfit_probe: "Everywhere test (send this line to Claude): state outside your market = '[GetPlayer.MakeScope.Var('zwfit_probe_state').GetState.GetName]'"
  zwfit_report2: "Target formula: gov points #v [GetPlayer.MakeScope.Var('zwfit_dbg_pts').GetValue|0]#! x (1 - private share #v [GetPlayer.MakeScope.Var('zwfit_dbg_priv').GetValue|2]#!) / max progress per construction #v [GetPlayer.MakeScope.Var('zwfit_dbg_maxp').GetValue|2]#! x 2 x added constructions #v [GetPlayer.MakeScope.Var('zwfit_dbg_weight').GetValue|2]#! = target #v [GetPlayer.MakeScope.Var('zwfit_dbg_wanted').GetValue|0]#! levels. Queued at run start: about #v [GetPlayer.MakeScope.Var('zwfit_dbg_wanted').GetValue|0]#! - #v [GetPlayer.MakeScope.Var('zwfit_dbg_room0').GetValue|0]#!. Per-building lines: logs/game.log, search zwfit."
- zwfit_report: "Last run: budget #v [GetPlayer.MakeScope.Var('zwfit_dbg_room0').GetValue|0]#! levels. Candidates: #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0]#! domestic, #v [GetPlayer.MakeScope.Var('zwfit_dbg_nforc').GetValue|0]#! foreign. Planned: #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndom').GetValue|0]#! domestic, #v [GetPlayer.MakeScope.Var('zwfit_dbg_nfor').GetValue|0]#! foreign levels. Budget left: #v [GetPlayer.MakeScope.Var('zwfit_dbg_room1').GetValue|0]#!"
- zwfit_row_outside: "[State.GetName] (outside your market): #v [State.MakeScope.ScriptValue('zwfit_state_left')|0]#! levels to invest"
- zwfit_row: "[State.GetName]: #v [State.MakeScope.ScriptValue('zwfit_state_left')|0]#! levels to invest"
 """)
 
 write("README.md", """# SCSAB Foreign Investment
