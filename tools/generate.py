@@ -23,7 +23,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v1.5 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.6 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -1403,19 +1403,26 @@ types zwfit_hud_types
 {pause_border}
 
 		# ---- zwfit: queue-count sync (sets a variable only, never builds) ----
-		widget = {{
-			size = {{ 1 1 }}
-			state = {{
-				name = zwfit_sync_a
-				trigger_on_create = yes
-				duration = 1
-				next = zwfit_sync_b
-				on_start = "[GetScriptedGui('zwfit_sync').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('gq', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))).End)]"
-			}}
-			state = {{
-				name = zwfit_sync_b
-				duration = 1
-				next = zwfit_sync_a
+		# Exists only while the stored count differs from the game's, so it fires on every change
+		# (a looping timer stopped firing after a while in 1.15.3).
+		flowcontainer = {{
+			datamodel = "[DataModelRepeatedItem(Select_int32(Or(Not(GetPlayer.MakeScope.Var('zwfit_gui_queue').IsSet), Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('zwfit_gui_queue').GetValue, IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))), '(int32)1', '(int32)0'))]"
+			item = {{
+				widget = {{
+					size = {{ 1 1 }}
+					state = {{
+						name = zwfit_sync_a
+						trigger_on_create = yes
+						duration = 0.2
+						next = zwfit_sync_b
+						on_start = "[GetScriptedGui('zwfit_sync').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('gq', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))).End)]"
+					}}
+					state = {{
+						name = zwfit_sync_b
+						duration = 1
+						next = zwfit_sync_a
+					}}
+				}}
 			}}
 		}}
 
