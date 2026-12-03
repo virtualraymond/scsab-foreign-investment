@@ -623,6 +623,8 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		set_local_variable = {{ name = zwfit_nforc value = 0 }}
 		set_local_variable = {{ name = zwfit_ndom value = 0 }}
 		set_local_variable = {{ name = zwfit_nfor value = 0 }}
+		set_local_variable = {{ name = zwfit_nrailall value = 0 }}
+		set_local_variable = {{ name = zwfit_nrailc value = 0 }}
 
 		# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
 		# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
