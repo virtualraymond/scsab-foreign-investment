@@ -22,7 +22,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v1.2 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.3 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -72,6 +72,12 @@ INJECT:je_zw_expand_buildings = {
 	scripted_button = zwfit_set3_button
 	scripted_button = zwfit_set4_button
 	scripted_button = zwfit_set5_button
+	scripted_button = zwfit_rset0_button
+	scripted_button = zwfit_rset1_button
+	scripted_button = zwfit_rset2_button
+	scripted_button = zwfit_rset3_button
+	scripted_button = zwfit_rset4_button
+	scripted_button = zwfit_rset5_button
 
 	widget = {
 		gui = "gui/zwfit_widgets.gui"
@@ -203,6 +209,102 @@ zwfit_set5_button = {
 	}
 }
 
+zwfit_rset0_button = {
+	name = "zwfit_rset0_button"
+	desc = "zwfit_rset0_button_desc"
+	selected = { zwfit_rcombo = 0 }
+	possible = { NOT = { zwfit_rcombo = 0 } }
+	effect = {
+		custom_tooltip = zwfit_rset0_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 0 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Off"
+		}
+	}
+}
+
+zwfit_rset1_button = {
+	name = "zwfit_rset1_button"
+	desc = "zwfit_rset1_button_desc"
+	selected = { zwfit_rcombo = 1 }
+	possible = { NOT = { zwfit_rcombo = 1 } }
+	effect = {
+		custom_tooltip = zwfit_rset1_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 1 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Domestic only"
+		}
+	}
+}
+
+zwfit_rset2_button = {
+	name = "zwfit_rset2_button"
+	desc = "zwfit_rset2_button_desc"
+	selected = { zwfit_rcombo = 2 }
+	possible = { NOT = { zwfit_rcombo = 2 } }
+	effect = {
+		custom_tooltip = zwfit_rset2_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 2 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Subjects only"
+		}
+	}
+}
+
+zwfit_rset3_button = {
+	name = "zwfit_rset3_button"
+	desc = "zwfit_rset3_button_desc"
+	selected = { zwfit_rcombo = 3 }
+	possible = { NOT = { zwfit_rcombo = 3 } }
+	effect = {
+		custom_tooltip = zwfit_rset3_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 3 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING My market"
+		}
+	}
+}
+
+zwfit_rset4_button = {
+	name = "zwfit_rset4_button"
+	desc = "zwfit_rset4_button_desc"
+	selected = { zwfit_rcombo = 4 }
+	possible = { NOT = { zwfit_rcombo = 4 } }
+	effect = {
+		custom_tooltip = zwfit_rset4_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 4 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Outside my market"
+		}
+	}
+}
+
+zwfit_rset5_button = {
+	name = "zwfit_rset5_button"
+	desc = "zwfit_rset5_button_desc"
+	selected = { zwfit_rcombo = 5 }
+	possible = { NOT = { zwfit_rcombo = 5 } }
+	effect = {
+		custom_tooltip = zwfit_rset5_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 5 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Everywhere"
+		}
+	}
+}
+
 # Hide Supply Chain Semi-Auto Builder's own on/off button: the button above replaces it.
 REPLACE:zw_expand_building_button = {
 	name = "zw_expand_building_button"
@@ -271,6 +373,27 @@ zwfit_combo = {{
 	}}
 }}
 
+# Country scope: the railway setting, separate from the building setting.
+# 0 off, 1 domestic only (default, like SCSAB), 2 subjects only, 3 my market,
+# 4 outside my market, 5 everywhere.
+zwfit_rcombo = {{
+	value = 1
+	if = {{
+		limit = {{ has_variable = zwfit_rset }}
+		value = var:zwfit_rset
+	}}
+}}
+
+# Country scope: foreign railway scope from the railway setting. 0 none, 1 subjects,
+# 2 my market, 3 outside my market, 4 everywhere.
+zwfit_rmode = {{
+	value = 0
+	if = {{ limit = {{ zwfit_rcombo = 2 }} value = 1 }}
+	else_if = {{ limit = {{ zwfit_rcombo = 3 }} value = 2 }}
+	else_if = {{ limit = {{ zwfit_rcombo = 4 }} value = 3 }}
+	else_if = {{ limit = {{ zwfit_rcombo = 5 }} value = 4 }}
+}}
+
 # Country scope: foreign investment scope. 0 = off, 1 = my subjects, 2 = my market,
 # 3 = outside my market, 4 = everywhere.
 zwfit_mode = {{
@@ -317,11 +440,6 @@ zwfit_total_missing = {{
 write("common/scripted_triggers/zwfit_triggers.txt", f"""# Country scope, root = the player: a foreign country the current setting lets you invest in.
 zwfit_country_ok = {{
 		NOT = {{ this = root }}
-		# mode 1 = my subjects only
-		trigger_if = {{
-			limit = {{ root = {{ zwfit_mode = 1 }} }}
-			is_direct_subject_of = root
-		}}
 		# only countries where the game lets you invest: same market, your subject, or a
 		# foreign investment rights treaty in your favour, or same power bloc. The HUD also checks
 		# the game's own expand-button validity before every press.
@@ -461,7 +579,15 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		}}
 	}}
 	if = {{
-		limit = {{ has_variable = zw_var_expand_building }}
+		limit = {{
+			OR = {{
+				has_variable = zw_var_expand_building
+				AND = {{
+					zwfit_rmode >= 1
+					has_variable = zw_var_scsab_construct_railway
+				}}
+			}}
+		}}
 		# Last month's unfinished foreign plans are dropped and planned again from scratch.
 		zwfit_clear = yes
 
@@ -501,26 +627,48 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		set_local_variable = {{ name = zwfit_ndom value = 0 }}
 		set_local_variable = {{ name = zwfit_nfor value = 0 }}
 
+		# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
+		# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
+		if = {{
+			limit = {{ OR = {{ zwfit_mode >= 1 zwfit_rmode >= 1 }} }}
+			clear_variable_list = zwfit_ctry
+			every_country = {{
+				limit = {{
+					NOT = {{ this = root }}
+					any_scope_building = {{ zwfit_supported_type = yes }}
+				}}
+				save_scope_as = zwfit_c
+				root = {{ add_to_variable_list = {{ name = zwfit_ctry target = scope:zwfit_c }} }}
+			}}
+		}}
+
 		# --- foreign railways: SCSAB's railway rule (zw_effect_scsab_construct_railway) applied to
-		# foreign states the current setting covers. Only states that already have a railway,
+		# foreign states the railway setting covers (separate from the building setting). Only states that already have a railway,
 		# since the expand press needs an existing building. Uses the same queue budget.
 		if = {{
 			limit = {{
-				zwfit_mode >= 1
+				zwfit_rmode >= 1
 				has_variable = zw_var_scsab_construct_railway
 				has_technology_researched = railways
 			}}
 			every_country = {{
-				limit = {{ zwfit_country_ok = yes }}
+				limit = {{
+					zwfit_country_ok = yes
+					# railway setting "Subjects only"
+					trigger_if = {{
+						limit = {{ root = {{ zwfit_rmode = 1 }} }}
+						is_direct_subject_of = root
+					}}
+				}}
 				every_scope_state = {{
 					limit = {{
 						exists = b:building_railway
 						trigger_if = {{
-							limit = {{ root = {{ zwfit_mode = 2 }} }}
+							limit = {{ root = {{ zwfit_rmode = 2 }} }}
 							market = root.market
 						}}
 						trigger_if = {{
-							limit = {{ root = {{ zwfit_mode = 3 }} }}
+							limit = {{ root = {{ zwfit_rmode = 3 }} }}
 							NOT = {{ market = root.market }}
 						}}
 						OR = {{
@@ -636,21 +784,20 @@ REPLACE:zw_effect_scsab_expand_building = {{
 
 		# --- foreign candidates: same rules as domestic (no ownership requirement, like SCSAB)
 		if = {{
-			limit = {{ zwfit_mode >= 1 }}
+			limit = {{
+				zwfit_mode >= 1
+				has_variable = zw_var_expand_building
+			}}
 			# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
 			# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
-			clear_variable_list = zwfit_ctry
-			every_country = {{
-				limit = {{
-					NOT = {{ this = root }}
-					any_scope_building = {{ zwfit_supported_type = yes }}
-				}}
-				save_scope_as = zwfit_c
-				root = {{ add_to_variable_list = {{ name = zwfit_ctry target = scope:zwfit_c }} }}
-			}}
 			every_country = {{
 				limit = {{
 					zwfit_country_ok = yes
+					# building setting "Subjects only"
+					trigger_if = {{
+						limit = {{ root = {{ zwfit_mode = 1 }} }}
+						is_direct_subject_of = root
+					}}
 				}}
 				every_scope_building = {{
 					limit = {{
@@ -980,11 +1127,11 @@ zwfit_take_slot = {{
 }}
 """)
 
-# SCSAB's own domestic railway step, unchanged except that settings without domestic expansion
-# (Subjects only, Outside my market) skip it.
+# SCSAB's own domestic railway step, unchanged except that it follows the railway setting
+# (skipped for Off, Subjects only and Outside my market).
 _rail = Path(r"C:/Program Files (x86)/Steam/steamapps/workshop/content/529340/3357811223/common/scripted_effects/zw_scsab_effects_3_railway.txt").read_text(encoding="utf-8-sig")
 assert _rail.count("\t\t\thas_variable = zw_var_scsab_construct_railway\n") == 1
-_rail = _rail.replace("\t\t\thas_variable = zw_var_scsab_construct_railway\n", "\t\t\thas_variable = zw_var_scsab_construct_railway\n\t\t\tNOT = { has_variable = zwfit_nodom }\n")
+_rail = _rail.replace("\t\t\thas_variable = zw_var_scsab_construct_railway\n", "\t\t\thas_variable = zw_var_scsab_construct_railway\n\t\t\t# railway setting includes domestic: Domestic only, My market, Everywhere\n\t\t\tOR = { zwfit_rcombo = 1 zwfit_rcombo = 3 zwfit_rcombo = 5 }\n")
 _rail = _rail.replace("zw_effect_scsab_construct_railway = {", "REPLACE:zw_effect_scsab_construct_railway = {", 1)
 write("common/scripted_effects/zwfit_railway.txt", "# Copied from Supply Chain Semi-Auto Builder (zw_scsab_effects_3_railway.txt) at build time.\n" + _rail)
 
@@ -1388,6 +1535,18 @@ write("localization/english/zwfit_l_english.yml", f"""l_english:
  zwfit_set4_button_desc: "Invests only in foreign buildings outside your market (no domestic expansion)."
  zwfit_set5_button: "Expansion: Everywhere"
  zwfit_set5_button_desc: "Expands your own buildings and invests in foreign buildings everywhere you have investment rights."
+ zwfit_rset0_button: "Railways: Off"
+ zwfit_rset0_button_desc: "No automatic railways, domestic or foreign."
+ zwfit_rset1_button: "Railways: Domestic only"
+ zwfit_rset1_button_desc: "Railways in your own states only (the original behaviour)."
+ zwfit_rset2_button: "Railways: Subjects only"
+ zwfit_rset2_button_desc: "Railways in your subjects' states only."
+ zwfit_rset3_button: "Railways: My market"
+ zwfit_rset3_button_desc: "Railways in your own states and in foreign states inside your market."
+ zwfit_rset4_button: "Railways: Outside my market"
+ zwfit_rset4_button_desc: "Railways in foreign states outside your market only."
+ zwfit_rset5_button: "Railways: Everywhere"
+ zwfit_rset5_button_desc: "Railways in your own states and in foreign states everywhere you have investment rights."
  zwfit_h_status: "#bold Automatic expansion#! #g ({BUILD})#!"
  zwfit_st_queue: "Construction queue: #v [GetPlayer.GetNumGovernmentConstructionsInQueue]#! of #v [GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0]#! target"
  zwfit_st_invest: "Adding more: #v [Select_CString(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), 'yes', 'no, the queue is full')]#!"

@@ -1,11 +1,6 @@
 ﻿# Country scope, root = the player: a foreign country the current setting lets you invest in.
 zwfit_country_ok = {
 		NOT = { this = root }
-		# mode 1 = my subjects only
-		trigger_if = {
-			limit = { root = { zwfit_mode = 1 } }
-			is_direct_subject_of = root
-		}
 		# only countries where the game lets you invest: same market, your subject, or a
 		# foreign investment rights treaty in your favour, or same power bloc. The HUD also checks
 		# the game's own expand-button validity before every press.

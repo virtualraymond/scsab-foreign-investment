@@ -255,7 +255,15 @@ REPLACE:zw_effect_scsab_expand_building = {
 		}
 	}
 	if = {
-		limit = { has_variable = zw_var_expand_building }
+		limit = {
+			OR = {
+				has_variable = zw_var_expand_building
+				AND = {
+					zwfit_rmode >= 1
+					has_variable = zw_var_scsab_construct_railway
+				}
+			}
+		}
 		# Last month's unfinished foreign plans are dropped and planned again from scratch.
 		zwfit_clear = yes
 
@@ -295,26 +303,48 @@ REPLACE:zw_effect_scsab_expand_building = {
 		set_local_variable = { name = zwfit_ndom value = 0 }
 		set_local_variable = { name = zwfit_nfor value = 0 }
 
+		# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
+		# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
+		if = {
+			limit = { OR = { zwfit_mode >= 1 zwfit_rmode >= 1 } }
+			clear_variable_list = zwfit_ctry
+			every_country = {
+				limit = {
+					NOT = { this = root }
+					any_scope_building = { zwfit_supported_type = yes }
+				}
+				save_scope_as = zwfit_c
+				root = { add_to_variable_list = { name = zwfit_ctry target = scope:zwfit_c } }
+			}
+		}
+
 		# --- foreign railways: SCSAB's railway rule (zw_effect_scsab_construct_railway) applied to
-		# foreign states the current setting covers. Only states that already have a railway,
+		# foreign states the railway setting covers (separate from the building setting). Only states that already have a railway,
 		# since the expand press needs an existing building. Uses the same queue budget.
 		if = {
 			limit = {
-				zwfit_mode >= 1
+				zwfit_rmode >= 1
 				has_variable = zw_var_scsab_construct_railway
 				has_technology_researched = railways
 			}
 			every_country = {
-				limit = { zwfit_country_ok = yes }
+				limit = {
+					zwfit_country_ok = yes
+					# railway setting "Subjects only"
+					trigger_if = {
+						limit = { root = { zwfit_rmode = 1 } }
+						is_direct_subject_of = root
+					}
+				}
 				every_scope_state = {
 					limit = {
 						exists = b:building_railway
 						trigger_if = {
-							limit = { root = { zwfit_mode = 2 } }
+							limit = { root = { zwfit_rmode = 2 } }
 							market = root.market
 						}
 						trigger_if = {
-							limit = { root = { zwfit_mode = 3 } }
+							limit = { root = { zwfit_rmode = 3 } }
 							NOT = { market = root.market }
 						}
 						OR = {
@@ -430,21 +460,20 @@ REPLACE:zw_effect_scsab_expand_building = {
 
 		# --- foreign candidates: same rules as domestic (no ownership requirement, like SCSAB)
 		if = {
-			limit = { zwfit_mode >= 1 }
+			limit = {
+				zwfit_mode >= 1
+				has_variable = zw_var_expand_building
+			}
 			# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
 			# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
-			clear_variable_list = zwfit_ctry
-			every_country = {
-				limit = {
-					NOT = { this = root }
-					any_scope_building = { zwfit_supported_type = yes }
-				}
-				save_scope_as = zwfit_c
-				root = { add_to_variable_list = { name = zwfit_ctry target = scope:zwfit_c } }
-			}
 			every_country = {
 				limit = {
 					zwfit_country_ok = yes
+					# building setting "Subjects only"
+					trigger_if = {
+						limit = { root = { zwfit_mode = 1 } }
+						is_direct_subject_of = root
+					}
 				}
 				every_scope_building = {
 					limit = {

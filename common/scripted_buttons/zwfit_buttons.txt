@@ -117,6 +117,102 @@ zwfit_set5_button = {
 	}
 }
 
+zwfit_rset0_button = {
+	name = "zwfit_rset0_button"
+	desc = "zwfit_rset0_button_desc"
+	selected = { zwfit_rcombo = 0 }
+	possible = { NOT = { zwfit_rcombo = 0 } }
+	effect = {
+		custom_tooltip = zwfit_rset0_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 0 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Off"
+		}
+	}
+}
+
+zwfit_rset1_button = {
+	name = "zwfit_rset1_button"
+	desc = "zwfit_rset1_button_desc"
+	selected = { zwfit_rcombo = 1 }
+	possible = { NOT = { zwfit_rcombo = 1 } }
+	effect = {
+		custom_tooltip = zwfit_rset1_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 1 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Domestic only"
+		}
+	}
+}
+
+zwfit_rset2_button = {
+	name = "zwfit_rset2_button"
+	desc = "zwfit_rset2_button_desc"
+	selected = { zwfit_rcombo = 2 }
+	possible = { NOT = { zwfit_rcombo = 2 } }
+	effect = {
+		custom_tooltip = zwfit_rset2_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 2 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Subjects only"
+		}
+	}
+}
+
+zwfit_rset3_button = {
+	name = "zwfit_rset3_button"
+	desc = "zwfit_rset3_button_desc"
+	selected = { zwfit_rcombo = 3 }
+	possible = { NOT = { zwfit_rcombo = 3 } }
+	effect = {
+		custom_tooltip = zwfit_rset3_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 3 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING My market"
+		}
+	}
+}
+
+zwfit_rset4_button = {
+	name = "zwfit_rset4_button"
+	desc = "zwfit_rset4_button_desc"
+	selected = { zwfit_rcombo = 4 }
+	possible = { NOT = { zwfit_rcombo = 4 } }
+	effect = {
+		custom_tooltip = zwfit_rset4_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 4 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Outside my market"
+		}
+	}
+}
+
+zwfit_rset5_button = {
+	name = "zwfit_rset5_button"
+	desc = "zwfit_rset5_button_desc"
+	selected = { zwfit_rcombo = 5 }
+	possible = { NOT = { zwfit_rcombo = 5 } }
+	effect = {
+		custom_tooltip = zwfit_rset5_button_desc
+		hidden_effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_rset value = 5 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Everywhere"
+		}
+	}
+}
+
 # Hide Supply Chain Semi-Auto Builder's own on/off button: the button above replaces it.
 REPLACE:zw_expand_building_button = {
 	name = "zw_expand_building_button"

@@ -3,7 +3,8 @@ REPLACE:zw_effect_scsab_construct_railway = {
 	if = {
 		limit = {
 			has_variable = zw_var_scsab_construct_railway
-			NOT = { has_variable = zwfit_nodom }
+			# railway setting includes domestic: Domestic only, My market, Everywhere
+			OR = { zwfit_rcombo = 1 zwfit_rcombo = 3 zwfit_rcombo = 5 }
 			has_technology_researched = railways
 		}
 		ordered_scope_state = {

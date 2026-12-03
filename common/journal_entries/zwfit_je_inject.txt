@@ -7,6 +7,12 @@ INJECT:je_zw_expand_buildings = {
 	scripted_button = zwfit_set3_button
 	scripted_button = zwfit_set4_button
 	scripted_button = zwfit_set5_button
+	scripted_button = zwfit_rset0_button
+	scripted_button = zwfit_rset1_button
+	scripted_button = zwfit_rset2_button
+	scripted_button = zwfit_rset3_button
+	scripted_button = zwfit_rset4_button
+	scripted_button = zwfit_rset5_button
 
 	widget = {
 		gui = "gui/zwfit_widgets.gui"
