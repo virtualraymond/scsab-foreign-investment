@@ -23,7 +23,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v1.6 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.7 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -658,6 +658,10 @@ REPLACE:zw_effect_scsab_expand_building = {{
 					}}
 				}}
 				every_scope_state = {{
+					limit = {{ exists = b:building_railway }}
+					change_local_variable = {{ name = zwfit_nrailall add = 1 }}
+				}}
+				every_scope_state = {{
 					limit = {{
 						exists = b:building_railway
 						trigger_if = {{
@@ -686,6 +690,7 @@ REPLACE:zw_effect_scsab_expand_building = {{
 						}}
 					}}
 					add_to_temporary_list = zwfit_rail
+					change_local_variable = {{ name = zwfit_nrailc add = 1 }}
 				}}
 			}}
 			ordered_in_list = {{
@@ -748,6 +753,19 @@ REPLACE:zw_effect_scsab_expand_building = {{
 				}}
 			}}
 		}}
+
+		# --- railway diagnostics for the log
+		set_variable = {{ name = zwfit_dbg_rset value = zwfit_rcombo }}
+		set_variable = {{ name = zwfit_dbg_rmode value = zwfit_rmode }}
+		set_variable = {{ name = zwfit_dbg_rhas value = 0 }}
+		if = {{ limit = {{ has_variable = zw_var_scsab_construct_railway }} set_variable = {{ name = zwfit_dbg_rhas value = 1 }} }}
+		set_variable = {{ name = zwfit_dbg_rtech value = 0 }}
+		if = {{ limit = {{ has_technology_researched = railways }} set_variable = {{ name = zwfit_dbg_rtech value = 1 }} }}
+		set_variable = {{ name = zwfit_dbg_rall value = 0 }}
+		if = {{ limit = {{ has_local_variable = zwfit_nrailall }} set_variable = {{ name = zwfit_dbg_rall value = local_var:zwfit_nrailall }} }}
+		set_variable = {{ name = zwfit_dbg_rcand value = 0 }}
+		if = {{ limit = {{ has_local_variable = zwfit_nrailc }} set_variable = {{ name = zwfit_dbg_rcand value = local_var:zwfit_nrailc }} }}
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILRUN railway setting [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rset').GetValue|0] (foreign scope [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rmode').GetValue|0]) SCSAB railway button on [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rhas').GetValue|0] railways tech [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rtech').GetValue|0] | foreign railway states in allowed countries [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rall').GetValue|0], passing SCSAB's railway rule [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rcand').GetValue|0]"
 
 		# --- domestic candidates: exactly zw_effect_scsab_expand_building_sub's filter
 		# (left out for the Subjects only and Outside my market settings)
