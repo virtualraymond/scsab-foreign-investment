@@ -186,7 +186,7 @@ types zwfit_hud_types
 						trigger_on_create = yes
 						duration = 0.2
 						next = zwfit_sync_b
-						on_start = "[GetScriptedGui('zwfit_sync').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('gq', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))).End)]"
+						on_start = "[GetScriptedGui('zwfit_sync').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('gq', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))).AddScope('gi', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumInactiveAndNonShownGovernmentConstructionQueueElements))).End)]"
 					}
 					state = {
 						name = zwfit_sync_b

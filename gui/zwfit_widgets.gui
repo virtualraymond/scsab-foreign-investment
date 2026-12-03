@@ -325,6 +325,13 @@ flowcontainer = {
 			max_width = 520
 			multiline = yes
 			align = nobaseline
+			text = "zwfit_st_queue2"
+		}
+		textbox = {
+			autoresize = yes
+			max_width = 520
+			multiline = yes
+			align = nobaseline
 			text = "zwfit_st_invest"
 		}
 		textbox = {
