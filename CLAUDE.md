@@ -18,3 +18,13 @@ is deleted and written again (or a brand-new file) is missed until the game rest
 - If a change truly needs a new file or an on_actions change (restart-only), say so plainly and
   prefer a design that avoids it.
 - Put the build stamp (BUILD in tools/generate.py) in visible labels so Raymond sees the reload.
+
+## Agree on a design before any non-minor change
+Raymond's standing rule: before any change that is not minor, propose the design and wait for his
+agreement. Give him all the context to judge whether it is valid:
+- the evidence (logs, code, screenshots; verified engine functions vs. guesses, clearly marked),
+- performance impact (per-tick / per-frame / per-month cost, loop bounds, GUI widget counts),
+- a rigorous corner-case analysis (empty/huge queues, stale GUI vs. script state, save/load,
+  hot reload, mode switches, wars/annexations/lost rights, several sources queueing at once,
+  his manual Alt-click construction, hard stops against runaway queueing).
+Act as a professional software engineer: corner cases need real care, not a footnote.
