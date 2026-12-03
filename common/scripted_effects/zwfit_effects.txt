@@ -216,6 +216,52 @@ zwfit_clear = {
 	if = { limit = { has_variable = zwfit_slot_14 } remove_variable = zwfit_slot_14 }
 	if = { limit = { has_variable = zwfit_slot_15 } remove_variable = zwfit_slot_15 }
 	if = { limit = { has_variable = zwfit_slot_16 } remove_variable = zwfit_slot_16 }
+	clear_variable_list = zwfit_q_food_industry
+	clear_variable_list = zwfit_q_textile_mill
+	clear_variable_list = zwfit_q_furniture_manufactory
+	clear_variable_list = zwfit_q_glassworks
+	clear_variable_list = zwfit_q_tooling_workshop
+	clear_variable_list = zwfit_q_paper_mill
+	clear_variable_list = zwfit_q_shipyard
+	clear_variable_list = zwfit_q_chemical_plant
+	clear_variable_list = zwfit_q_explosives_factory
+	clear_variable_list = zwfit_q_synthetics_plant
+	clear_variable_list = zwfit_q_steel_mill
+	clear_variable_list = zwfit_q_motor_industry
+	clear_variable_list = zwfit_q_automotive_industry
+	clear_variable_list = zwfit_q_electrics_industry
+	clear_variable_list = zwfit_q_arms_industry
+	clear_variable_list = zwfit_q_artillery_foundry
+	clear_variable_list = zwfit_q_munition_plant
+	clear_variable_list = zwfit_q_rye_farm
+	clear_variable_list = zwfit_q_wheat_farm
+	clear_variable_list = zwfit_q_rice_farm
+	clear_variable_list = zwfit_q_maize_farm
+	clear_variable_list = zwfit_q_millet_farm
+	clear_variable_list = zwfit_q_vineyard
+	clear_variable_list = zwfit_q_livestock_ranch
+	clear_variable_list = zwfit_q_coffee_plantation
+	clear_variable_list = zwfit_q_cotton_plantation
+	clear_variable_list = zwfit_q_dye_plantation
+	clear_variable_list = zwfit_q_opium_plantation
+	clear_variable_list = zwfit_q_tea_plantation
+	clear_variable_list = zwfit_q_tobacco_plantation
+	clear_variable_list = zwfit_q_sugar_plantation
+	clear_variable_list = zwfit_q_banana_plantation
+	clear_variable_list = zwfit_q_silk_plantation
+	clear_variable_list = zwfit_q_rubber_plantation
+	clear_variable_list = zwfit_q_coal_mine
+	clear_variable_list = zwfit_q_iron_mine
+	clear_variable_list = zwfit_q_lead_mine
+	clear_variable_list = zwfit_q_sulfur_mine
+	clear_variable_list = zwfit_q_gold_mine
+	clear_variable_list = zwfit_q_logging_camp
+	clear_variable_list = zwfit_q_fishing_wharf
+	clear_variable_list = zwfit_q_whaling_station
+	clear_variable_list = zwfit_q_oil_rig
+	clear_variable_list = zwfit_q_art_academy
+	clear_variable_list = zwfit_q_port
+	clear_variable_list = zwfit_q_railway
 	every_country = {
 		limit = { NOT = { this = root } }
 		every_scope_state = {
@@ -349,6 +395,8 @@ REPLACE:zw_effect_scsab_expand_building = {
 		if = {
 			limit = { OR = { zwfit_mode >= 1 zwfit_rmode >= 1 } }
 			clear_variable_list = zwfit_ctry
+			# opens the HUD's rights scanner; the HUD closes it again after 6 real seconds
+			set_variable = zwfit_scan
 			every_country = {
 				limit = {
 					NOT = { this = root }
@@ -813,14 +861,14 @@ REPLACE:zw_effect_scsab_expand_building = {
 							# diagnostic: levels the game really added (planned minus refused)
 							change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 							change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
-							set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 					}
 					else = {
 						zwfit_mark_building = yes
 						change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
-						set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
-						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 					}
 					change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
 				}
@@ -864,14 +912,14 @@ REPLACE:zw_effect_scsab_expand_building = {
 								# diagnostic: levels the game really added (planned minus refused)
 								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
-								set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
-								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+								root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 						}
 						else = {
 							zwfit_mark_building = yes
 							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
-							set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 						}
 						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
 					}
@@ -914,14 +962,14 @@ REPLACE:zw_effect_scsab_expand_building = {
 								# diagnostic: levels the game really added (planned minus refused)
 								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
-								set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
-								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+								root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 						}
 						else = {
 							zwfit_mark_building = yes
 							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
-							set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 						}
 						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
 					}
@@ -929,6 +977,8 @@ REPLACE:zw_effect_scsab_expand_building = {
 			}
 		}
 		# last-run report for the status text
+		# next queue copy about 10 days from now, after this run's presses have landed
+		set_variable = { name = zwfit_sync_cd days = 10 }
 		set_variable = { name = zwfit_dbg_room0 value = local_var:zwfit_room0 }
 		set_variable = { name = zwfit_dbg_domnow value = local_var:zwfit_domnow }
 		set_variable = { name = zwfit_dbg_extra value = local_var:zwfit_extra }
@@ -1427,28 +1477,10 @@ zwfit_calc_levels = {
 zwfit_mark_building = {
 	save_scope_as = zwfit_b
 	state = { save_scope_as = zwfit_s }
-	# States outside your market are not in the HUD's market list, so they get one of the
-	# player's 16 slot variables (zwfit_slot_N) that the HUD reads instead.
-	if = {
-		limit = {
-			scope:zwfit_s = {
-				NOT = { market = root.market }
-				NOT = { has_variable = zwfit_slotted }
-			}
-		}
-		root = { zwfit_take_slot = yes }
-	}
-	if = {
-		limit = {
-			scope:zwfit_s = {
-				OR = {
-					market = root.market
-					has_variable = zwfit_slotted
-				}
-			}
-		}
-		scope:zwfit_s = {
-			set_variable = zwfit_any
+	# The state goes on the player's list for this building type (zwfit_q_<type>), which is
+	# all the HUD looks at. In-market and outside-market states are handled the same way.
+	scope:zwfit_s = {
+		set_variable = zwfit_any
 		if = {
 			limit = {
 				scope:zwfit_b = { is_building_type = building_food_industry }
@@ -1462,6 +1494,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_food_industry } }
 			set_variable = { name = zwfit_left_food_industry value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_food_industry value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_food_industry target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_food_industry
 				value = {
@@ -1483,6 +1517,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_textile_mill } }
 			set_variable = { name = zwfit_left_textile_mill value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_textile_mill value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_textile_mill target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_textile_mill
 				value = {
@@ -1504,6 +1540,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_furniture_manufactory } }
 			set_variable = { name = zwfit_left_furniture_manufactory value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_furniture_manufactory value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_furniture_manufactory target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_furniture_manufactory
 				value = {
@@ -1525,6 +1563,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_glassworks } }
 			set_variable = { name = zwfit_left_glassworks value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_glassworks value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_glassworks target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_glassworks
 				value = {
@@ -1546,6 +1586,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_tooling_workshop } }
 			set_variable = { name = zwfit_left_tooling_workshop value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_tooling_workshop value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_tooling_workshop target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_tooling_workshop
 				value = {
@@ -1567,6 +1609,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_paper_mill } }
 			set_variable = { name = zwfit_left_paper_mill value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_paper_mill value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_paper_mill target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_paper_mill
 				value = {
@@ -1588,6 +1632,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_shipyard } }
 			set_variable = { name = zwfit_left_shipyard value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_shipyard value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_shipyard target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_shipyard
 				value = {
@@ -1609,6 +1655,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_chemical_plant } }
 			set_variable = { name = zwfit_left_chemical_plant value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_chemical_plant value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_chemical_plant target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_chemical_plant
 				value = {
@@ -1630,6 +1678,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_explosives_factory } }
 			set_variable = { name = zwfit_left_explosives_factory value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_explosives_factory value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_explosives_factory target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_explosives_factory
 				value = {
@@ -1651,6 +1701,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_synthetics_plant } }
 			set_variable = { name = zwfit_left_synthetics_plant value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_synthetics_plant value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_synthetics_plant target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_synthetics_plant
 				value = {
@@ -1672,6 +1724,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_steel_mill } }
 			set_variable = { name = zwfit_left_steel_mill value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_steel_mill value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_steel_mill target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_steel_mill
 				value = {
@@ -1693,6 +1747,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_motor_industry } }
 			set_variable = { name = zwfit_left_motor_industry value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_motor_industry value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_motor_industry target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_motor_industry
 				value = {
@@ -1714,6 +1770,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_automotive_industry } }
 			set_variable = { name = zwfit_left_automotive_industry value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_automotive_industry value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_automotive_industry target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_automotive_industry
 				value = {
@@ -1735,6 +1793,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_electrics_industry } }
 			set_variable = { name = zwfit_left_electrics_industry value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_electrics_industry value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_electrics_industry target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_electrics_industry
 				value = {
@@ -1756,6 +1816,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_arms_industry } }
 			set_variable = { name = zwfit_left_arms_industry value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_arms_industry value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_arms_industry target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_arms_industry
 				value = {
@@ -1777,6 +1839,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_artillery_foundry } }
 			set_variable = { name = zwfit_left_artillery_foundry value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_artillery_foundry value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_artillery_foundry target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_artillery_foundry
 				value = {
@@ -1798,6 +1862,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_munition_plant } }
 			set_variable = { name = zwfit_left_munition_plant value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_munition_plant value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_munition_plant target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_munition_plant
 				value = {
@@ -1819,6 +1885,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_rye_farm } }
 			set_variable = { name = zwfit_left_rye_farm value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_rye_farm value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_rye_farm target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_rye_farm
 				value = {
@@ -1840,6 +1908,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_wheat_farm } }
 			set_variable = { name = zwfit_left_wheat_farm value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_wheat_farm value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_wheat_farm target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_wheat_farm
 				value = {
@@ -1861,6 +1931,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_rice_farm } }
 			set_variable = { name = zwfit_left_rice_farm value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_rice_farm value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_rice_farm target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_rice_farm
 				value = {
@@ -1882,6 +1954,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_maize_farm } }
 			set_variable = { name = zwfit_left_maize_farm value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_maize_farm value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_maize_farm target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_maize_farm
 				value = {
@@ -1903,6 +1977,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_millet_farm } }
 			set_variable = { name = zwfit_left_millet_farm value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_millet_farm value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_millet_farm target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_millet_farm
 				value = {
@@ -1924,6 +2000,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_vineyard } }
 			set_variable = { name = zwfit_left_vineyard value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_vineyard value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_vineyard target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_vineyard
 				value = {
@@ -1945,6 +2023,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_livestock_ranch } }
 			set_variable = { name = zwfit_left_livestock_ranch value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_livestock_ranch value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_livestock_ranch target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_livestock_ranch
 				value = {
@@ -1966,6 +2046,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_coffee_plantation } }
 			set_variable = { name = zwfit_left_coffee_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_coffee_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_coffee_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_coffee_plantation
 				value = {
@@ -1987,6 +2069,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_cotton_plantation } }
 			set_variable = { name = zwfit_left_cotton_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_cotton_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_cotton_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_cotton_plantation
 				value = {
@@ -2008,6 +2092,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_dye_plantation } }
 			set_variable = { name = zwfit_left_dye_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_dye_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_dye_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_dye_plantation
 				value = {
@@ -2029,6 +2115,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_opium_plantation } }
 			set_variable = { name = zwfit_left_opium_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_opium_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_opium_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_opium_plantation
 				value = {
@@ -2050,6 +2138,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_tea_plantation } }
 			set_variable = { name = zwfit_left_tea_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_tea_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_tea_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_tea_plantation
 				value = {
@@ -2071,6 +2161,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_tobacco_plantation } }
 			set_variable = { name = zwfit_left_tobacco_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_tobacco_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_tobacco_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_tobacco_plantation
 				value = {
@@ -2092,6 +2184,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_sugar_plantation } }
 			set_variable = { name = zwfit_left_sugar_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_sugar_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_sugar_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_sugar_plantation
 				value = {
@@ -2113,6 +2207,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_banana_plantation } }
 			set_variable = { name = zwfit_left_banana_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_banana_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_banana_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_banana_plantation
 				value = {
@@ -2134,6 +2230,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_silk_plantation } }
 			set_variable = { name = zwfit_left_silk_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_silk_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_silk_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_silk_plantation
 				value = {
@@ -2155,6 +2253,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_rubber_plantation } }
 			set_variable = { name = zwfit_left_rubber_plantation value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_rubber_plantation value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_rubber_plantation target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_rubber_plantation
 				value = {
@@ -2176,6 +2276,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_coal_mine } }
 			set_variable = { name = zwfit_left_coal_mine value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_coal_mine value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_coal_mine target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_coal_mine
 				value = {
@@ -2197,6 +2299,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_iron_mine } }
 			set_variable = { name = zwfit_left_iron_mine value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_iron_mine value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_iron_mine target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_iron_mine
 				value = {
@@ -2218,6 +2322,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_lead_mine } }
 			set_variable = { name = zwfit_left_lead_mine value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_lead_mine value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_lead_mine target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_lead_mine
 				value = {
@@ -2239,6 +2345,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_sulfur_mine } }
 			set_variable = { name = zwfit_left_sulfur_mine value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_sulfur_mine value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_sulfur_mine target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_sulfur_mine
 				value = {
@@ -2260,6 +2368,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_gold_mine } }
 			set_variable = { name = zwfit_left_gold_mine value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_gold_mine value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_gold_mine target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_gold_mine
 				value = {
@@ -2281,6 +2391,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_logging_camp } }
 			set_variable = { name = zwfit_left_logging_camp value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_logging_camp value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_logging_camp target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_logging_camp
 				value = {
@@ -2302,6 +2414,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_fishing_wharf } }
 			set_variable = { name = zwfit_left_fishing_wharf value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_fishing_wharf value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_fishing_wharf target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_fishing_wharf
 				value = {
@@ -2323,6 +2437,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_whaling_station } }
 			set_variable = { name = zwfit_left_whaling_station value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_whaling_station value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_whaling_station target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_whaling_station
 				value = {
@@ -2344,6 +2460,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_oil_rig } }
 			set_variable = { name = zwfit_left_oil_rig value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_oil_rig value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_oil_rig target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_oil_rig
 				value = {
@@ -2365,6 +2483,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_art_academy } }
 			set_variable = { name = zwfit_left_art_academy value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_art_academy value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_art_academy target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_art_academy
 				value = {
@@ -2386,6 +2506,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_port } }
 			set_variable = { name = zwfit_left_port value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_port value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_port target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_port
 				value = {
@@ -2407,6 +2529,8 @@ zwfit_mark_building = {
 			limit = { scope:zwfit_b = { is_building_type = building_railway } }
 			set_variable = { name = zwfit_left_railway value = local_var:zwfit_levels }
 			set_variable = { name = zwfit_b_railway value = scope:zwfit_b }
+			# the HUD and the panel walk this list instead of every state x every type
+			root = { add_to_variable_list = { name = zwfit_q_railway target = scope:zwfit_s } }
 			set_variable = {
 				name = zwfit_target_railway
 				value = {
@@ -2415,94 +2539,5 @@ zwfit_mark_building = {
 				}
 			}
 		}
-		}
-	}
-	else = {
-		# no free slot: nothing planned, so no budget used
-		set_local_variable = { name = zwfit_levels value = 0 }
-	}
-}
-
-# Country scope (the player). Puts scope:zwfit_s into the first free slot.
-zwfit_take_slot = {
-	if = {
-		limit = { NOT = { has_variable = zwfit_slot_1 } }
-		set_variable = { name = zwfit_slot_1 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_2 } }
-		set_variable = { name = zwfit_slot_2 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_3 } }
-		set_variable = { name = zwfit_slot_3 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_4 } }
-		set_variable = { name = zwfit_slot_4 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_5 } }
-		set_variable = { name = zwfit_slot_5 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_6 } }
-		set_variable = { name = zwfit_slot_6 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_7 } }
-		set_variable = { name = zwfit_slot_7 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_8 } }
-		set_variable = { name = zwfit_slot_8 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_9 } }
-		set_variable = { name = zwfit_slot_9 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_10 } }
-		set_variable = { name = zwfit_slot_10 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_11 } }
-		set_variable = { name = zwfit_slot_11 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_12 } }
-		set_variable = { name = zwfit_slot_12 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_13 } }
-		set_variable = { name = zwfit_slot_13 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_14 } }
-		set_variable = { name = zwfit_slot_14 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_15 } }
-		set_variable = { name = zwfit_slot_15 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
-	}
-	else_if = {
-		limit = { NOT = { has_variable = zwfit_slot_16 } }
-		set_variable = { name = zwfit_slot_16 value = scope:zwfit_s }
-		scope:zwfit_s = { set_variable = zwfit_slotted }
 	}
 }

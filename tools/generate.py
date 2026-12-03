@@ -23,7 +23,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v1.14 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.15 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -350,6 +350,10 @@ zwfit_missing_{s} = {{
 """)
 state_left = each("""	if = {{ limit = {{ has_variable = zwfit_left_{s} }} add = var:zwfit_left_{s} }}""")
 
+total_missing = each("""	every_in_list = {{
+		variable = zwfit_q_{s}
+		if = {{ limit = {{ has_variable = zwfit_left_{s} }} add = var:zwfit_left_{s} }}
+	}}""")
 write("common/script_values/zwfit_values.txt", f"""{missing_values}
 # State scope: presses still planned in this state, all building types.
 zwfit_state_left = {{
@@ -457,13 +461,7 @@ zwfit_queue_room = {{
 # Country scope: total presses still planned across every foreign state (for the JE text).
 zwfit_total_missing = {{
 	value = 0
-	every_country = {{
-		limit = {{ NOT = {{ this = root }} }}
-		every_scope_state = {{
-			limit = {{ has_variable = zwfit_any }}
-			add = zwfit_state_left
-		}}
-	}}
+{total_missing}
 }}
 """)
 
@@ -516,6 +514,7 @@ clear_state = each("""	if = {{ limit = {{ has_variable = zwfit_left_{s} }} remov
 	if = {{ limit = {{ has_variable = zwfit_why_{s} }} remove_variable = zwfit_why_{s} }}
 	if = {{ limit = {{ has_variable = zwfit_target_{s} }} remove_variable = zwfit_target_{s} }}
 	if = {{ limit = {{ has_variable = zwfit_b_{s} }} remove_variable = zwfit_b_{s} }}""")
+clear_lists = each("\tclear_variable_list = zwfit_q_{s}")
 clear_slots = "\n".join(f"\tif = {{ limit = {{ has_variable = zwfit_slot_{k} }} remove_variable = zwfit_slot_{k} }}" for k in range(1, SLOTS + 1))
 take_slot = "\n".join(f"""\t{'if' if k == 1 else 'else_if'} = {{
 \t\tlimit = {{ NOT = {{ has_variable = zwfit_slot_{k} }} }}
@@ -542,6 +541,8 @@ mark_types = each("""		if = {{
 			limit = {{ scope:zwfit_b = {{ is_building_type = {t} }} }}
 			set_variable = {{ name = zwfit_left_{s} value = local_var:zwfit_levels }}
 			set_variable = {{ name = zwfit_b_{s} value = scope:zwfit_b }}
+			# the HUD and the panel walk this list instead of every state x every type
+			root = {{ add_to_variable_list = {{ name = zwfit_q_{s} target = scope:zwfit_s }} }}
 			set_variable = {{
 				name = zwfit_target_{s}
 				value = {{
@@ -571,6 +572,7 @@ zwfit_clear = {{
 		remove_variable = zwfit_refused
 	}}
 {clear_slots}
+{clear_lists}
 	every_country = {{
 		limit = {{ NOT = {{ this = root }} }}
 		every_scope_state = {{
@@ -704,6 +706,8 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		if = {{
 			limit = {{ OR = {{ zwfit_mode >= 1 zwfit_rmode >= 1 }} }}
 			clear_variable_list = zwfit_ctry
+			# opens the HUD's rights scanner; the HUD closes it again after 6 real seconds
+			set_variable = zwfit_scan
 			every_country = {{
 				limit = {{
 					NOT = {{ this = root }}
@@ -1168,14 +1172,14 @@ REPLACE:zw_effect_scsab_expand_building = {{
 							# diagnostic: levels the game really added (planned minus refused)
 							change_local_variable = {{ name = zwfit_ndoma add = {{ value = level_after_queued_constructions subtract = local_var:zwfit_lvb }} }}
 							change_local_variable = {{ name = zwfit_ndom add = local_var:zwfit_levels }}
-							set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+							root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 					}}
 					else = {{
 						zwfit_mark_building = yes
 						change_local_variable = {{ name = zwfit_nfor add = local_var:zwfit_levels }}
-						set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
-						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
+						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 					}}
 					change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
 				}}
@@ -1219,14 +1223,14 @@ REPLACE:zw_effect_scsab_expand_building = {{
 								# diagnostic: levels the game really added (planned minus refused)
 								change_local_variable = {{ name = zwfit_ndoma add = {{ value = level_after_queued_constructions subtract = local_var:zwfit_lvb }} }}
 								change_local_variable = {{ name = zwfit_ndom add = local_var:zwfit_levels }}
-								set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
-								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+								root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
+								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 						}}
 						else = {{
 							zwfit_mark_building = yes
 							change_local_variable = {{ name = zwfit_nfor add = local_var:zwfit_levels }}
-							set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+							root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 						}}
 						change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
 					}}
@@ -1269,14 +1273,14 @@ REPLACE:zw_effect_scsab_expand_building = {{
 								# diagnostic: levels the game really added (planned minus refused)
 								change_local_variable = {{ name = zwfit_ndoma add = {{ value = level_after_queued_constructions subtract = local_var:zwfit_lvb }} }}
 								change_local_variable = {{ name = zwfit_ndom add = local_var:zwfit_levels }}
-								set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
-								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+								root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
+								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 						}}
 						else = {{
 							zwfit_mark_building = yes
 							change_local_variable = {{ name = zwfit_nfor add = local_var:zwfit_levels }}
-							set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }}
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+							root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 						}}
 						change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
 					}}
@@ -1284,6 +1288,8 @@ REPLACE:zw_effect_scsab_expand_building = {{
 			}}
 		}}
 		# last-run report for the status text
+		# next queue copy about 10 days from now, after this run's presses have landed
+		set_variable = {{ name = zwfit_sync_cd days = 10 }}
 		set_variable = {{ name = zwfit_dbg_room0 value = local_var:zwfit_room0 }}
 		set_variable = {{ name = zwfit_dbg_domnow value = local_var:zwfit_domnow }}
 		set_variable = {{ name = zwfit_dbg_extra value = local_var:zwfit_extra }}
@@ -1461,40 +1467,12 @@ zwfit_calc_levels = {{
 zwfit_mark_building = {{
 	save_scope_as = zwfit_b
 	state = {{ save_scope_as = zwfit_s }}
-	# States outside your market are not in the HUD's market list, so they get one of the
-	# player's {SLOTS} slot variables (zwfit_slot_N) that the HUD reads instead.
-	if = {{
-		limit = {{
-			scope:zwfit_s = {{
-				NOT = {{ market = root.market }}
-				NOT = {{ has_variable = zwfit_slotted }}
-			}}
-		}}
-		root = {{ zwfit_take_slot = yes }}
-	}}
-	if = {{
-		limit = {{
-			scope:zwfit_s = {{
-				OR = {{
-					market = root.market
-					has_variable = zwfit_slotted
-				}}
-			}}
-		}}
-		scope:zwfit_s = {{
-			set_variable = zwfit_any
+	# The state goes on the player's list for this building type (zwfit_q_<type>), which is
+	# all the HUD looks at. In-market and outside-market states are handled the same way.
+	scope:zwfit_s = {{
+		set_variable = zwfit_any
 {mark_types}
-		}}
 	}}
-	else = {{
-		# no free slot: nothing planned, so no budget used
-		set_local_variable = {{ name = zwfit_levels value = 0 }}
-	}}
-}}
-
-# Country scope (the player). Puts scope:zwfit_s into the first free slot.
-zwfit_take_slot = {{
-{take_slot}
 }}
 """)
 
@@ -1522,6 +1500,8 @@ zwfit_sync = {
 			}
 			set_variable = { name = zwfit_gui_queue value = scope:gq }
 			set_variable = { name = zwfit_sync_hb days = 30 }
+			# no further copy for 10 game days (the planner only needs it once a month)
+			set_variable = { name = zwfit_sync_cd days = 10 }
 			# Same moment, the script's own count (own-country government levels only).
 			set_local_variable = { name = zwfit_d value = 0 }
 			while = {
@@ -1538,6 +1518,14 @@ zwfit_sync = {
 			if = { limit = { has_variable = zwfit_runs } set_variable = { name = zwfit_sync_run value = var:zwfit_runs } }
 			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] QUEUE government queue now [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownCountryLevels [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] inactiveOrNotShown [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0] (target [THIS.GetCountry.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0])"
 		}
+	}
+}
+
+# Called by the HUD 6 real seconds after the monthly run opened the rights scanner.
+zwfit_scan_done = {
+	scope = country
+	effect = {
+		if = { limit = { has_variable = zwfit_scan } remove_variable = zwfit_scan }
 	}
 }
 
@@ -1588,6 +1576,8 @@ zwfit_moved = {
 		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS {s} in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_{s}').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_{s}').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_{s}')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = {{ name = zwfit_pressed days = 7 }}
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = {{ limit = {{ exists = scope:player }} scope:player = {{ set_variable = {{ name = zwfit_pressing days = 14 }} }} }}
 		change_variable = {{ name = zwfit_left_{s} subtract = 1 }}
 		if = {{
 			limit = {{ var:zwfit_left_{s} < 1 }}
@@ -1605,6 +1595,8 @@ zwfit_tick10_{s} = {{
 		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PRESS10 {s} in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) left [THIS.GetState.MakeScope.Var('zwfit_left_{s}').GetValue|0] target [THIS.GetState.MakeScope.Var('zwfit_target_{s}').GetValue|0] missing [THIS.GetState.MakeScope.ScriptValue('zwfit_missing_{s}')|0] guiValid [THIS.GetState.MakeScope.Var('zwfit_f_valid').GetValue|0]"
 		# marks the state for 7 days so the queue-order fixer only touches levels the mod pressed
 		set_variable = {{ name = zwfit_pressed days = 7 }}
+		# keeps the queue-order fixer alive for two weeks after the last press
+		if = {{ limit = {{ exists = scope:player }} scope:player = {{ set_variable = {{ name = zwfit_pressing days = 14 }} }} }}
 		change_variable = {{ name = zwfit_left_{s} subtract = 10 }}
 		if = {{
 			limit = {{ var:zwfit_left_{s} < 1 }}
@@ -1684,7 +1676,16 @@ zwfit_drop_{s} = {{
 # queue has room AND the per-type counter >= 1 AND levels are still missing, so the ticker is
 # destroyed (and stops) the moment any of those fails. Each cycle presses expand once, then the
 # scripted GUI takes 1 off the counter whether or not the press succeeded.
-hud_workers = each("""					flowcontainer = {{
+hud_workers = each("""		flowcontainer = {{
+			direction = vertical
+			ignoreinvisible = yes
+			datamodel = "[GetPlayer.MakeScope.GetList('zwfit_q_{s}')]"
+			item = {{
+				flowcontainer = {{
+					direction = vertical
+					ignoreinvisible = yes
+					datacontext = "[Scope.GetState]"
+					flowcontainer = {{
 						datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10'), IsValid(State.GetBuilding('{t}').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_{s}').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_{s}').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_{s}'), '(CFixedPoint)10'))), '(int32)1', '(int32)0'))]"
 						item = {{
 							widget = {{
@@ -1704,7 +1705,7 @@ hud_workers = each("""					flowcontainer = {{
 									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
 									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
 									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
-									on_start = "[GetScriptedGui('zwfit_tick10_{s}').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('{t}').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+									on_start = "[GetScriptedGui('zwfit_tick10_{s}').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('{t}').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
 								}}
 								state = {{
 									name = zwfit_tick10_b
@@ -1726,7 +1727,7 @@ hud_workers = each("""					flowcontainer = {{
 									duration = 0.25
 									next = zwfit_tick_b
 									on_start = "[Execute(State.GetBuilding('{t}').QueueConstruction)]"
-									on_start = "[GetScriptedGui('zwfit_tick_{s}').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('{t}').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+									on_start = "[GetScriptedGui('zwfit_tick_{s}').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('{t}').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
 								}}
 								state = {{
 									name = zwfit_tick_b
@@ -1749,7 +1750,10 @@ hud_workers = each("""					flowcontainer = {{
 								}}
 							}}
 						}}
-					}}""")
+					}}
+				}}
+			}}
+		}}""")
 
 # Diagnostic: for each planned type the game would refuse, show the game's own reason.
 REASONS = "\n".join(f"""		textbox = {{
@@ -1760,8 +1764,39 @@ REASONS = "\n".join(f"""		textbox = {{
 			raw_text = "#R Can't invest#! in {short(t).replace('_', ' ')} (hover for the reason)"
 			tooltip = "[State.GetBuilding('{t}').GetQueueConstructionTooltip]"
 		}}""" for t in TYPES)
-ZWFIT_HEAD = '# SCSAB Foreign Investment: status shown in Supply Chains Management.\n\nflowcontainer = {\n\tname = "widget_zwfit_workers"\n\tdirection = vertical\n\tignoreinvisible = yes\n\tspacing = 6\n\tmargin_top = 8\n\n\tdivider_clean = {}\n\n\t# ---- settings\n\ttextbox = {\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_build"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tspacing = 4\n\t\tmargin_left = 12\n\t\tflowcontainer = {\n\t\t\tdirection = horizontal\n\t\t\tspacing = 6\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)0\')]"\n\t\t\t\ttooltip = "zwfit_set0_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_0\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)0\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_0"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)0\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_0"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)1\')]"\n\t\t\t\ttooltip = "zwfit_set1_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_1\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)1\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_1"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)1\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_1"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)2\')]"\n\t\t\t\ttooltip = "zwfit_set2_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_2\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)2\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_2"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)2\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_2"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tflowcontainer = {\n\t\t\tdirection = horizontal\n\t\t\tspacing = 6\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)3\')]"\n\t\t\t\ttooltip = "zwfit_set3_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_3\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)3\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_3"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)3\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_3"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)4\')]"\n\t\t\t\ttooltip = "zwfit_set4_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_4\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)4\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_4"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)4\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_4"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)5\')]"\n\t\t\t\ttooltip = "zwfit_set5_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_5\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)5\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_5"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)5\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_5"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\ttextbox = {\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_rail"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tspacing = 4\n\t\tmargin_left = 12\n\t\tflowcontainer = {\n\t\t\tdirection = horizontal\n\t\t\tspacing = 6\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)0\')]"\n\t\t\t\ttooltip = "zwfit_rset0_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_0\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)0\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_0"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)0\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_0"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)1\')]"\n\t\t\t\ttooltip = "zwfit_rset1_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_1\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)1\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_1"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)1\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_1"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)2\')]"\n\t\t\t\ttooltip = "zwfit_rset2_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_2\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)2\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_2"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)2\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_2"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tflowcontainer = {\n\t\t\tdirection = horizontal\n\t\t\tspacing = 6\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)3\')]"\n\t\t\t\ttooltip = "zwfit_rset3_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_3\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)3\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_3"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)3\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_3"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)4\')]"\n\t\t\t\ttooltip = "zwfit_rset4_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_4\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)4\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_4"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)4\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_4"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)5\')]"\n\t\t\t\ttooltip = "zwfit_rset5_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_5\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)5\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_5"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)5\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_5"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\tdivider_clean = {}\n\n\t# ---- status\n\ttextbox = {\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_status"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tignoreinvisible = yes\n\t\tspacing = 3\n\t\tmargin_left = 12\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_queue"\n\t\t}\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_queue2"\n\t\t}\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_invest"\n\t\t}\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_left"\n\t\t}\n\t}\n\n\t# ---- last monthly run\n\tdivider_clean = {\n\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_dbg_date\').IsSet]"\n\t}\n\ttextbox = {\n\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_dbg_date\').IsSet]"\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_run"\n\t\ttooltip = "zwfit_report2"\n\t}\n\tflowcontainer = {\n\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_dbg_date\').IsSet]"\n\t\tdirection = vertical\n\t\tignoreinvisible = yes\n\t\tspacing = 3\n\t\tmargin_left = 12\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_l_budget"\n\t\t\ttooltip = "zwfit_report2"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)1\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_1"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)2\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_2"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_3"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)4\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_4"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)5\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_5"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)6\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_6"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)7\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_7"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)8\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_8"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)10\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_10"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\tflowcontainer = {\n\t\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tdirection = vertical\n\t\t\tspacing = 1\n\t\t\tmargin_left = 16\n\t\t\tmargin_bottom = 4\n\t\t\ttextbox = {\n\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = 500\n\t\t\t\tmultiline = yes\n\t\t\t\talign = nobaseline\n\t\t\t\ttext = "zwfit_dd"\n\t\t\t\ttooltip = "zwfit_dtip"\n\t\t\t}\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)1\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_1"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)2\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_2"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_3"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)4\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_4"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)5\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_5"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)6\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_6"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)7\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_7"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)8\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_8"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)10\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_10"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\tflowcontainer = {\n\t\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tdirection = vertical\n\t\t\tspacing = 1\n\t\t\tmargin_left = 16\n\t\t\tmargin_bottom = 4\n\t\t\ttextbox = {\n\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = 500\n\t\t\t\tmultiline = yes\n\t\t\t\talign = nobaseline\n\t\t\t\ttext = "zwfit_fd"\n\t\t\t\ttooltip = "zwfit_ftip"\n\t\t\t}\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)1\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_1"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)2\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_2"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_3"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)4\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_4"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)5\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_5"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)6\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_6"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)7\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_7"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)8\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_8"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)9\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_9"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)10\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_10"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\tflowcontainer = {\n\t\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)4\')]"\n\t\t\tdirection = vertical\n\t\t\tspacing = 1\n\t\t\tmargin_left = 16\n\t\t\tmargin_bottom = 4\n\t\t\ttextbox = {\n\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = 500\n\t\t\t\tmultiline = yes\n\t\t\t\talign = nobaseline\n\t\t\t\ttext = "zwfit_rd"\n\t\t\t\ttooltip = "zwfit_rtip"\n\t\t\t}\n\t\t\ttextbox = {\n\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = 500\n\t\t\t\tmultiline = yes\n\t\t\t\talign = nobaseline\n\t\t\t\ttext = "zwfit_ra"\n\t\t\t\ttooltip = "zwfit_rtip"\n\t\t\t}\n\t\t}\n\t}\n\n\t# ---- planned investments\n\tdivider_clean = {\n\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_total_missing\'), \'(CFixedPoint)1\')]"\n\t}\n\ttextbox = {\n\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_total_missing\'), \'(CFixedPoint)1\')]"\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_plans"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tignoreinvisible = yes\n\t\tspacing = 2\n\t\tmargin_left = 12\n\t\tflowcontainer = {\n\t\t\tdirection = vertical\n\t\t\tignoreinvisible = yes\n\t\t\tspacing = 2\n\t\t\tdatacontext = "[AccessPlayer.AccessFirstMarket]"\n\t\t\tdatamodel = "[Market.AccessMarketStates]"\n\t\t\titem = {\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue(\'zwfit_state_left\'), \'(CFixedPoint)1\')]"\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_row"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n'
-write("gui/zwfit_widgets.gui", ZWFIT_HEAD + "\n".join(f"""		flowcontainer = {{
+ZWFIT_HEAD_RAW = '# SCSAB Foreign Investment: status shown in Supply Chains Management.\n\nflowcontainer = {\n\tname = "widget_zwfit_workers"\n\tdirection = vertical\n\tignoreinvisible = yes\n\tspacing = 6\n\tmargin_top = 8\n\n\tdivider_clean = {}\n\n\t# ---- settings\n\ttextbox = {\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_build"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tspacing = 4\n\t\tmargin_left = 12\n\t\tflowcontainer = {\n\t\t\tdirection = horizontal\n\t\t\tspacing = 6\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)0\')]"\n\t\t\t\ttooltip = "zwfit_set0_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_0\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)0\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_0"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)0\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_0"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)1\')]"\n\t\t\t\ttooltip = "zwfit_set1_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_1\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)1\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_1"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)1\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_1"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)2\')]"\n\t\t\t\ttooltip = "zwfit_set2_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_2\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)2\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_2"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)2\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_2"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tflowcontainer = {\n\t\t\tdirection = horizontal\n\t\t\tspacing = 6\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)3\')]"\n\t\t\t\ttooltip = "zwfit_set3_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_3\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)3\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_3"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)3\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_3"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)4\')]"\n\t\t\t\ttooltip = "zwfit_set4_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_4\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)4\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_4"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)4\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_4"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)5\')]"\n\t\t\t\ttooltip = "zwfit_set5_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_b_5\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)5\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_5"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_combo\'), \'(CFixedPoint)5\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_5"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\ttextbox = {\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_rail"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tspacing = 4\n\t\tmargin_left = 12\n\t\tflowcontainer = {\n\t\t\tdirection = horizontal\n\t\t\tspacing = 6\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)0\')]"\n\t\t\t\ttooltip = "zwfit_rset0_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_0\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)0\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_0"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)0\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_0"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)1\')]"\n\t\t\t\ttooltip = "zwfit_rset1_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_1\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)1\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_1"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)1\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_1"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)2\')]"\n\t\t\t\ttooltip = "zwfit_rset2_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_2\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)2\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_2"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)2\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_2"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tflowcontainer = {\n\t\t\tdirection = horizontal\n\t\t\tspacing = 6\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)3\')]"\n\t\t\t\ttooltip = "zwfit_rset3_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_3\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)3\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_3"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)3\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_3"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)4\')]"\n\t\t\t\ttooltip = "zwfit_rset4_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_4\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)4\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_4"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)4\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_4"\n\t\t\t\t}\n\t\t\t}\n\t\t\tbutton = {\n\t\t\t\tusing = default_button\n\t\t\t\tsize = { 148 30 }\n\t\t\t\tdown = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)5\')]"\n\t\t\t\ttooltip = "zwfit_rset5_button_desc"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_pick_r_5\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)5\'))]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_5"\n\t\t\t\t}\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rcombo\'), \'(CFixedPoint)5\')]"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_chip_sel_5"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\tdivider_clean = {}\n\n\t# ---- status\n\ttextbox = {\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_status"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tignoreinvisible = yes\n\t\tspacing = 3\n\t\tmargin_left = 12\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_queue"\n\t\t}\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_queue2"\n\t\t}\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_invest"\n\t\t}\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 520\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_st_left"\n\t\t}\n\t}\n\n\t# ---- last monthly run\n\tdivider_clean = {\n\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_dbg_date\').IsSet]"\n\t}\n\ttextbox = {\n\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_dbg_date\').IsSet]"\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_run"\n\t\ttooltip = "zwfit_report2"\n\t}\n\tflowcontainer = {\n\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_dbg_date\').IsSet]"\n\t\tdirection = vertical\n\t\tignoreinvisible = yes\n\t\tspacing = 3\n\t\tmargin_left = 12\n\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_l_budget"\n\t\t\ttooltip = "zwfit_report2"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)1\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_1"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)2\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_2"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_3"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)4\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_4"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)5\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_5"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)6\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_6"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)7\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_7"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)8\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_8"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)10\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_d_10"\n\t\t\ttooltip = "zwfit_dtip"\n\t\t}\n\t\tflowcontainer = {\n\t\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_dwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tdirection = vertical\n\t\t\tspacing = 1\n\t\t\tmargin_left = 16\n\t\t\tmargin_bottom = 4\n\t\t\ttextbox = {\n\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = 500\n\t\t\t\tmultiline = yes\n\t\t\t\talign = nobaseline\n\t\t\t\ttext = "zwfit_dd"\n\t\t\t\ttooltip = "zwfit_dtip"\n\t\t\t}\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)1\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_1"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)2\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_2"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_3"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)4\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_4"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)5\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_5"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)6\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_6"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)7\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_7"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)8\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_8"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)10\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_f_10"\n\t\t\ttooltip = "zwfit_ftip"\n\t\t}\n\t\tflowcontainer = {\n\t\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_fwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tdirection = vertical\n\t\t\tspacing = 1\n\t\t\tmargin_left = 16\n\t\t\tmargin_bottom = 4\n\t\t\ttextbox = {\n\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = 500\n\t\t\t\tmultiline = yes\n\t\t\t\talign = nobaseline\n\t\t\t\ttext = "zwfit_fd"\n\t\t\t\ttooltip = "zwfit_ftip"\n\t\t\t}\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)1\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_1"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)2\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_2"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)3\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_3"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)4\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_4"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)5\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_5"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)6\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_6"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)7\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_7"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)8\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_8"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)9\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_9"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\ttextbox = {\n\t\t\tvisible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)10\')]"\n\t\t\tautoresize = yes\n\t\t\tmax_width = 500\n\t\t\tmultiline = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_r_10"\n\t\t\ttooltip = "zwfit_rtip"\n\t\t}\n\t\tflowcontainer = {\n\t\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rwhy\'), \'(CFixedPoint)4\')]"\n\t\t\tdirection = vertical\n\t\t\tspacing = 1\n\t\t\tmargin_left = 16\n\t\t\tmargin_bottom = 4\n\t\t\ttextbox = {\n\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = 500\n\t\t\t\tmultiline = yes\n\t\t\t\talign = nobaseline\n\t\t\t\ttext = "zwfit_rd"\n\t\t\t\ttooltip = "zwfit_rtip"\n\t\t\t}\n\t\t\ttextbox = {\n\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = 500\n\t\t\t\tmultiline = yes\n\t\t\t\talign = nobaseline\n\t\t\t\ttext = "zwfit_ra"\n\t\t\t\ttooltip = "zwfit_rtip"\n\t\t\t}\n\t\t}\n\t}\n\n\t# ---- planned investments\n\tdivider_clean = {\n\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_total_missing\'), \'(CFixedPoint)1\')]"\n\t}\n\ttextbox = {\n\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_total_missing\'), \'(CFixedPoint)1\')]"\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_plans"\n\t}\n\tflowcontainer = {\n\t\tdirection = vertical\n\t\tignoreinvisible = yes\n\t\tspacing = 2\n\t\tmargin_left = 12\n\t\tflowcontainer = {\n\t\t\tdirection = vertical\n\t\t\tignoreinvisible = yes\n\t\t\tspacing = 2\n\t\t\tdatacontext = "[AccessPlayer.AccessFirstMarket]"\n\t\t\tdatamodel = "[Market.AccessMarketStates]"\n\t\t\titem = {\n\t\t\t\ttextbox = {\n\t\t\t\t\tvisible = "[GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue(\'zwfit_state_left\'), \'(CFixedPoint)1\')]"\n\t\t\t\t\tautoresize = yes\n\t\t\t\t\talign = nobaseline\n\t\t\t\t\ttext = "zwfit_row"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n'
+_m = '\t\tflowcontainer = {\n\t\t\tdirection = vertical\n\t\t\tignoreinvisible = yes\n\t\t\tspacing = 2\n\t\t\tdatacontext = "[AccessPlayer.AccessFirstMarket]"'
+assert ZWFIT_HEAD_RAW.count(_m) == 1
+ZWFIT_HEAD = ZWFIT_HEAD_RAW[:ZWFIT_HEAD_RAW.index(_m)]
+PANEL_ROWS = "\n".join(f"""		flowcontainer = {{
+			direction = vertical
+			ignoreinvisible = yes
+			spacing = 2
+			datamodel = "[GetPlayer.MakeScope.GetList('zwfit_q_{short(t)}')]"
+			item = {{
+				flowcontainer = {{
+					direction = vertical
+					ignoreinvisible = yes
+					datacontext = "[Scope.GetState]"
+					textbox = {{
+						visible = "[State.MakeScope.Var('zwfit_left_{short(t)}').IsSet]"
+						autoresize = yes
+						align = nobaseline
+						raw_text = "[State.GetName] ([State.GetOwner.GetNameNoFormatting]) #g {short(t).replace('_', ' ')}#!: #v [State.MakeScope.Var('zwfit_left_{short(t)}').GetValue|0]#! levels to go"
+					}}
+					textbox = {{
+						visible = "[And(State.MakeScope.Var('zwfit_left_{short(t)}').IsSet, Not(IsValid(State.GetBuilding('{t}').QueueConstruction)))]"
+						autoresize = yes
+						align = nobaseline
+						margin_left = 16
+						raw_text = "#R Can't invest#! (hover for the reason)"
+						tooltip = "[State.GetBuilding('{t}').GetQueueConstructionTooltip]"
+					}}
+				}}
+			}}
+		}}""" for t in TYPES)
+write("gui/zwfit_widgets.gui", ZWFIT_HEAD + PANEL_ROWS + "\n\t}\n}\n", bom=False)
+_unused = ("\n".join(f"""		flowcontainer = {{
 			visible = "[GetPlayer.MakeScope.Var('zwfit_slot_{k}').IsSet]"
 			datacontext = "[GetPlayer.MakeScope.Var('zwfit_slot_{k}').GetState]"
 			direction = vertical
@@ -1773,18 +1808,8 @@ write("gui/zwfit_widgets.gui", ZWFIT_HEAD + "\n".join(f"""		flowcontainer = {{
 				text = "zwfit_row_outside"
 			}}
 """ + REASONS + """
-		}""" for k in range(1, SLOTS + 1)) + "\n\t}\n}\n", bom=False)
+		}""" for k in range(1, SLOTS + 1)))
 
-def slot_group(k, inner, indent):
-    pad = "\t" * indent
-    return (f"{pad}flowcontainer = {{\n"
-            f"{pad}\tdirection = vertical\n"
-            f"{pad}\tignoreinvisible = yes\n"
-            f"{pad}\tvisible = \"[GetPlayer.MakeScope.Var('zwfit_slot_{k}').IsSet]\"\n"
-            f"{pad}\tdatacontext = \"[GetPlayer.MakeScope.Var('zwfit_slot_{k}').GetState]\"\n"
-            f"{inner}\n"
-            f"{pad}}}")
-slot_workers = "\n".join(slot_group(k, "\n".join(l[3:] if l.startswith("\t\t\t") else l for l in hud_workers.split("\n")), 2) for k in range(1, SLOTS + 1))
 VANILLA = Path(r"C:/Program Files (x86)/Steam/steamapps/common/Victoria 3/game/gui/timemanip.gui")
 lines = VANILLA.read_text(encoding="utf-8-sig").split("\n")
 start = next(i for i, l in enumerate(lines) if l.startswith("\ttype pause_border = widget {"))
@@ -1803,7 +1828,7 @@ types zwfit_hud_types
 		# Exists only while the stored count differs from the game's, so it fires on every change
 		# (a looping timer stopped firing after a while in 1.15.3).
 		flowcontainer = {{
-			datamodel = "[DataModelRepeatedItem(Select_int32(Or(Not(GetPlayer.MakeScope.Var('zwfit_gui_queue').IsSet), Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('zwfit_gui_queue').GetValue, IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))), '(int32)1', '(int32)0'))]"
+			datamodel = "[DataModelRepeatedItem(Select_int32(Or(Not(GetPlayer.MakeScope.Var('zwfit_gui_queue').IsSet), And(Not(GetPlayer.MakeScope.Var('zwfit_sync_cd').IsSet), Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('zwfit_gui_queue').GetValue, IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))))), '(int32)1', '(int32)0'))]"
 			item = {{
 				widget = {{
 					size = {{ 1 1 }}
@@ -1829,6 +1854,11 @@ types zwfit_hud_types
 		# held (and 5/10 levels with Shift/Ctrl). If the top of the queue is a brand-new (0%)
 		# foreign investment of yours while a started construction sits behind it, it was put on
 		# top: move it to the bottom. One worker per started element among the next 30.
+		# Exists only for two game weeks after the mod's last press (player variable zwfit_pressing).
+		flowcontainer = {{
+			direction = vertical
+			datamodel = "[DataModelRepeatedItem(Select_int32(GetPlayer.MakeScope.Var('zwfit_pressing').IsSet, '(int32)1', '(int32)0'))]"
+			item = {{
 		flowcontainer = {{
 			direction = vertical
 			datamodel = "[DataModelFirst(DataModelSkipFirst(AccessPlayer.AccessGovernmentConstructionQueue, '(int32)1'), '(int32)30')]"
@@ -1869,10 +1899,28 @@ types zwfit_hud_types
 				}}
 			}}
 		}}
+			}}
+		}}
 
 		# ---- zwfit: investment-rights scanner ----
 		# For every foreign country on the planner's list, asks the game whether you may invest
 		# there and stores the answer when it is new or has changed.
+		# Exists only while the planner's flag zwfit_scan is set (once a month, 6 real seconds).
+		flowcontainer = {{
+			direction = vertical
+			datamodel = "[DataModelRepeatedItem(Select_int32(GetPlayer.MakeScope.Var('zwfit_scan').IsSet, '(int32)1', '(int32)0'))]"
+			item = {{
+				flowcontainer = {{
+				direction = vertical
+				widget = {{
+					size = {{ 1 1 }}
+					state = {{
+						name = zwfit_scan_close
+						trigger_on_create = yes
+						duration = 6
+						on_finish = "[GetScriptedGui('zwfit_scan_done').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					}}
+				}}
 		flowcontainer = {{
 			direction = vertical
 			datamodel = "[GetPlayer.MakeScope.GetList('zwfit_ctry')]"
@@ -1904,23 +1952,13 @@ types zwfit_hud_types
 				}}
 			}}
 		}}
-
-		# ---- zwfit: foreign investment workers (invisible, 1x1) ----
-		flowcontainer = {{
-			direction = vertical
-			ignoreinvisible = yes
-			datacontext = "[AccessPlayer.AccessFirstMarket]"
-			datamodel = "[Market.AccessMarketStates]"
-			item = {{
-				flowcontainer = {{
-					direction = vertical
-					ignoreinvisible = yes
-					visible = "[State.MakeScope.Var('zwfit_any').IsSet]"
-{hud_workers}
 				}}
 			}}
 		}}
-{slot_workers}
+
+		# ---- zwfit: foreign investment workers (invisible, 1x1) ----
+		# One list of planned states per building type; three workers per list entry.
+{hud_workers}
 	}}
 }}
 """, bom=False)
@@ -2037,8 +2075,8 @@ journal entry. Works whether or not SCSAB's general expand toggle is on.
 - "Outside my market": only states outside your market.
 - "My subjects": only your direct subjects, in any market. "My market": any foreign owner in
   your market. "Everywhere": anywhere.
-- States outside your market are served through 16 slot variables on the player
-  (zwfit_slot_N); further out-of-market buildings are skipped that month.
+- Every planned state sits on a per-type list on the player (zwfit_q_<type>); the HUD walks
+  only those lists, in or outside your market alike.
 
 Single player only: plans are stored on states without an owner tag.
 

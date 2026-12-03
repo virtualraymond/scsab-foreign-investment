@@ -839,11 +839,188 @@ zwfit_queue_room = {
 # Country scope: total presses still planned across every foreign state (for the JE text).
 zwfit_total_missing = {
 	value = 0
-	every_country = {
-		limit = { NOT = { this = root } }
-		every_scope_state = {
-			limit = { has_variable = zwfit_any }
-			add = zwfit_state_left
-		}
+	every_in_list = {
+		variable = zwfit_q_food_industry
+		if = { limit = { has_variable = zwfit_left_food_industry } add = var:zwfit_left_food_industry }
+	}
+	every_in_list = {
+		variable = zwfit_q_textile_mill
+		if = { limit = { has_variable = zwfit_left_textile_mill } add = var:zwfit_left_textile_mill }
+	}
+	every_in_list = {
+		variable = zwfit_q_furniture_manufactory
+		if = { limit = { has_variable = zwfit_left_furniture_manufactory } add = var:zwfit_left_furniture_manufactory }
+	}
+	every_in_list = {
+		variable = zwfit_q_glassworks
+		if = { limit = { has_variable = zwfit_left_glassworks } add = var:zwfit_left_glassworks }
+	}
+	every_in_list = {
+		variable = zwfit_q_tooling_workshop
+		if = { limit = { has_variable = zwfit_left_tooling_workshop } add = var:zwfit_left_tooling_workshop }
+	}
+	every_in_list = {
+		variable = zwfit_q_paper_mill
+		if = { limit = { has_variable = zwfit_left_paper_mill } add = var:zwfit_left_paper_mill }
+	}
+	every_in_list = {
+		variable = zwfit_q_shipyard
+		if = { limit = { has_variable = zwfit_left_shipyard } add = var:zwfit_left_shipyard }
+	}
+	every_in_list = {
+		variable = zwfit_q_chemical_plant
+		if = { limit = { has_variable = zwfit_left_chemical_plant } add = var:zwfit_left_chemical_plant }
+	}
+	every_in_list = {
+		variable = zwfit_q_explosives_factory
+		if = { limit = { has_variable = zwfit_left_explosives_factory } add = var:zwfit_left_explosives_factory }
+	}
+	every_in_list = {
+		variable = zwfit_q_synthetics_plant
+		if = { limit = { has_variable = zwfit_left_synthetics_plant } add = var:zwfit_left_synthetics_plant }
+	}
+	every_in_list = {
+		variable = zwfit_q_steel_mill
+		if = { limit = { has_variable = zwfit_left_steel_mill } add = var:zwfit_left_steel_mill }
+	}
+	every_in_list = {
+		variable = zwfit_q_motor_industry
+		if = { limit = { has_variable = zwfit_left_motor_industry } add = var:zwfit_left_motor_industry }
+	}
+	every_in_list = {
+		variable = zwfit_q_automotive_industry
+		if = { limit = { has_variable = zwfit_left_automotive_industry } add = var:zwfit_left_automotive_industry }
+	}
+	every_in_list = {
+		variable = zwfit_q_electrics_industry
+		if = { limit = { has_variable = zwfit_left_electrics_industry } add = var:zwfit_left_electrics_industry }
+	}
+	every_in_list = {
+		variable = zwfit_q_arms_industry
+		if = { limit = { has_variable = zwfit_left_arms_industry } add = var:zwfit_left_arms_industry }
+	}
+	every_in_list = {
+		variable = zwfit_q_artillery_foundry
+		if = { limit = { has_variable = zwfit_left_artillery_foundry } add = var:zwfit_left_artillery_foundry }
+	}
+	every_in_list = {
+		variable = zwfit_q_munition_plant
+		if = { limit = { has_variable = zwfit_left_munition_plant } add = var:zwfit_left_munition_plant }
+	}
+	every_in_list = {
+		variable = zwfit_q_rye_farm
+		if = { limit = { has_variable = zwfit_left_rye_farm } add = var:zwfit_left_rye_farm }
+	}
+	every_in_list = {
+		variable = zwfit_q_wheat_farm
+		if = { limit = { has_variable = zwfit_left_wheat_farm } add = var:zwfit_left_wheat_farm }
+	}
+	every_in_list = {
+		variable = zwfit_q_rice_farm
+		if = { limit = { has_variable = zwfit_left_rice_farm } add = var:zwfit_left_rice_farm }
+	}
+	every_in_list = {
+		variable = zwfit_q_maize_farm
+		if = { limit = { has_variable = zwfit_left_maize_farm } add = var:zwfit_left_maize_farm }
+	}
+	every_in_list = {
+		variable = zwfit_q_millet_farm
+		if = { limit = { has_variable = zwfit_left_millet_farm } add = var:zwfit_left_millet_farm }
+	}
+	every_in_list = {
+		variable = zwfit_q_vineyard
+		if = { limit = { has_variable = zwfit_left_vineyard } add = var:zwfit_left_vineyard }
+	}
+	every_in_list = {
+		variable = zwfit_q_livestock_ranch
+		if = { limit = { has_variable = zwfit_left_livestock_ranch } add = var:zwfit_left_livestock_ranch }
+	}
+	every_in_list = {
+		variable = zwfit_q_coffee_plantation
+		if = { limit = { has_variable = zwfit_left_coffee_plantation } add = var:zwfit_left_coffee_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_cotton_plantation
+		if = { limit = { has_variable = zwfit_left_cotton_plantation } add = var:zwfit_left_cotton_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_dye_plantation
+		if = { limit = { has_variable = zwfit_left_dye_plantation } add = var:zwfit_left_dye_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_opium_plantation
+		if = { limit = { has_variable = zwfit_left_opium_plantation } add = var:zwfit_left_opium_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_tea_plantation
+		if = { limit = { has_variable = zwfit_left_tea_plantation } add = var:zwfit_left_tea_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_tobacco_plantation
+		if = { limit = { has_variable = zwfit_left_tobacco_plantation } add = var:zwfit_left_tobacco_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_sugar_plantation
+		if = { limit = { has_variable = zwfit_left_sugar_plantation } add = var:zwfit_left_sugar_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_banana_plantation
+		if = { limit = { has_variable = zwfit_left_banana_plantation } add = var:zwfit_left_banana_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_silk_plantation
+		if = { limit = { has_variable = zwfit_left_silk_plantation } add = var:zwfit_left_silk_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_rubber_plantation
+		if = { limit = { has_variable = zwfit_left_rubber_plantation } add = var:zwfit_left_rubber_plantation }
+	}
+	every_in_list = {
+		variable = zwfit_q_coal_mine
+		if = { limit = { has_variable = zwfit_left_coal_mine } add = var:zwfit_left_coal_mine }
+	}
+	every_in_list = {
+		variable = zwfit_q_iron_mine
+		if = { limit = { has_variable = zwfit_left_iron_mine } add = var:zwfit_left_iron_mine }
+	}
+	every_in_list = {
+		variable = zwfit_q_lead_mine
+		if = { limit = { has_variable = zwfit_left_lead_mine } add = var:zwfit_left_lead_mine }
+	}
+	every_in_list = {
+		variable = zwfit_q_sulfur_mine
+		if = { limit = { has_variable = zwfit_left_sulfur_mine } add = var:zwfit_left_sulfur_mine }
+	}
+	every_in_list = {
+		variable = zwfit_q_gold_mine
+		if = { limit = { has_variable = zwfit_left_gold_mine } add = var:zwfit_left_gold_mine }
+	}
+	every_in_list = {
+		variable = zwfit_q_logging_camp
+		if = { limit = { has_variable = zwfit_left_logging_camp } add = var:zwfit_left_logging_camp }
+	}
+	every_in_list = {
+		variable = zwfit_q_fishing_wharf
+		if = { limit = { has_variable = zwfit_left_fishing_wharf } add = var:zwfit_left_fishing_wharf }
+	}
+	every_in_list = {
+		variable = zwfit_q_whaling_station
+		if = { limit = { has_variable = zwfit_left_whaling_station } add = var:zwfit_left_whaling_station }
+	}
+	every_in_list = {
+		variable = zwfit_q_oil_rig
+		if = { limit = { has_variable = zwfit_left_oil_rig } add = var:zwfit_left_oil_rig }
+	}
+	every_in_list = {
+		variable = zwfit_q_art_academy
+		if = { limit = { has_variable = zwfit_left_art_academy } add = var:zwfit_left_art_academy }
+	}
+	every_in_list = {
+		variable = zwfit_q_port
+		if = { limit = { has_variable = zwfit_left_port } add = var:zwfit_left_port }
+	}
+	every_in_list = {
+		variable = zwfit_q_railway
+		if = { limit = { has_variable = zwfit_left_railway } add = var:zwfit_left_railway }
 	}
 }
