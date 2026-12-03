@@ -1,5 +1,5 @@
 ﻿l_english:
- zwfit_set0_button: "v1.14 14:36 - Expansion: Off"
+ zwfit_set0_button: "v1.14 14:43 - Expansion: Off"
  zwfit_set0_button_desc: "Stops all automatic expansion, domestic and foreign."
  zwfit_set1_button: "Expansion: Domestic only"
  zwfit_set1_button_desc: "Expands only your own buildings."
@@ -37,7 +37,7 @@
  zwfit_chip_sel_4: "#v Outside market#!"
  zwfit_chip_5: "Everywhere"
  zwfit_chip_sel_5: "#v Everywhere#!"
- zwfit_h_status: "#bold Automatic expansion#! #g (v1.14 14:36)#!"
+ zwfit_h_status: "#bold Automatic expansion#! #g (v1.14 14:43)#!"
  zwfit_st_queue: "Construction queue: #v [GetPlayer.GetNumGovernmentConstructionsInQueue]#! of #v [GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num')|0]#! target"
  zwfit_st_queue2: "#g Last copy taken by the interface: [GetPlayer.MakeScope.Var('zwfit_gui_queue').GetValue|0] in the queue, [GetPlayer.MakeScope.Var('zwfit_sync_dom').GetValue|0] of them in your own country. If the first number differs from the line above for long, the copy is stuck (the budget no longer depends on it).#!"
  zwfit_st_invest: "Adding more: #v [Select_CString(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), 'yes', 'no, the queue is full')]#!"

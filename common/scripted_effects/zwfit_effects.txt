@@ -311,6 +311,7 @@ REPLACE:zw_effect_scsab_expand_building = {
 		set_local_variable = { name = zwfit_room0 value = local_var:zwfit_room }
 		set_local_variable = { name = zwfit_ndomc value = 0 }
 		set_local_variable = { name = zwfit_ncap value = 0 }
+		set_local_variable = { name = zwfit_ndoma value = 0 }
 		set_local_variable = { name = zwfit_nforc value = 0 }
 		set_local_variable = { name = zwfit_ndom value = 0 }
 		set_local_variable = { name = zwfit_nfor value = 0 }
@@ -807,7 +808,10 @@ REPLACE:zw_effect_scsab_expand_building = {
 					zwfit_calc_levels = yes
 					if = {
 						limit = { state = { owner = root } }
+							set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
 							zwfit_queue_domestic = yes
+							# diagnostic: levels the game really added (planned minus refused)
+							change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 							change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
 							set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
 							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
@@ -855,7 +859,10 @@ REPLACE:zw_effect_scsab_expand_building = {
 						zwfit_calc_levels = yes
 						if = {
 							limit = { state = { owner = root } }
+								set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
 								zwfit_queue_domestic = yes
+								# diagnostic: levels the game really added (planned minus refused)
+								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
 								set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
 								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
@@ -902,7 +909,10 @@ REPLACE:zw_effect_scsab_expand_building = {
 						zwfit_calc_levels = yes
 						if = {
 							limit = { state = { owner = root } }
+								set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
 								zwfit_queue_domestic = yes
+								# diagnostic: levels the game really added (planned minus refused)
+								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
 								set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
 								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
@@ -923,6 +933,7 @@ REPLACE:zw_effect_scsab_expand_building = {
 		set_variable = { name = zwfit_dbg_domnow value = local_var:zwfit_domnow }
 		set_variable = { name = zwfit_dbg_extra value = local_var:zwfit_extra }
 		set_variable = { name = zwfit_dbg_ncap value = local_var:zwfit_ncap }
+		set_variable = { name = zwfit_dbg_ndoma value = local_var:zwfit_ndoma }
 		if = { limit = { NOT = { has_variable = zwfit_runs } } set_variable = { name = zwfit_runs value = 0 } }
 		change_variable = { name = zwfit_runs add = 1 }
 		if = { limit = { has_variable = zwfit_gui_queue } set_variable = { name = zwfit_dbg_gq value = var:zwfit_gui_queue } }
@@ -990,7 +1001,7 @@ REPLACE:zw_effect_scsab_expand_building = {
 		else_if = { limit = { local_var:zwfit_nrps < 1 } set_variable = { name = zwfit_dbg_rwhy value = 9 } }
 		else = { set_variable = { name = zwfit_dbg_rwhy value = 10 } }
 		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] REASONS domestic [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_dwhy').GetValue|0] | foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fwhy').GetValue|0] | railways why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rwhy').GetValue|0] planned [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrps').GetValue|0] states [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrpl').GetValue|0] levels"
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownNow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_domnow').GetValue|0] ownAtSync [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] foreignEstimate [THIS.GetCountry.MakeScope.Var('zwfit_dbg_extra').GetValue|0] levelsCappedByGame [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ncap').GetValue|0] syncCount [THIS.GetCountry.MakeScope.Var('zwfit_sync_n').GetValue|0] guiRows [THIS.GetCountry.MakeScope.Var('zwfit_gui_rows').GetValue|0] inactiveAtSync [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0]"
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownNow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_domnow').GetValue|0] ownAtSync [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] foreignEstimate [THIS.GetCountry.MakeScope.Var('zwfit_dbg_extra').GetValue|0] domesticReallyAdded [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndoma').GetValue|0] levelsCappedByGame [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ncap').GetValue|0] syncCount [THIS.GetCountry.MakeScope.Var('zwfit_sync_n').GetValue|0] guiRows [THIS.GetCountry.MakeScope.Var('zwfit_gui_rows').GetValue|0] inactiveAtSync [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0]"
 	}
 }
 
