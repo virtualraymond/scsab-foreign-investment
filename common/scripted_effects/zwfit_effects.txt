@@ -310,6 +310,14 @@ REPLACE:zw_effect_scsab_expand_building = {
 		set_local_variable = { name = zwfit_nrocc value = 0 }
 		set_local_variable = { name = zwfit_nrq value = 0 }
 		set_local_variable = { name = zwfit_nrprof value = 0 }
+		set_local_variable = { name = zwfit_fs value = 0 }
+		set_local_variable = { name = zwfit_f1 value = 0 }
+		set_local_variable = { name = zwfit_f2 value = 0 }
+		set_local_variable = { name = zwfit_f3 value = 0 }
+		set_local_variable = { name = zwfit_f4 value = 0 }
+		set_local_variable = { name = zwfit_fo value = 0 }
+		set_local_variable = { name = zwfit_fq value = 0 }
+		set_local_variable = { name = zwfit_fp value = 0 }
 
 		# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
 		# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
@@ -378,6 +386,56 @@ REPLACE:zw_effect_scsab_expand_building = {
 					if = {
 						limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
 						change_local_variable = { name = zwfit_nrprof add = 1 }
+					}
+					# cumulative funnel over the states this railway setting covers (v1.9)
+					if = {
+						limit = {
+							trigger_if = {
+								limit = { root = { zwfit_rmode = 2 } }
+								market = root.market
+							}
+							trigger_if = {
+								limit = { root = { zwfit_rmode = 3 } }
+								NOT = { market = root.market }
+							}
+						}
+						change_local_variable = { name = zwfit_fs add = 1 }
+						if = {
+							limit = { b:building_railway = { occupancy >= 0.95 } }
+							change_local_variable = { name = zwfit_fo add = 1 }
+						}
+						if = {
+							limit = { b:building_railway = { is_under_construction = no can_queue_building_levels = 1 } }
+							change_local_variable = { name = zwfit_fq add = 1 }
+						}
+						if = {
+							limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
+							change_local_variable = { name = zwfit_fp add = 1 }
+						}
+						if = {
+							limit = {
+								OR = {
+									infrastructure_delta < 3
+									AND = {
+										sg:transportation.state_goods_pricier >= 0.20
+										b:building_railway = { building_has_goods_shortage = no }
+									}
+								}
+							}
+							change_local_variable = { name = zwfit_f1 add = 1 }
+							if = {
+								limit = { b:building_railway = { occupancy >= 0.95 } }
+								change_local_variable = { name = zwfit_f2 add = 1 }
+								if = {
+									limit = { b:building_railway = { is_under_construction = no can_queue_building_levels = 1 } }
+									change_local_variable = { name = zwfit_f3 add = 1 }
+									if = {
+										limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
+										change_local_variable = { name = zwfit_f4 add = 1 }
+									}
+								}
+							}
+						}
 					}
 				}
 				every_scope_state = {
@@ -496,6 +554,23 @@ REPLACE:zw_effect_scsab_expand_building = {
 		if = { limit = { has_local_variable = zwfit_nrq } set_variable = { name = zwfit_dbg_nrq value = local_var:zwfit_nrq } }
 		set_variable = { name = zwfit_dbg_nrprof value = 0 }
 		if = { limit = { has_local_variable = zwfit_nrprof } set_variable = { name = zwfit_dbg_nrprof value = local_var:zwfit_nrprof } }
+		set_variable = { name = zwfit_dbg_fs value = 0 }
+		if = { limit = { has_local_variable = zwfit_fs } set_variable = { name = zwfit_dbg_fs value = local_var:zwfit_fs } }
+		set_variable = { name = zwfit_dbg_f1 value = 0 }
+		if = { limit = { has_local_variable = zwfit_f1 } set_variable = { name = zwfit_dbg_f1 value = local_var:zwfit_f1 } }
+		set_variable = { name = zwfit_dbg_f2 value = 0 }
+		if = { limit = { has_local_variable = zwfit_f2 } set_variable = { name = zwfit_dbg_f2 value = local_var:zwfit_f2 } }
+		set_variable = { name = zwfit_dbg_f3 value = 0 }
+		if = { limit = { has_local_variable = zwfit_f3 } set_variable = { name = zwfit_dbg_f3 value = local_var:zwfit_f3 } }
+		set_variable = { name = zwfit_dbg_f4 value = 0 }
+		if = { limit = { has_local_variable = zwfit_f4 } set_variable = { name = zwfit_dbg_f4 value = local_var:zwfit_f4 } }
+		set_variable = { name = zwfit_dbg_fo value = 0 }
+		if = { limit = { has_local_variable = zwfit_fo } set_variable = { name = zwfit_dbg_fo value = local_var:zwfit_fo } }
+		set_variable = { name = zwfit_dbg_fq value = 0 }
+		if = { limit = { has_local_variable = zwfit_fq } set_variable = { name = zwfit_dbg_fq value = local_var:zwfit_fq } }
+		set_variable = { name = zwfit_dbg_fp value = 0 }
+		if = { limit = { has_local_variable = zwfit_fp } set_variable = { name = zwfit_dbg_fp value = local_var:zwfit_fp } }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILFUNNEL covered states [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fs').GetValue|0] > need infrastructure or pricey transport [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f1').GetValue|0] > and occupancy 95%+ [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f2').GetValue|0] > and can queue [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f3').GetValue|0] > and subsidized or profitable [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f4').GetValue|0] | covered states alone: occupancy 95%+ [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fo').GetValue|0], can queue [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fq').GetValue|0], subsidized or profitable [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fp').GetValue|0]"
 		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILRUN railway setting [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rset').GetValue|0] (foreign scope [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rmode').GetValue|0]) SCSAB railway button on [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rhas').GetValue|0] railways tech [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rtech').GetValue|0] | foreign railway states in allowed countries [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rall').GetValue|0], passing SCSAB's railway rule [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rcand').GetValue|0] | of all: in my market [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrin').GetValue|0], outside [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrout').GetValue|0], need more infrastructure or pricey transport [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrinf').GetValue|0], occupancy 95%+ [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrocc').GetValue|0], can queue [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrq').GetValue|0], subsidized or profitable [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrprof').GetValue|0]"
 
 		# --- domestic candidates: exactly zw_effect_scsab_expand_building_sub's filter
