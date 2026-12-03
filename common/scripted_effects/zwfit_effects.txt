@@ -311,6 +311,7 @@ REPLACE:zw_effect_scsab_expand_building = {
 		set_local_variable = { name = zwfit_room0 value = local_var:zwfit_room }
 		set_local_variable = { name = zwfit_ndomc value = 0 }
 		set_local_variable = { name = zwfit_ncap value = 0 }
+		set_local_variable = { name = zwfit_ndoma value = 0 }
 		set_local_variable = { name = zwfit_nforc value = 0 }
 		set_local_variable = { name = zwfit_ndom value = 0 }
 		set_local_variable = { name = zwfit_nfor value = 0 }
@@ -804,7 +805,10 @@ REPLACE:zw_effect_scsab_expand_building = {
 					zwfit_calc_levels = yes
 					if = {
 						limit = { state = { owner = root } }
+							set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
 							zwfit_queue_domestic = yes
+							# diagnostic: levels the game really added (planned minus refused)
+							change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 							change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
 							set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
 					}
@@ -850,7 +854,10 @@ REPLACE:zw_effect_scsab_expand_building = {
 						zwfit_calc_levels = yes
 						if = {
 							limit = { state = { owner = root } }
+								set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
 								zwfit_queue_domestic = yes
+								# diagnostic: levels the game really added (planned minus refused)
+								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
 								set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
 						}
@@ -895,7 +902,10 @@ REPLACE:zw_effect_scsab_expand_building = {
 						zwfit_calc_levels = yes
 						if = {
 							limit = { state = { owner = root } }
+								set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
 								zwfit_queue_domestic = yes
+								# diagnostic: levels the game really added (planned minus refused)
+								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
 								set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels }
 						}
@@ -914,6 +924,7 @@ REPLACE:zw_effect_scsab_expand_building = {
 		set_variable = { name = zwfit_dbg_domnow value = local_var:zwfit_domnow }
 		set_variable = { name = zwfit_dbg_extra value = local_var:zwfit_extra }
 		set_variable = { name = zwfit_dbg_ncap value = local_var:zwfit_ncap }
+		set_variable = { name = zwfit_dbg_ndoma value = local_var:zwfit_ndoma }
 		if = { limit = { NOT = { has_variable = zwfit_runs } } set_variable = { name = zwfit_runs value = 0 } }
 		change_variable = { name = zwfit_runs add = 1 }
 		if = { limit = { has_variable = zwfit_gui_queue } set_variable = { name = zwfit_dbg_gq value = var:zwfit_gui_queue } }
