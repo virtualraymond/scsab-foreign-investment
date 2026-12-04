@@ -550,6 +550,60 @@ mark_types = each("""		if = {{
 			}}
 		}}""")
 
+# The ranking pass (SCSAB's order: profit per level, no foreign bias) is written once and emitted
+# three times: pass 1 as is, passes 2 and 3 wrapped in a guard (only while budget is left) and
+# indented one more tab.
+RANK_PASS = '''			ordered_in_list = {
+				list = zwfit_cands
+				order_by = {
+					value = weekly_profit
+					divide = level
+					multiply = {
+						add = 1
+						add = state.modifier:state_construction_mult
+					}
+					if = {
+						limit = {
+							OR = {
+								is_under_construction = yes
+								state.market_access < 1
+								building_has_goods_shortage = yes
+							}
+						}
+						subtract = 1000
+					}
+				}
+				min = 0
+				max = local_var:zwfit_wanted
+				check_range_bounds = no
+				# spend the budget: each building takes at most what is left
+				if = {
+					limit = { local_var:zwfit_room >= 1 }
+					zwfit_calc_levels = yes
+					if = {
+						limit = { state = { owner = root } }
+							set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
+							zwfit_queue_domestic = yes
+							# diagnostic: levels the game really added (planned minus refused)
+							change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+							change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+					}
+					else = {
+						zwfit_mark_building = yes
+						change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+						root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+					}
+					change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+				}
+			}
+'''
+RANK_GUARDED = "\t\t\tif = {\n\t\t\t\tlimit = { local_var:zwfit_room >= 1 }\n" + "".join(("\t" + l if l.strip() else l) for l in RANK_PASS.splitlines(True)) + "\t\t\t}\n"
+rank_pass = RANK_PASS  # substituted into an f-string: the value keeps its single braces
+rank_guarded = RANK_GUARDED
+
 write("common/scripted_effects/zwfit_effects.txt", f"""# Root = the player's country.
 # Replaces Supply Chain Semi-Auto Builder's monthly expansion step with one planner that ranks
 # domestic and foreign buildings together (SCSAB's filters, ordering and levels formula).
@@ -1146,155 +1200,11 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		# --- one ranking over all pools: SCSAB's own order (profit per level), no foreign bias
 		if = {{
 			limit = {{ has_local_variable = zwfit_found }}
-			ordered_in_list = {{
-				list = zwfit_cands
-				order_by = {{
-					value = weekly_profit
-					divide = level
-					multiply = {{
-						add = 1
-						add = state.modifier:state_construction_mult
-					}}
-					if = {{
-						limit = {{
-							OR = {{
-								is_under_construction = yes
-								state.market_access < 1
-								building_has_goods_shortage = yes
-							}}
-						}}
-						subtract = 1000
-					}}
-				}}
-				min = 0
-				max = local_var:zwfit_wanted
-				check_range_bounds = no
-				# spend the budget: each building takes at most what is left
-				if = {{
-					limit = {{ local_var:zwfit_room >= 1 }}
-					zwfit_calc_levels = yes
-					if = {{
-						limit = {{ state = {{ owner = root }} }}
-							set_local_variable = {{ name = zwfit_lvb value = level_after_queued_constructions }}
-							zwfit_queue_domestic = yes
-							# diagnostic: levels the game really added (planned minus refused)
-							change_local_variable = {{ name = zwfit_ndoma add = {{ value = level_after_queued_constructions subtract = local_var:zwfit_lvb }} }}
-							change_local_variable = {{ name = zwfit_ndom add = local_var:zwfit_levels }}
-							root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
-					}}
-					else = {{
-						zwfit_mark_building = yes
-						change_local_variable = {{ name = zwfit_nfor add = local_var:zwfit_levels }}
-						root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
-						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
-					}}
-					change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
-				}}
-			}}
-			# extra passes: if budget is left (few candidates, small per-building counts), go
+{rank_pass}			# extra passes: if budget is left (few candidates, small per-building counts), go
 			# down the same ranking again; each building's count shrinks as its queued levels grow
 			# pass 2
-			if = {{
-				limit = {{ local_var:zwfit_room >= 1 }}
-				ordered_in_list = {{
-					list = zwfit_cands
-					order_by = {{
-						value = weekly_profit
-						divide = level
-						multiply = {{
-							add = 1
-							add = state.modifier:state_construction_mult
-						}}
-						if = {{
-							limit = {{
-								OR = {{
-									is_under_construction = yes
-									state.market_access < 1
-									building_has_goods_shortage = yes
-								}}
-							}}
-							subtract = 1000
-						}}
-					}}
-					min = 0
-					max = local_var:zwfit_wanted
-					check_range_bounds = no
-					# spend the budget: each building takes at most what is left
-					if = {{
-						limit = {{ local_var:zwfit_room >= 1 }}
-						zwfit_calc_levels = yes
-						if = {{
-							limit = {{ state = {{ owner = root }} }}
-								set_local_variable = {{ name = zwfit_lvb value = level_after_queued_constructions }}
-								zwfit_queue_domestic = yes
-								# diagnostic: levels the game really added (planned minus refused)
-								change_local_variable = {{ name = zwfit_ndoma add = {{ value = level_after_queued_constructions subtract = local_var:zwfit_lvb }} }}
-								change_local_variable = {{ name = zwfit_ndom add = local_var:zwfit_levels }}
-								root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
-								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
-						}}
-						else = {{
-							zwfit_mark_building = yes
-							change_local_variable = {{ name = zwfit_nfor add = local_var:zwfit_levels }}
-							root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
-						}}
-						change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
-					}}
-				}}
-			}}
-			# pass 3
-			if = {{
-				limit = {{ local_var:zwfit_room >= 1 }}
-				ordered_in_list = {{
-					list = zwfit_cands
-					order_by = {{
-						value = weekly_profit
-						divide = level
-						multiply = {{
-							add = 1
-							add = state.modifier:state_construction_mult
-						}}
-						if = {{
-							limit = {{
-								OR = {{
-									is_under_construction = yes
-									state.market_access < 1
-									building_has_goods_shortage = yes
-								}}
-							}}
-							subtract = 1000
-						}}
-					}}
-					min = 0
-					max = local_var:zwfit_wanted
-					check_range_bounds = no
-					# spend the budget: each building takes at most what is left
-					if = {{
-						limit = {{ local_var:zwfit_room >= 1 }}
-						zwfit_calc_levels = yes
-						if = {{
-							limit = {{ state = {{ owner = root }} }}
-								set_local_variable = {{ name = zwfit_lvb value = level_after_queued_constructions }}
-								zwfit_queue_domestic = yes
-								# diagnostic: levels the game really added (planned minus refused)
-								change_local_variable = {{ name = zwfit_ndoma add = {{ value = level_after_queued_constructions subtract = local_var:zwfit_lvb }} }}
-								change_local_variable = {{ name = zwfit_ndom add = local_var:zwfit_levels }}
-								root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
-								debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
-						}}
-						else = {{
-							zwfit_mark_building = yes
-							change_local_variable = {{ name = zwfit_nfor add = local_var:zwfit_levels }}
-							root = {{ set_variable = {{ name = zwfit_dbg_lv value = local_var:zwfit_levels }} }}
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
-						}}
-						change_local_variable = {{ name = zwfit_room subtract = local_var:zwfit_levels }}
-					}}
-				}}
-			}}
-		}}
+{rank_guarded}			# pass 3
+{rank_guarded}		}}
 		# last-run report for the status text
 		# next queue copy about 10 days from now, after this run's presses have landed
 		set_variable = {{ name = zwfit_sync_cd days = 10 }}
