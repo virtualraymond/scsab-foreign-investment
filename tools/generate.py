@@ -1719,6 +1719,8 @@ zwfit_drop_{s} = {{
 # queue has room AND the per-type counter >= 1 AND levels are still missing, so the ticker is
 # destroyed (and stops) the moment any of those fails. Each cycle presses expand once, then the
 # scripted GUI takes 1 off the counter whether or not the press succeeded.
+# The 1-press ticker also runs whenever the 10-press ticker cannot (left >= 10 and missing >= 10
+# but fewer than 10 free queue slots), otherwise 1-9 free slots would stay unused until the next run.
 hud_workers = each("""		flowcontainer = {{
 			direction = vertical
 			ignoreinvisible = yes
@@ -1760,7 +1762,7 @@ hud_workers = each("""		flowcontainer = {{
 					}}
 
 					flowcontainer = {{
-						datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('{t}').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_{s}').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_{s}'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_{s}').GetValue, '(CFixedPoint)1'), Not(And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_{s}').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_{s}'), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
+						datamodel = "[DataModelRepeatedItem(Select_int32(And3(GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)1'), IsValid(State.GetBuilding('{t}').QueueConstruction), And3(State.MakeScope.Var('zwfit_left_{s}').IsSet, GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_{s}'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_{s}').GetValue, '(CFixedPoint)1'), Not(And3(GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.Var('zwfit_left_{s}').GetValue, '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(State.MakeScope.ScriptValue('zwfit_missing_{s}'), '(CFixedPoint)10'), GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)), '(CFixedPoint)10')))))), '(int32)1', '(int32)0'))]"
 						item = {{
 							widget = {{
 								size = {{ 1 1 }}
