@@ -23,7 +23,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 SLOTS = 16
 import datetime
-BUILD = "v1.15 prod " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+BUILD = "v1.16 prod " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
 
 
 def short(t):
@@ -630,13 +630,22 @@ REPLACE:zw_effect_scsab_expand_building = {{
 		# comparison trigger, so count up until the comparison fails). That is always fresh and
 		# already holds what Supply Chain Semi-Auto Builder queued earlier in this monthly run.
 		set_local_variable = {{ name = zwfit_domnow value = 0 }}
-		while = {{
-			limit = {{
-				local_var:zwfit_domnow < 2000
-				construction_queue_num_queued_government_levels > {{ value = local_var:zwfit_domnow }}
-			}}
-			change_local_variable = {{ name = zwfit_domnow add = 1 }}
-		}}
+		# counted by halving steps (14 comparisons, up to 16383): a while loop stops after 1000
+		# rounds, which froze this count at 1000 once the queue grew past it
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 8192 }} }} change_local_variable = {{ name = zwfit_domnow add = 8192 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 4096 }} }} change_local_variable = {{ name = zwfit_domnow add = 4096 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 2048 }} }} change_local_variable = {{ name = zwfit_domnow add = 2048 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 1024 }} }} change_local_variable = {{ name = zwfit_domnow add = 1024 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 512 }} }} change_local_variable = {{ name = zwfit_domnow add = 512 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 256 }} }} change_local_variable = {{ name = zwfit_domnow add = 256 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 128 }} }} change_local_variable = {{ name = zwfit_domnow add = 128 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 64 }} }} change_local_variable = {{ name = zwfit_domnow add = 64 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 32 }} }} change_local_variable = {{ name = zwfit_domnow add = 32 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 16 }} }} change_local_variable = {{ name = zwfit_domnow add = 16 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 8 }} }} change_local_variable = {{ name = zwfit_domnow add = 8 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 4 }} }} change_local_variable = {{ name = zwfit_domnow add = 4 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 2 }} }} change_local_variable = {{ name = zwfit_domnow add = 2 }} }}
+		if = {{ limit = {{ construction_queue_num_queued_government_levels >= {{ value = local_var:zwfit_domnow add = 1 }} }} change_local_variable = {{ name = zwfit_domnow add = 1 }} }}
 		# Levels you invest abroad are invisible to script. Estimate them from the HUD's last copy
 		# of the game's own queue count: (queue count - own-country levels) at that same moment.
 		# v1.13 subtracted the stored queue count itself; when the HUD copy went stale (810 stored
@@ -1517,13 +1526,22 @@ zwfit_sync = {
 			set_variable = { name = zwfit_sync_cd days = 10 }
 			# Same moment, the script's own count (own-country government levels only).
 			set_local_variable = { name = zwfit_d value = 0 }
-			while = {
-				limit = {
-					local_var:zwfit_d < 2000
-					construction_queue_num_queued_government_levels > { value = local_var:zwfit_d }
-				}
-				change_local_variable = { name = zwfit_d add = 1 }
-			}
+			# counted by halving steps (14 comparisons, up to 16383): a while loop stops after 1000
+			# rounds, which froze this count at 1000 once the queue grew past it
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 8192 } } change_local_variable = { name = zwfit_d add = 8192 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 4096 } } change_local_variable = { name = zwfit_d add = 4096 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 2048 } } change_local_variable = { name = zwfit_d add = 2048 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 1024 } } change_local_variable = { name = zwfit_d add = 1024 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 512 } } change_local_variable = { name = zwfit_d add = 512 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 256 } } change_local_variable = { name = zwfit_d add = 256 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 128 } } change_local_variable = { name = zwfit_d add = 128 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 64 } } change_local_variable = { name = zwfit_d add = 64 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 32 } } change_local_variable = { name = zwfit_d add = 32 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 16 } } change_local_variable = { name = zwfit_d add = 16 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 8 } } change_local_variable = { name = zwfit_d add = 8 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 4 } } change_local_variable = { name = zwfit_d add = 4 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 2 } } change_local_variable = { name = zwfit_d add = 2 } }
+			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 1 } } change_local_variable = { name = zwfit_d add = 1 } }
 			set_variable = { name = zwfit_sync_dom value = local_var:zwfit_d }
 			set_variable = { name = zwfit_gui_idle value = scope:gi }
 			if = { limit = { NOT = { has_variable = zwfit_sync_n } } set_variable = { name = zwfit_sync_n value = 0 } }
