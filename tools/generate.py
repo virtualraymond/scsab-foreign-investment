@@ -1702,7 +1702,8 @@ zwfit_why_{s} = {{
 }}
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_{s} = {{
 	scope = state
 	is_valid = {{ has_variable = zwfit_left_{s} }}
@@ -1710,6 +1711,8 @@ zwfit_drop_{s} = {{
 		remove_variable = zwfit_left_{s}
 		if = {{ limit = {{ has_variable = zwfit_target_{s} }} remove_variable = zwfit_target_{s} }}
 		if = {{ limit = {{ has_variable = zwfit_b_{s} }} remove_variable = zwfit_b_{s} }}
+		if = {{ limit = {{ has_variable = zwfit_why_{s} }} remove_variable = zwfit_why_{s} }}
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP {s} in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}}
 }}
 """))
@@ -1792,6 +1795,20 @@ hud_workers = each("""		flowcontainer = {{
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_{s}').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('{t}').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_{s}'))).End)]"
+								}}
+							}}
+						}}
+					}}
+					flowcontainer = {{
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_{s}').IsSet, Not(IsValid(State.GetBuilding('{t}').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {{
+							widget = {{
+								size = {{ 1 1 }}
+								state = {{
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_{s}').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}}
 							}}
 						}}

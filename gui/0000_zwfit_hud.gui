@@ -382,6 +382,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_food_industry').IsSet, Not(IsValid(State.GetBuilding('building_food_industry').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_food_industry').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -456,6 +470,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_textile_mill').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_textile_mill').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_textile_mill'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_textile_mill').IsSet, Not(IsValid(State.GetBuilding('building_textile_mill').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_textile_mill').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -538,6 +566,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_furniture_manufactory').IsSet, Not(IsValid(State.GetBuilding('building_furniture_manufactory').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_furniture_manufactory').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -612,6 +654,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_glassworks').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_glassworks').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_glassworks'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_glassworks').IsSet, Not(IsValid(State.GetBuilding('building_glassworks').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_glassworks').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -694,6 +750,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_tooling_workshop').IsSet, Not(IsValid(State.GetBuilding('building_tooling_workshop').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_tooling_workshop').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -768,6 +838,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_paper_mill').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_paper_mill').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_paper_mill'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_paper_mill').IsSet, Not(IsValid(State.GetBuilding('building_paper_mill').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_paper_mill').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -850,6 +934,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_shipyard').IsSet, Not(IsValid(State.GetBuilding('building_shipyard').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_shipyard').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -924,6 +1022,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_chemical_plant').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_chemical_plant').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_chemical_plant'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_chemical_plant').IsSet, Not(IsValid(State.GetBuilding('building_chemical_plant').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_chemical_plant').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -1006,6 +1118,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_explosives_factory').IsSet, Not(IsValid(State.GetBuilding('building_explosives_factory').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_explosives_factory').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -1080,6 +1206,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_synthetics_plant').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_synthetics_plant').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_synthetics_plant'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_synthetics_plant').IsSet, Not(IsValid(State.GetBuilding('building_synthetics_plant').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_synthetics_plant').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -1162,6 +1302,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_steel_mill').IsSet, Not(IsValid(State.GetBuilding('building_steel_mill').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_steel_mill').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -1236,6 +1390,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_motor_industry').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_motor_industry').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_motor_industry'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_motor_industry').IsSet, Not(IsValid(State.GetBuilding('building_motor_industry').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_motor_industry').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -1318,6 +1486,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_automotive_industry').IsSet, Not(IsValid(State.GetBuilding('building_automotive_industry').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_automotive_industry').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -1392,6 +1574,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_electrics_industry').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_electrics_industry').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_electrics_industry'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_electrics_industry').IsSet, Not(IsValid(State.GetBuilding('building_electrics_industry').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_electrics_industry').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -1474,6 +1670,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_arms_industry').IsSet, Not(IsValid(State.GetBuilding('building_arms_industry').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_arms_industry').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -1548,6 +1758,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_artillery_foundry').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_artillery_foundry').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_artillery_foundry'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_artillery_foundry').IsSet, Not(IsValid(State.GetBuilding('building_artillery_foundry').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_artillery_foundry').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -1630,6 +1854,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_munition_plant').IsSet, Not(IsValid(State.GetBuilding('building_munition_plant').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_munition_plant').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -1704,6 +1942,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_rye_farm').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_rye_farm').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_rye_farm'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_rye_farm').IsSet, Not(IsValid(State.GetBuilding('building_rye_farm').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_rye_farm').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -1786,6 +2038,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_wheat_farm').IsSet, Not(IsValid(State.GetBuilding('building_wheat_farm').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_wheat_farm').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -1860,6 +2126,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_rice_farm').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_rice_farm').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_rice_farm'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_rice_farm').IsSet, Not(IsValid(State.GetBuilding('building_rice_farm').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_rice_farm').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -1942,6 +2222,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_maize_farm').IsSet, Not(IsValid(State.GetBuilding('building_maize_farm').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_maize_farm').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -2016,6 +2310,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_millet_farm').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_millet_farm').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_millet_farm'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_millet_farm').IsSet, Not(IsValid(State.GetBuilding('building_millet_farm').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_millet_farm').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -2098,6 +2406,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_vineyard').IsSet, Not(IsValid(State.GetBuilding('building_vineyard').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_vineyard').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -2172,6 +2494,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_livestock_ranch').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_livestock_ranch').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_livestock_ranch'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_livestock_ranch').IsSet, Not(IsValid(State.GetBuilding('building_livestock_ranch').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_livestock_ranch').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -2254,6 +2590,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_coffee_plantation').IsSet, Not(IsValid(State.GetBuilding('building_coffee_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_coffee_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -2328,6 +2678,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_cotton_plantation').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_cotton_plantation').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_cotton_plantation'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_cotton_plantation').IsSet, Not(IsValid(State.GetBuilding('building_cotton_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_cotton_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -2410,6 +2774,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_dye_plantation').IsSet, Not(IsValid(State.GetBuilding('building_dye_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_dye_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -2484,6 +2862,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_opium_plantation').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_opium_plantation').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_opium_plantation'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_opium_plantation').IsSet, Not(IsValid(State.GetBuilding('building_opium_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_opium_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -2566,6 +2958,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_tea_plantation').IsSet, Not(IsValid(State.GetBuilding('building_tea_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_tea_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -2640,6 +3046,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_tobacco_plantation').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_tobacco_plantation').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_tobacco_plantation'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_tobacco_plantation').IsSet, Not(IsValid(State.GetBuilding('building_tobacco_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_tobacco_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -2722,6 +3142,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_sugar_plantation').IsSet, Not(IsValid(State.GetBuilding('building_sugar_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_sugar_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -2796,6 +3230,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_banana_plantation').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_banana_plantation').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_banana_plantation'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_banana_plantation').IsSet, Not(IsValid(State.GetBuilding('building_banana_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_banana_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -2878,6 +3326,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_silk_plantation').IsSet, Not(IsValid(State.GetBuilding('building_silk_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_silk_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -2952,6 +3414,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_rubber_plantation').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_rubber_plantation').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_rubber_plantation'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_rubber_plantation').IsSet, Not(IsValid(State.GetBuilding('building_rubber_plantation').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_rubber_plantation').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -3034,6 +3510,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_coal_mine').IsSet, Not(IsValid(State.GetBuilding('building_coal_mine').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_coal_mine').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -3108,6 +3598,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_iron_mine').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_iron_mine').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_iron_mine'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_iron_mine').IsSet, Not(IsValid(State.GetBuilding('building_iron_mine').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_iron_mine').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -3190,6 +3694,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_lead_mine').IsSet, Not(IsValid(State.GetBuilding('building_lead_mine').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_lead_mine').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -3264,6 +3782,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_sulfur_mine').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_sulfur_mine').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_sulfur_mine'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_sulfur_mine').IsSet, Not(IsValid(State.GetBuilding('building_sulfur_mine').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_sulfur_mine').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -3346,6 +3878,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_gold_mine').IsSet, Not(IsValid(State.GetBuilding('building_gold_mine').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_gold_mine').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -3420,6 +3966,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_logging_camp').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_logging_camp').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_logging_camp'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_logging_camp').IsSet, Not(IsValid(State.GetBuilding('building_logging_camp').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_logging_camp').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -3502,6 +4062,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_fishing_wharf').IsSet, Not(IsValid(State.GetBuilding('building_fishing_wharf').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_fishing_wharf').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -3576,6 +4150,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_whaling_station').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_whaling_station').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_whaling_station'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_whaling_station').IsSet, Not(IsValid(State.GetBuilding('building_whaling_station').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_whaling_station').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -3658,6 +4246,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_oil_rig').IsSet, Not(IsValid(State.GetBuilding('building_oil_rig').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_oil_rig').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -3732,6 +4334,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_art_academy').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_art_academy').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_art_academy'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_art_academy').IsSet, Not(IsValid(State.GetBuilding('building_art_academy').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_art_academy').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
@@ -3814,6 +4430,20 @@ types zwfit_hud_types
 							}
 						}
 					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_port').IsSet, Not(IsValid(State.GetBuilding('building_port').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_port').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -3888,6 +4518,20 @@ types zwfit_hud_types
 									trigger_on_create = yes
 									duration = 2
 									on_finish = "[GetScriptedGui('zwfit_why_railway').Execute(GuiScope.SetRoot(State.MakeScope).AddScope('player', GetPlayer.MakeScope).AddScope('valid', MakeScopeValue(Select_CFixedPoint(IsValid(State.GetBuilding('building_railway').QueueConstruction), '(CFixedPoint)1', '(CFixedPoint)0'))).AddScope('room', MakeScopeValue(Subtract_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zw_value_scsab_wanted_construction_num'), IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue)))).AddScope('missing', MakeScopeValue(State.MakeScope.ScriptValue('zwfit_missing_railway'))).End)]"
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						datamodel = "[DataModelRepeatedItem(Select_int32(And(State.MakeScope.Var('zwfit_left_railway').IsSet, Not(IsValid(State.GetBuilding('building_railway').QueueConstruction))), '(int32)1', '(int32)0'))]"
+						item = {
+							widget = {
+								size = { 1 1 }
+								state = {
+									name = zwfit_drop
+									trigger_on_create = yes
+									duration = 60
+									on_finish = "[GetScriptedGui('zwfit_drop_railway').Execute(GuiScope.SetRoot(State.MakeScope).End)]"
 								}
 							}
 						}
