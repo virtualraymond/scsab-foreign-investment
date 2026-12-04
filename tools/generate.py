@@ -26,8 +26,21 @@ tobacco_plantation sugar_plantation banana_plantation silk_plantation rubber_pla
 coal_mine iron_mine lead_mine sulfur_mine gold_mine logging_camp fishing_wharf
 whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
-import datetime
-BUILD = "v1.16 " + datetime.datetime.now().strftime("%H:%M")  # shown in labels to spot hot reloads
+import subprocess
+
+
+def _build_stamp():
+    # git short hash instead of wall-clock time: the stamp only changes when the code does, so
+    # regenerating does not rewrite the .yml (and trigger a hot reload) every minute.
+    try:
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10)
+        h = r.stdout.strip()
+        return h if r.returncode == 0 and h else "nogit"
+    except Exception:
+        return "nogit"
+
+
+BUILD = "v1.17 " + _build_stamp()  # shown in labels to spot hot reloads
 
 
 def short(t):
