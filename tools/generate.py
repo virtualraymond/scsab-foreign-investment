@@ -6,9 +6,14 @@ Every planned building gets its own per-type state variables, so several buildin
 foreign state can be expanded at once (like the domestic expansion does).
 """
 from pathlib import Path
+import os
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
+# Source files that exist only where the game / SCSAB are installed. When they are missing the
+# generator falls back to the copies already embedded in the generated files.
+VIC3_GAME_DIR = os.environ.get("VIC3_GAME_DIR", "C:/Program Files (x86)/Steam/steamapps/common/Victoria 3/game")
+SCSAB_DIR = os.environ.get("SCSAB_DIR", "C:/Program Files (x86)/Steam/steamapps/workshop/content/529340/3357811223")
 BOM = "\ufeff"
 NL = "\\n"  # a literal backslash-n for .yml strings
 
@@ -1500,10 +1505,17 @@ zwfit_mark_building = {{
 
 # SCSAB's own domestic railway step, unchanged except that it follows the railway setting
 # (skipped for Off, Subjects only and Outside my market).
-_rail = Path(r"C:/Program Files (x86)/Steam/steamapps/workshop/content/529340/3357811223/common/scripted_effects/zw_scsab_effects_3_railway.txt").read_text(encoding="utf-8-sig")
-assert _rail.count("\t\t\thas_variable = zw_var_scsab_construct_railway\n") == 1
-_rail = _rail.replace("\t\t\thas_variable = zw_var_scsab_construct_railway\n", "\t\t\thas_variable = zw_var_scsab_construct_railway\n\t\t\t# railway setting includes domestic: Domestic only, My market, Everywhere\n\t\t\tOR = { zwfit_rcombo = 1 zwfit_rcombo = 3 zwfit_rcombo = 5 }\n")
-_rail = _rail.replace("zw_effect_scsab_construct_railway = {", "REPLACE:zw_effect_scsab_construct_railway = {", 1)
+_rail_src = Path(SCSAB_DIR) / "common/scripted_effects/zw_scsab_effects_3_railway.txt"
+if _rail_src.exists():
+    _rail = _rail_src.read_text(encoding="utf-8-sig")
+    assert _rail.count("\t\t\thas_variable = zw_var_scsab_construct_railway\n") == 1
+    _rail = _rail.replace("\t\t\thas_variable = zw_var_scsab_construct_railway\n", "\t\t\thas_variable = zw_var_scsab_construct_railway\n\t\t\t# railway setting includes domestic: Domestic only, My market, Everywhere\n\t\t\tOR = { zwfit_rcombo = 1 zwfit_rcombo = 3 zwfit_rcombo = 5 }\n")
+    _rail = _rail.replace("zw_effect_scsab_construct_railway = {", "REPLACE:zw_effect_scsab_construct_railway = {", 1)
+else:
+    # No SCSAB install here: reuse the body of the existing generated file (it already carries
+    # the OR = { zwfit_rcombo ... } edit and the REPLACE: prefix).
+    print("note: SCSAB railway effect taken from existing common/scripted_effects/zwfit_railway.txt")
+    _rail = (ROOT / "common/scripted_effects/zwfit_railway.txt").read_text(encoding="utf-8-sig").split("\n", 1)[1]
 write("common/scripted_effects/zwfit_railway.txt", "# Copied from Supply Chain Semi-Auto Builder (zw_scsab_effects_3_railway.txt) at build time.\n" + _rail)
 
 # ---------------------------------------------------------------- scripted GUIs (one per type)
@@ -1841,11 +1853,22 @@ _unused = ("\n".join(f"""		flowcontainer = {{
 """ + REASONS + """
 		}""" for k in range(1, SLOTS + 1)))
 
-VANILLA = Path(r"C:/Program Files (x86)/Steam/steamapps/common/Victoria 3/game/gui/timemanip.gui")
-lines = VANILLA.read_text(encoding="utf-8-sig").split("\n")
-start = next(i for i, l in enumerate(lines) if l.startswith("\ttype pause_border = widget {"))
-end = next(i for i in range(start + 1, len(lines)) if lines[i] == "\t}")
-pause_border = "\n".join(lines[start:end])
+VANILLA = Path(VIC3_GAME_DIR) / "gui/timemanip.gui"
+if VANILLA.exists():
+    lines = VANILLA.read_text(encoding="utf-8-sig").split("\n")
+    start = next(i for i, l in enumerate(lines) if l.startswith("\ttype pause_border = widget {"))
+    end = next(i for i in range(start + 1, len(lines)) if lines[i] == "\t}")
+    pause_border = "\n".join(lines[start:end])
+else:
+    # No game install here: cut the vanilla block out of the existing generated HUD file (it is
+    # followed by the mod's own children, starting at the queue-count sync comment).
+    print("note: pause_border taken from existing gui/0000_zwfit_hud.gui")
+    lines = (ROOT / "gui/0000_zwfit_hud.gui").read_text(encoding="utf-8-sig").split("\n")
+    start = next(i for i, l in enumerate(lines) if l.startswith("\ttype pause_border = widget {"))
+    end = next(i for i in range(start + 1, len(lines)) if "# ---- zwfit: queue-count sync" in lines[i])
+    while lines[end - 1].strip() == "":
+        end -= 1
+    pause_border = "\n".join(lines[start:end])
 write("gui/0000_zwfit_hud.gui", f"""# SCSAB Foreign Investment: always-on investor.
 # Copy of vanilla pause_border (gui/timemanip.gui, 1.15.3) with one extra child. GUI types are
 # first-loaded-wins and this file sorts first, so this copy replaces the vanilla one.
