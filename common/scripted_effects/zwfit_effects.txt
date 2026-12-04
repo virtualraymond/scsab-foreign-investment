@@ -192,30 +192,9 @@ zwfit_clear_state = {
 	if = { limit = { has_variable = zwfit_target_railway } remove_variable = zwfit_target_railway }
 	if = { limit = { has_variable = zwfit_b_railway } remove_variable = zwfit_b_railway }
 	if = { limit = { has_variable = zwfit_any } remove_variable = zwfit_any }
-	if = { limit = { has_variable = zwfit_slotted } remove_variable = zwfit_slotted }
 }
 
 zwfit_clear = {
-	every_country = {
-		limit = { has_variable = zwfit_refused }
-		remove_variable = zwfit_refused
-	}
-	if = { limit = { has_variable = zwfit_slot_1 } remove_variable = zwfit_slot_1 }
-	if = { limit = { has_variable = zwfit_slot_2 } remove_variable = zwfit_slot_2 }
-	if = { limit = { has_variable = zwfit_slot_3 } remove_variable = zwfit_slot_3 }
-	if = { limit = { has_variable = zwfit_slot_4 } remove_variable = zwfit_slot_4 }
-	if = { limit = { has_variable = zwfit_slot_5 } remove_variable = zwfit_slot_5 }
-	if = { limit = { has_variable = zwfit_slot_6 } remove_variable = zwfit_slot_6 }
-	if = { limit = { has_variable = zwfit_slot_7 } remove_variable = zwfit_slot_7 }
-	if = { limit = { has_variable = zwfit_slot_8 } remove_variable = zwfit_slot_8 }
-	if = { limit = { has_variable = zwfit_slot_9 } remove_variable = zwfit_slot_9 }
-	if = { limit = { has_variable = zwfit_slot_10 } remove_variable = zwfit_slot_10 }
-	if = { limit = { has_variable = zwfit_slot_11 } remove_variable = zwfit_slot_11 }
-	if = { limit = { has_variable = zwfit_slot_12 } remove_variable = zwfit_slot_12 }
-	if = { limit = { has_variable = zwfit_slot_13 } remove_variable = zwfit_slot_13 }
-	if = { limit = { has_variable = zwfit_slot_14 } remove_variable = zwfit_slot_14 }
-	if = { limit = { has_variable = zwfit_slot_15 } remove_variable = zwfit_slot_15 }
-	if = { limit = { has_variable = zwfit_slot_16 } remove_variable = zwfit_slot_16 }
 	clear_variable_list = zwfit_q_food_industry
 	clear_variable_list = zwfit_q_textile_mill
 	clear_variable_list = zwfit_q_furniture_manufactory
@@ -270,9 +249,6 @@ zwfit_clear = {
 		}
 	}
 }
-
-# Country scope. 0 = foreign off, 1 = my market, 2 = everywhere.
-# (zwfit_mode is a script value, see zwfit_values.txt: 0 off, 1 my subjects, 2 my market, 3 everywhere)
 
 # One planner for domestic AND foreign expansion. Replaces Supply Chain Semi-Auto Builder's
 # own step (called once a month from its journal entry's pulse), so both halves share one
@@ -1073,7 +1049,7 @@ REPLACE:zw_effect_scsab_expand_building = {
 		else_if = { limit = { local_var:zwfit_nrps < 1 } set_variable = { name = zwfit_dbg_rwhy value = 9 } }
 		else = { set_variable = { name = zwfit_dbg_rwhy value = 10 } }
 		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] REASONS domestic [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_dwhy').GetValue|0] | foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fwhy').GetValue|0] | railways why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rwhy').GetValue|0] planned [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrps').GetValue|0] states [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrpl').GetValue|0] levels"
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownNow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_domnow').GetValue|0] ownAtSync [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] foreignEstimate [THIS.GetCountry.MakeScope.Var('zwfit_dbg_extra').GetValue|0] domesticReallyAdded [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndoma').GetValue|0] cannotAdd: underConstruction [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxuc').GetValue|0] manufacturing [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxman').GetValue|0] noFreeArableLand [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxland').GetValue|0] levelsCappedByGame [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ncap').GetValue|0] syncCount [THIS.GetCountry.MakeScope.Var('zwfit_sync_n').GetValue|0] guiRows [THIS.GetCountry.MakeScope.Var('zwfit_gui_rows').GetValue|0] inactiveAtSync [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0]"
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] guiQueue [THIS.GetCountry.MakeScope.Var('zwfit_gui_queue').GetValue|0] ownNow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_domnow').GetValue|0] ownAtSync [THIS.GetCountry.MakeScope.Var('zwfit_sync_dom').GetValue|0] foreignEstimate [THIS.GetCountry.MakeScope.Var('zwfit_dbg_extra').GetValue|0] domesticReallyAdded [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndoma').GetValue|0] cannotAdd: underConstruction [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxuc').GetValue|0] manufacturing [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxman').GetValue|0] noFreeArableLand [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxland').GetValue|0] levelsCappedByGame [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ncap').GetValue|0] syncCount [THIS.GetCountry.MakeScope.Var('zwfit_sync_n').GetValue|0] inactiveAtSync [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0]"
 	}
 }
 
@@ -1404,32 +1380,6 @@ zwfit_queue_domestic = {
 				start_building_construction = building_railway
 			}
 		}
-	}
-}
-
-# Diagnostic for "Everywhere": remember one foreign state outside your market where you own
-# levels, so the status line can show whether the interface can reach it through a variable.
-zwfit_probe = {
-	if = { limit = { has_variable = zwfit_probe_state } remove_variable = zwfit_probe_state }
-	random_country = {
-		limit = {
-			NOT = { this = root }
-			any_scope_building = {
-				levels_owned_by_country = { target = root value >= 1 }
-				NOT = { state = { market = root.market } }
-			}
-		}
-		random_scope_building = {
-			limit = {
-				levels_owned_by_country = { target = root value >= 1 }
-				NOT = { state = { market = root.market } }
-			}
-			state = { save_scope_as = zwfit_probe_s }
-		}
-	}
-	if = {
-		limit = { exists = scope:zwfit_probe_s }
-		set_variable = { name = zwfit_probe_state value = scope:zwfit_probe_s }
 	}
 }
 

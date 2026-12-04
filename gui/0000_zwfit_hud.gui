@@ -187,7 +187,6 @@ types zwfit_hud_types
 						duration = 0.2
 						next = zwfit_sync_b
 						on_start = "[GetScriptedGui('zwfit_sync').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('gq', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))).AddScope('gi', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumInactiveAndNonShownGovernmentConstructionQueueElements))).End)]"
-						on_start = "[GetScriptedGui('zwfit_sync_rows').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('gr', MakeScopeValue(IntToFixedPoint(GetDataModelSize(AccessPlayer.AccessGovernmentConstructionQueue)))).End)]"
 					}
 					state = {
 						name = zwfit_sync_b
@@ -231,7 +230,6 @@ types zwfit_hud_types
 												trigger_on_create = yes
 												duration = 0.3
 												next = zwfit_fix_b
-												on_start = "[GetScriptedGui('zwfit_moved').Execute(GuiScope.SetRoot(ConstructionQueueElement.GetState.MakeScope).AddScope('idx', MakeScopeValue(IntToFixedPoint(ConstructionQueueElement.GetIndex))).AddScope('qn', MakeScopeValue(IntToFixedPoint(GetPlayer.GetNumGovernmentConstructionsInQueue))).End)]"
 												on_finish = "[Execute(ConstructionQueueElement.MoveToBottom)]"
 											}
 											state = {

@@ -51,15 +51,6 @@ zwfit_scan_done = {
 	}
 }
 
-# Diagnostic, called next to zwfit_sync: number of rows in the government queue as the
-# interface lists them (to tell rows from levels). Scope = the player.
-zwfit_sync_rows = {
-	scope = country
-	effect = {
-		set_variable = { name = zwfit_gui_rows value = scope:gr }
-	}
-}
-
 # Called by the HUD when the game's answer to "may I invest in this country?" differs from what
 # script last stored. Scope = that country.
 zwfit_rights = {
@@ -75,17 +66,6 @@ zwfit_rights = {
 			if = { limit = { has_variable = zwfit_rights } remove_variable = zwfit_rights }
 			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RIGHTS no: you may not invest in [THIS.GetCountry.GetNameNoFormatting]"
 		}
-	}
-}
-
-# Called by the HUD queue-order fixer just before it moves one of your foreign investments
-# from the top of the queue to the bottom. Scope = that building's state. Logging only.
-zwfit_moved = {
-	scope = state
-	effect = {
-		set_variable = { name = zwfit_f_idx value = scope:idx }
-		set_variable = { name = zwfit_f_qn value = scope:qn }
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] MOVED a new foreign level in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) from queue position [THIS.GetState.MakeScope.Var('zwfit_f_idx').GetValue|0] to the bottom (queue [THIS.GetState.MakeScope.Var('zwfit_f_qn').GetValue|0])"
 	}
 }
 
@@ -191,6 +171,7 @@ zwfit_drop_food_industry = {
 		if = { limit = { has_variable = zwfit_target_food_industry } remove_variable = zwfit_target_food_industry }
 		if = { limit = { has_variable = zwfit_b_food_industry } remove_variable = zwfit_b_food_industry }
 		if = { limit = { has_variable = zwfit_why_food_industry } remove_variable = zwfit_why_food_industry }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP food_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -295,6 +276,7 @@ zwfit_drop_textile_mill = {
 		if = { limit = { has_variable = zwfit_target_textile_mill } remove_variable = zwfit_target_textile_mill }
 		if = { limit = { has_variable = zwfit_b_textile_mill } remove_variable = zwfit_b_textile_mill }
 		if = { limit = { has_variable = zwfit_why_textile_mill } remove_variable = zwfit_why_textile_mill }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP textile_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -399,6 +381,7 @@ zwfit_drop_furniture_manufactory = {
 		if = { limit = { has_variable = zwfit_target_furniture_manufactory } remove_variable = zwfit_target_furniture_manufactory }
 		if = { limit = { has_variable = zwfit_b_furniture_manufactory } remove_variable = zwfit_b_furniture_manufactory }
 		if = { limit = { has_variable = zwfit_why_furniture_manufactory } remove_variable = zwfit_why_furniture_manufactory }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP furniture_manufactory in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -503,6 +486,7 @@ zwfit_drop_glassworks = {
 		if = { limit = { has_variable = zwfit_target_glassworks } remove_variable = zwfit_target_glassworks }
 		if = { limit = { has_variable = zwfit_b_glassworks } remove_variable = zwfit_b_glassworks }
 		if = { limit = { has_variable = zwfit_why_glassworks } remove_variable = zwfit_why_glassworks }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP glassworks in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -607,6 +591,7 @@ zwfit_drop_tooling_workshop = {
 		if = { limit = { has_variable = zwfit_target_tooling_workshop } remove_variable = zwfit_target_tooling_workshop }
 		if = { limit = { has_variable = zwfit_b_tooling_workshop } remove_variable = zwfit_b_tooling_workshop }
 		if = { limit = { has_variable = zwfit_why_tooling_workshop } remove_variable = zwfit_why_tooling_workshop }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP tooling_workshop in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -711,6 +696,7 @@ zwfit_drop_paper_mill = {
 		if = { limit = { has_variable = zwfit_target_paper_mill } remove_variable = zwfit_target_paper_mill }
 		if = { limit = { has_variable = zwfit_b_paper_mill } remove_variable = zwfit_b_paper_mill }
 		if = { limit = { has_variable = zwfit_why_paper_mill } remove_variable = zwfit_why_paper_mill }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP paper_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -815,6 +801,7 @@ zwfit_drop_shipyard = {
 		if = { limit = { has_variable = zwfit_target_shipyard } remove_variable = zwfit_target_shipyard }
 		if = { limit = { has_variable = zwfit_b_shipyard } remove_variable = zwfit_b_shipyard }
 		if = { limit = { has_variable = zwfit_why_shipyard } remove_variable = zwfit_why_shipyard }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP shipyard in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -919,6 +906,7 @@ zwfit_drop_chemical_plant = {
 		if = { limit = { has_variable = zwfit_target_chemical_plant } remove_variable = zwfit_target_chemical_plant }
 		if = { limit = { has_variable = zwfit_b_chemical_plant } remove_variable = zwfit_b_chemical_plant }
 		if = { limit = { has_variable = zwfit_why_chemical_plant } remove_variable = zwfit_why_chemical_plant }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP chemical_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1023,6 +1011,7 @@ zwfit_drop_explosives_factory = {
 		if = { limit = { has_variable = zwfit_target_explosives_factory } remove_variable = zwfit_target_explosives_factory }
 		if = { limit = { has_variable = zwfit_b_explosives_factory } remove_variable = zwfit_b_explosives_factory }
 		if = { limit = { has_variable = zwfit_why_explosives_factory } remove_variable = zwfit_why_explosives_factory }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP explosives_factory in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1127,6 +1116,7 @@ zwfit_drop_synthetics_plant = {
 		if = { limit = { has_variable = zwfit_target_synthetics_plant } remove_variable = zwfit_target_synthetics_plant }
 		if = { limit = { has_variable = zwfit_b_synthetics_plant } remove_variable = zwfit_b_synthetics_plant }
 		if = { limit = { has_variable = zwfit_why_synthetics_plant } remove_variable = zwfit_why_synthetics_plant }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP synthetics_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1231,6 +1221,7 @@ zwfit_drop_steel_mill = {
 		if = { limit = { has_variable = zwfit_target_steel_mill } remove_variable = zwfit_target_steel_mill }
 		if = { limit = { has_variable = zwfit_b_steel_mill } remove_variable = zwfit_b_steel_mill }
 		if = { limit = { has_variable = zwfit_why_steel_mill } remove_variable = zwfit_why_steel_mill }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP steel_mill in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1335,6 +1326,7 @@ zwfit_drop_motor_industry = {
 		if = { limit = { has_variable = zwfit_target_motor_industry } remove_variable = zwfit_target_motor_industry }
 		if = { limit = { has_variable = zwfit_b_motor_industry } remove_variable = zwfit_b_motor_industry }
 		if = { limit = { has_variable = zwfit_why_motor_industry } remove_variable = zwfit_why_motor_industry }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP motor_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1439,6 +1431,7 @@ zwfit_drop_automotive_industry = {
 		if = { limit = { has_variable = zwfit_target_automotive_industry } remove_variable = zwfit_target_automotive_industry }
 		if = { limit = { has_variable = zwfit_b_automotive_industry } remove_variable = zwfit_b_automotive_industry }
 		if = { limit = { has_variable = zwfit_why_automotive_industry } remove_variable = zwfit_why_automotive_industry }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP automotive_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1543,6 +1536,7 @@ zwfit_drop_electrics_industry = {
 		if = { limit = { has_variable = zwfit_target_electrics_industry } remove_variable = zwfit_target_electrics_industry }
 		if = { limit = { has_variable = zwfit_b_electrics_industry } remove_variable = zwfit_b_electrics_industry }
 		if = { limit = { has_variable = zwfit_why_electrics_industry } remove_variable = zwfit_why_electrics_industry }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP electrics_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1647,6 +1641,7 @@ zwfit_drop_arms_industry = {
 		if = { limit = { has_variable = zwfit_target_arms_industry } remove_variable = zwfit_target_arms_industry }
 		if = { limit = { has_variable = zwfit_b_arms_industry } remove_variable = zwfit_b_arms_industry }
 		if = { limit = { has_variable = zwfit_why_arms_industry } remove_variable = zwfit_why_arms_industry }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP arms_industry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1751,6 +1746,7 @@ zwfit_drop_artillery_foundry = {
 		if = { limit = { has_variable = zwfit_target_artillery_foundry } remove_variable = zwfit_target_artillery_foundry }
 		if = { limit = { has_variable = zwfit_b_artillery_foundry } remove_variable = zwfit_b_artillery_foundry }
 		if = { limit = { has_variable = zwfit_why_artillery_foundry } remove_variable = zwfit_why_artillery_foundry }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP artillery_foundry in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1855,6 +1851,7 @@ zwfit_drop_munition_plant = {
 		if = { limit = { has_variable = zwfit_target_munition_plant } remove_variable = zwfit_target_munition_plant }
 		if = { limit = { has_variable = zwfit_b_munition_plant } remove_variable = zwfit_b_munition_plant }
 		if = { limit = { has_variable = zwfit_why_munition_plant } remove_variable = zwfit_why_munition_plant }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP munition_plant in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -1959,6 +1956,7 @@ zwfit_drop_rye_farm = {
 		if = { limit = { has_variable = zwfit_target_rye_farm } remove_variable = zwfit_target_rye_farm }
 		if = { limit = { has_variable = zwfit_b_rye_farm } remove_variable = zwfit_b_rye_farm }
 		if = { limit = { has_variable = zwfit_why_rye_farm } remove_variable = zwfit_why_rye_farm }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP rye_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2063,6 +2061,7 @@ zwfit_drop_wheat_farm = {
 		if = { limit = { has_variable = zwfit_target_wheat_farm } remove_variable = zwfit_target_wheat_farm }
 		if = { limit = { has_variable = zwfit_b_wheat_farm } remove_variable = zwfit_b_wheat_farm }
 		if = { limit = { has_variable = zwfit_why_wheat_farm } remove_variable = zwfit_why_wheat_farm }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP wheat_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2167,6 +2166,7 @@ zwfit_drop_rice_farm = {
 		if = { limit = { has_variable = zwfit_target_rice_farm } remove_variable = zwfit_target_rice_farm }
 		if = { limit = { has_variable = zwfit_b_rice_farm } remove_variable = zwfit_b_rice_farm }
 		if = { limit = { has_variable = zwfit_why_rice_farm } remove_variable = zwfit_why_rice_farm }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP rice_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2271,6 +2271,7 @@ zwfit_drop_maize_farm = {
 		if = { limit = { has_variable = zwfit_target_maize_farm } remove_variable = zwfit_target_maize_farm }
 		if = { limit = { has_variable = zwfit_b_maize_farm } remove_variable = zwfit_b_maize_farm }
 		if = { limit = { has_variable = zwfit_why_maize_farm } remove_variable = zwfit_why_maize_farm }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP maize_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2375,6 +2376,7 @@ zwfit_drop_millet_farm = {
 		if = { limit = { has_variable = zwfit_target_millet_farm } remove_variable = zwfit_target_millet_farm }
 		if = { limit = { has_variable = zwfit_b_millet_farm } remove_variable = zwfit_b_millet_farm }
 		if = { limit = { has_variable = zwfit_why_millet_farm } remove_variable = zwfit_why_millet_farm }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP millet_farm in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2479,6 +2481,7 @@ zwfit_drop_vineyard = {
 		if = { limit = { has_variable = zwfit_target_vineyard } remove_variable = zwfit_target_vineyard }
 		if = { limit = { has_variable = zwfit_b_vineyard } remove_variable = zwfit_b_vineyard }
 		if = { limit = { has_variable = zwfit_why_vineyard } remove_variable = zwfit_why_vineyard }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP vineyard in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2583,6 +2586,7 @@ zwfit_drop_livestock_ranch = {
 		if = { limit = { has_variable = zwfit_target_livestock_ranch } remove_variable = zwfit_target_livestock_ranch }
 		if = { limit = { has_variable = zwfit_b_livestock_ranch } remove_variable = zwfit_b_livestock_ranch }
 		if = { limit = { has_variable = zwfit_why_livestock_ranch } remove_variable = zwfit_why_livestock_ranch }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP livestock_ranch in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2687,6 +2691,7 @@ zwfit_drop_coffee_plantation = {
 		if = { limit = { has_variable = zwfit_target_coffee_plantation } remove_variable = zwfit_target_coffee_plantation }
 		if = { limit = { has_variable = zwfit_b_coffee_plantation } remove_variable = zwfit_b_coffee_plantation }
 		if = { limit = { has_variable = zwfit_why_coffee_plantation } remove_variable = zwfit_why_coffee_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP coffee_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2791,6 +2796,7 @@ zwfit_drop_cotton_plantation = {
 		if = { limit = { has_variable = zwfit_target_cotton_plantation } remove_variable = zwfit_target_cotton_plantation }
 		if = { limit = { has_variable = zwfit_b_cotton_plantation } remove_variable = zwfit_b_cotton_plantation }
 		if = { limit = { has_variable = zwfit_why_cotton_plantation } remove_variable = zwfit_why_cotton_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP cotton_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2895,6 +2901,7 @@ zwfit_drop_dye_plantation = {
 		if = { limit = { has_variable = zwfit_target_dye_plantation } remove_variable = zwfit_target_dye_plantation }
 		if = { limit = { has_variable = zwfit_b_dye_plantation } remove_variable = zwfit_b_dye_plantation }
 		if = { limit = { has_variable = zwfit_why_dye_plantation } remove_variable = zwfit_why_dye_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP dye_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -2999,6 +3006,7 @@ zwfit_drop_opium_plantation = {
 		if = { limit = { has_variable = zwfit_target_opium_plantation } remove_variable = zwfit_target_opium_plantation }
 		if = { limit = { has_variable = zwfit_b_opium_plantation } remove_variable = zwfit_b_opium_plantation }
 		if = { limit = { has_variable = zwfit_why_opium_plantation } remove_variable = zwfit_why_opium_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP opium_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -3103,6 +3111,7 @@ zwfit_drop_tea_plantation = {
 		if = { limit = { has_variable = zwfit_target_tea_plantation } remove_variable = zwfit_target_tea_plantation }
 		if = { limit = { has_variable = zwfit_b_tea_plantation } remove_variable = zwfit_b_tea_plantation }
 		if = { limit = { has_variable = zwfit_why_tea_plantation } remove_variable = zwfit_why_tea_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP tea_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -3207,6 +3216,7 @@ zwfit_drop_tobacco_plantation = {
 		if = { limit = { has_variable = zwfit_target_tobacco_plantation } remove_variable = zwfit_target_tobacco_plantation }
 		if = { limit = { has_variable = zwfit_b_tobacco_plantation } remove_variable = zwfit_b_tobacco_plantation }
 		if = { limit = { has_variable = zwfit_why_tobacco_plantation } remove_variable = zwfit_why_tobacco_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP tobacco_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -3311,6 +3321,7 @@ zwfit_drop_sugar_plantation = {
 		if = { limit = { has_variable = zwfit_target_sugar_plantation } remove_variable = zwfit_target_sugar_plantation }
 		if = { limit = { has_variable = zwfit_b_sugar_plantation } remove_variable = zwfit_b_sugar_plantation }
 		if = { limit = { has_variable = zwfit_why_sugar_plantation } remove_variable = zwfit_why_sugar_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP sugar_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -3415,6 +3426,7 @@ zwfit_drop_banana_plantation = {
 		if = { limit = { has_variable = zwfit_target_banana_plantation } remove_variable = zwfit_target_banana_plantation }
 		if = { limit = { has_variable = zwfit_b_banana_plantation } remove_variable = zwfit_b_banana_plantation }
 		if = { limit = { has_variable = zwfit_why_banana_plantation } remove_variable = zwfit_why_banana_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP banana_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -3519,6 +3531,7 @@ zwfit_drop_silk_plantation = {
 		if = { limit = { has_variable = zwfit_target_silk_plantation } remove_variable = zwfit_target_silk_plantation }
 		if = { limit = { has_variable = zwfit_b_silk_plantation } remove_variable = zwfit_b_silk_plantation }
 		if = { limit = { has_variable = zwfit_why_silk_plantation } remove_variable = zwfit_why_silk_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP silk_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -3623,6 +3636,7 @@ zwfit_drop_rubber_plantation = {
 		if = { limit = { has_variable = zwfit_target_rubber_plantation } remove_variable = zwfit_target_rubber_plantation }
 		if = { limit = { has_variable = zwfit_b_rubber_plantation } remove_variable = zwfit_b_rubber_plantation }
 		if = { limit = { has_variable = zwfit_why_rubber_plantation } remove_variable = zwfit_why_rubber_plantation }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP rubber_plantation in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -3727,6 +3741,7 @@ zwfit_drop_coal_mine = {
 		if = { limit = { has_variable = zwfit_target_coal_mine } remove_variable = zwfit_target_coal_mine }
 		if = { limit = { has_variable = zwfit_b_coal_mine } remove_variable = zwfit_b_coal_mine }
 		if = { limit = { has_variable = zwfit_why_coal_mine } remove_variable = zwfit_why_coal_mine }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP coal_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -3831,6 +3846,7 @@ zwfit_drop_iron_mine = {
 		if = { limit = { has_variable = zwfit_target_iron_mine } remove_variable = zwfit_target_iron_mine }
 		if = { limit = { has_variable = zwfit_b_iron_mine } remove_variable = zwfit_b_iron_mine }
 		if = { limit = { has_variable = zwfit_why_iron_mine } remove_variable = zwfit_why_iron_mine }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP iron_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -3935,6 +3951,7 @@ zwfit_drop_lead_mine = {
 		if = { limit = { has_variable = zwfit_target_lead_mine } remove_variable = zwfit_target_lead_mine }
 		if = { limit = { has_variable = zwfit_b_lead_mine } remove_variable = zwfit_b_lead_mine }
 		if = { limit = { has_variable = zwfit_why_lead_mine } remove_variable = zwfit_why_lead_mine }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP lead_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -4039,6 +4056,7 @@ zwfit_drop_sulfur_mine = {
 		if = { limit = { has_variable = zwfit_target_sulfur_mine } remove_variable = zwfit_target_sulfur_mine }
 		if = { limit = { has_variable = zwfit_b_sulfur_mine } remove_variable = zwfit_b_sulfur_mine }
 		if = { limit = { has_variable = zwfit_why_sulfur_mine } remove_variable = zwfit_why_sulfur_mine }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP sulfur_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -4143,6 +4161,7 @@ zwfit_drop_gold_mine = {
 		if = { limit = { has_variable = zwfit_target_gold_mine } remove_variable = zwfit_target_gold_mine }
 		if = { limit = { has_variable = zwfit_b_gold_mine } remove_variable = zwfit_b_gold_mine }
 		if = { limit = { has_variable = zwfit_why_gold_mine } remove_variable = zwfit_why_gold_mine }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP gold_mine in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -4247,6 +4266,7 @@ zwfit_drop_logging_camp = {
 		if = { limit = { has_variable = zwfit_target_logging_camp } remove_variable = zwfit_target_logging_camp }
 		if = { limit = { has_variable = zwfit_b_logging_camp } remove_variable = zwfit_b_logging_camp }
 		if = { limit = { has_variable = zwfit_why_logging_camp } remove_variable = zwfit_why_logging_camp }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP logging_camp in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -4351,6 +4371,7 @@ zwfit_drop_fishing_wharf = {
 		if = { limit = { has_variable = zwfit_target_fishing_wharf } remove_variable = zwfit_target_fishing_wharf }
 		if = { limit = { has_variable = zwfit_b_fishing_wharf } remove_variable = zwfit_b_fishing_wharf }
 		if = { limit = { has_variable = zwfit_why_fishing_wharf } remove_variable = zwfit_why_fishing_wharf }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP fishing_wharf in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -4455,6 +4476,7 @@ zwfit_drop_whaling_station = {
 		if = { limit = { has_variable = zwfit_target_whaling_station } remove_variable = zwfit_target_whaling_station }
 		if = { limit = { has_variable = zwfit_b_whaling_station } remove_variable = zwfit_b_whaling_station }
 		if = { limit = { has_variable = zwfit_why_whaling_station } remove_variable = zwfit_why_whaling_station }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP whaling_station in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -4559,6 +4581,7 @@ zwfit_drop_oil_rig = {
 		if = { limit = { has_variable = zwfit_target_oil_rig } remove_variable = zwfit_target_oil_rig }
 		if = { limit = { has_variable = zwfit_b_oil_rig } remove_variable = zwfit_b_oil_rig }
 		if = { limit = { has_variable = zwfit_why_oil_rig } remove_variable = zwfit_why_oil_rig }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP oil_rig in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -4663,6 +4686,7 @@ zwfit_drop_art_academy = {
 		if = { limit = { has_variable = zwfit_target_art_academy } remove_variable = zwfit_target_art_academy }
 		if = { limit = { has_variable = zwfit_b_art_academy } remove_variable = zwfit_b_art_academy }
 		if = { limit = { has_variable = zwfit_why_art_academy } remove_variable = zwfit_why_art_academy }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP art_academy in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -4767,6 +4791,7 @@ zwfit_drop_port = {
 		if = { limit = { has_variable = zwfit_target_port } remove_variable = zwfit_target_port }
 		if = { limit = { has_variable = zwfit_b_port } remove_variable = zwfit_b_port }
 		if = { limit = { has_variable = zwfit_why_port } remove_variable = zwfit_why_port }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP port in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
 
@@ -4871,5 +4896,6 @@ zwfit_drop_railway = {
 		if = { limit = { has_variable = zwfit_target_railway } remove_variable = zwfit_target_railway }
 		if = { limit = { has_variable = zwfit_b_railway } remove_variable = zwfit_b_railway }
 		if = { limit = { has_variable = zwfit_why_railway } remove_variable = zwfit_why_railway }
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DROP railway in [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]): the game refuses the investment"
 	}
 }
