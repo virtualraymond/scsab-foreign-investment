@@ -16,7 +16,9 @@ market and Everywhere do both.
   together by SCSAB's profit-per-level order, with no foreign bias. Foreign targets need no
   ownership: you do not have to own levels in a foreign state first, only the game's own
   investment rights apply.
-- One queue budget: wanted - queued government levels. Each building takes SCSAB's
+- One queue budget: wanted - levels already in the government queue. The planner runs from the
+  HUD (scripted GUI zwfit_run, worker zwfit_run_go) a moment after SCSAB's monthly pulse, with
+  the game's exact queue count (foreign levels included). Each building takes SCSAB's
   levels-per-building count, capped at what is left of the budget.
 - Each monthly run first drops last month's unfinished foreign plans, then replans.
 - Domestic levels are queued directly. Foreign levels are marked on the state; an invisible

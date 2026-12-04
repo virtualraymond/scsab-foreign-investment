@@ -117,6 +117,28 @@ for s in types:
         if f"GetScriptedGui('{name}')" not in hud_text:
             fail(f"6. gui/0000_zwfit_hud.gui does not reference {name}")
 
+# 7. Phase B: the planner is the scripted GUI zwfit_run, run by the HUD worker zwfit_run_go
+if "zwfit_run" not in sgui_defs:
+    fail("7. scripted GUI zwfit_run is not defined")
+if "name = zwfit_run_go" not in hud_text or "GetScriptedGui('zwfit_run')" not in hud_text:
+    fail("7. gui/0000_zwfit_hud.gui has no zwfit_run_go worker calling zwfit_run")
+eff_text = read(ROOT / "common/scripted_effects/zwfit_effects.txt")
+sg_text = read(ROOT / "common/scripted_guis/zwfit_scripted_guis.txt")
+if "zwfit_run_req" not in eff_text:
+    fail("7. zwfit_effects.txt does not set zwfit_run_req")
+for marker in ("zwfit_cands", "zwfit_found"):
+    if marker in eff_text:
+        fail(f"7. planner body ({marker}) is still in zwfit_effects.txt")
+    if marker not in sg_text:
+        fail(f"7. planner body ({marker}) is missing from zwfit_scripted_guis.txt")
+for gone in ("zwfit_domnow", "zwfit_extra", "zwfit_sync_dom", "scope:zw_scope_wanted_construction_num"):
+    for p in txt_files + gui_files:
+        txt = read(p)
+        # SCSAB's own railway effect (copied) legitimately reads scope:zw_scope_...; it still runs
+        # in SCSAB's pulse scope. The request step in zwfit_effects.txt reads it once as well.
+        if gone in txt and not (gone.startswith("scope:zw_scope") and p.name in ("zwfit_effects.txt", "zwfit_railway.txt")):
+            fail(f"7. {rel(p)} still mentions {gone}")
+
 if errors:
     print("check.py: %d problem(s)" % len(errors))
     for e in errors[:100]:
