@@ -6,8 +6,10 @@ Every planned building gets its own per-type state variables, so several buildin
 foreign state can be expanded at once (like the domestic expansion does).
 """
 from pathlib import Path
+import hashlib
 import os
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 # Source files that exist only where the game / SCSAB are installed. When they are missing the
@@ -41,6 +43,61 @@ def _build_stamp():
 
 
 BUILD = "v1.17 " + _build_stamp()  # shown in labels to spot hot reloads
+
+
+# ---------------------------------------------------------------- SCSAB dependency guard
+# This add-on REPLACEs / copies parts of Supply Chain Semi-Auto Builder. When SCSAB_DIR exists,
+# hash the SCSAB files we depend on and compare with the pinned hashes below, so a workshop
+# update that changes them is noticed before the copied railway effect or the replaced planner
+# silently drifts. Paste the printed dict here (only possible where SCSAB is installed).
+# Pass --accept-scsab to continue after reviewing a change.
+SCSAB_SHA256 = {}
+SCSAB_IDENTIFIERS = ("zw_effect_scsab_expand_building", "zw_trigger_scsab_building_type",
+                     "zw_value_scsab_wanted_construction_num", "zw_value_scsab_state_available_labor")
+
+
+def _scsab_hashes(base):
+    files = {"common/scripted_effects/zw_scsab_effects_3_railway.txt"}
+    for f in sorted(base.glob("common/**/*.txt")):
+        try:
+            text = f.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if any(re.search(r"^[ \t]*(?:\w+:)?" + re.escape(i) + r"\s*=", text, re.M) for i in SCSAB_IDENTIFIERS):
+            files.add(f.relative_to(base).as_posix())
+    out = {}
+    for rel_name in sorted(files):
+        f = base / rel_name
+        if f.is_file():
+            out[rel_name] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return out
+
+
+def _scsab_guard():
+    base = Path(SCSAB_DIR)
+    if not base.is_dir():
+        return
+    found = _scsab_hashes(base)
+    if not SCSAB_SHA256:
+        print("SCSAB_SHA256 = {")
+        for k, v in found.items():
+            print(f'    "{k}": "{v}",')
+        print("}")
+        print("SCSAB_SHA256 not pinned yet: paste the dict above into tools/generate.py")
+        return
+    changed = sorted(k for k in set(found) | set(SCSAB_SHA256) if found.get(k) != SCSAB_SHA256.get(k))
+    if changed:
+        print("SCSAB files differ from the pinned hashes:")
+        for k in changed:
+            state = "missing" if k not in found else ("new" if k not in SCSAB_SHA256 else "changed")
+            print(f"  {k} ({state})")
+        if "--accept-scsab" not in sys.argv:
+            print("Review the change, then re-run with --accept-scsab (and update SCSAB_SHA256).")
+            sys.exit(2)
+        print("--accept-scsab given: continuing")
+
+
+_scsab_guard()
 
 
 def short(t):
