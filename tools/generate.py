@@ -51,7 +51,13 @@ BUILD = "v1.17 " + _build_stamp()  # shown in labels to spot hot reloads
 # update that changes them is noticed before the copied railway effect or the replaced planner
 # silently drifts. Paste the printed dict here (only possible where SCSAB is installed).
 # Pass --accept-scsab to continue after reviewing a change.
-SCSAB_SHA256 = {}
+SCSAB_SHA256 = {
+    "common/journal_entries/zw_scsab_je.txt": "21e3acf6f9d3033bda9f14733a893663cfb8c23cfce61a674b76b97bacf2eb1c",
+    "common/script_values/zw_scsab_values.txt": "7d401e8bf7ef411e14def735b68f2c841899a62791271112cc5499c4ced6c02d",
+    "common/scripted_effects/zw_scsab_effects_3_railway.txt": "a10999a70f34c396428a36d8e16d997878c324615c870fa414362afb16cc733e",
+    "common/scripted_effects/zw_scsab_effects_5_supply_chains.txt": "a60a80bf41540ff1c542c26ff6ef6667d1d03657972555fbab27f4ea79ab25f6",
+    "common/scripted_triggers/zw_scsab_triggers_building_type.txt": "0ec4b722d0f3192bff7e0a392a457a95a1c745510f8830efba4c5d63295b7346",
+}
 SCSAB_IDENTIFIERS = ("zw_effect_scsab_expand_building", "zw_trigger_scsab_building_type",
                      "zw_value_scsab_wanted_construction_num", "zw_value_scsab_state_available_labor")
 
