@@ -15,30 +15,733 @@ zwfit_sync = {
 			set_variable = { name = zwfit_sync_hb days = 30 }
 			# no further copy for 10 game days (the planner only needs it once a month)
 			set_variable = { name = zwfit_sync_cd days = 10 }
-			# Same moment, the script's own count (own-country government levels only).
-			set_local_variable = { name = zwfit_d value = 0 }
-			# counted by halving steps (14 comparisons, up to 16383): a while loop stops after 1000
-			# rounds, which froze this count at 1000 once the queue grew past it
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 8192 } } change_local_variable = { name = zwfit_d add = 8192 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 4096 } } change_local_variable = { name = zwfit_d add = 4096 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 2048 } } change_local_variable = { name = zwfit_d add = 2048 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 1024 } } change_local_variable = { name = zwfit_d add = 1024 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 512 } } change_local_variable = { name = zwfit_d add = 512 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 256 } } change_local_variable = { name = zwfit_d add = 256 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 128 } } change_local_variable = { name = zwfit_d add = 128 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 64 } } change_local_variable = { name = zwfit_d add = 64 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 32 } } change_local_variable = { name = zwfit_d add = 32 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 16 } } change_local_variable = { name = zwfit_d add = 16 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 8 } } change_local_variable = { name = zwfit_d add = 8 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 4 } } change_local_variable = { name = zwfit_d add = 4 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 2 } } change_local_variable = { name = zwfit_d add = 2 } }
-			if = { limit = { construction_queue_num_queued_government_levels >= { value = local_var:zwfit_d add = 1 } } change_local_variable = { name = zwfit_d add = 1 } }
-			set_variable = { name = zwfit_sync_dom value = local_var:zwfit_d }
 			set_variable = { name = zwfit_gui_idle value = scope:gi }
-			if = { limit = { NOT = { has_variable = zwfit_sync_n } } set_variable = { name = zwfit_sync_n value = 0 } }
-			change_variable = { name = zwfit_sync_n add = 1 }
 			if = { limit = { has_variable = zwfit_runs } set_variable = { name = zwfit_sync_run value = var:zwfit_runs } }
 		}
+	}
+}
+
+# The planner. Requested by the monthly pulse (zwfit_run_req, set in zwfit_effects.txt) and
+# executed by the HUD worker zwfit_run_go, which passes the game's exact government queue count
+# (own-country AND foreign levels) as scope:gq. Scope = the player; root = the player.
+zwfit_run = {
+	scope = country
+	is_valid = { has_variable = zwfit_run_req }
+	effect = {
+		# Last month's unfinished foreign plans are dropped and planned again from scratch.
+		zwfit_clear = yes
+
+		# Runs as the scripted GUI zwfit_run (see zwfit_scripted_guis.txt), executed by the HUD
+		# worker zwfit_run_go with scope:gq = the game's exact government queue count.
+		remove_variable = zwfit_run_req
+		set_local_variable = { name = zwfit_wanted value = var:zwfit_run_wanted }
+		# Queue budget = wanted - levels already queued (own-country and foreign alike, read live
+		# by the HUD), rounded down. Replaces the old script-side count plus stale estimate.
+		set_local_variable = {
+			name = zwfit_room
+			value = {
+				value = local_var:zwfit_wanted
+				subtract = scope:gq
+				min = 0
+				floor = yes
+			}
+		}
+		set_local_variable = { name = zwfit_room0 value = local_var:zwfit_room }
+		set_local_variable = { name = zwfit_ndomc value = 0 }
+		set_local_variable = { name = zwfit_ncap value = 0 }
+		set_local_variable = { name = zwfit_bxuc value = 0 }
+		set_local_variable = { name = zwfit_bxman value = 0 }
+		set_local_variable = { name = zwfit_bxland value = 0 }
+		set_local_variable = { name = zwfit_ndoma value = 0 }
+		set_local_variable = { name = zwfit_nforc value = 0 }
+		set_local_variable = { name = zwfit_ndom value = 0 }
+		set_local_variable = { name = zwfit_nfor value = 0 }
+		set_local_variable = { name = zwfit_nrailall value = 0 }
+		set_local_variable = { name = zwfit_nrailc value = 0 }
+		set_local_variable = { name = zwfit_nrin value = 0 }
+		set_local_variable = { name = zwfit_nrout value = 0 }
+		set_local_variable = { name = zwfit_nrinf value = 0 }
+		set_local_variable = { name = zwfit_nrocc value = 0 }
+		set_local_variable = { name = zwfit_nrq value = 0 }
+		set_local_variable = { name = zwfit_nrprof value = 0 }
+		set_local_variable = { name = zwfit_fs value = 0 }
+		set_local_variable = { name = zwfit_nrps value = 0 }
+		set_local_variable = { name = zwfit_nrpl value = 0 }
+		set_local_variable = { name = zwfit_bd0 value = 0 }
+		set_local_variable = { name = zwfit_bd1 value = 0 }
+		set_local_variable = { name = zwfit_bd2 value = 0 }
+		set_local_variable = { name = zwfit_bd3 value = 0 }
+		set_local_variable = { name = zwfit_bd4 value = 0 }
+		set_local_variable = { name = zwfit_bf0 value = 0 }
+		set_local_variable = { name = zwfit_bf1 value = 0 }
+		set_local_variable = { name = zwfit_bf2 value = 0 }
+		set_local_variable = { name = zwfit_bf3 value = 0 }
+		set_local_variable = { name = zwfit_bf4 value = 0 }
+		set_local_variable = { name = zwfit_f1 value = 0 }
+		set_local_variable = { name = zwfit_f2 value = 0 }
+		set_local_variable = { name = zwfit_f3 value = 0 }
+		set_local_variable = { name = zwfit_f4 value = 0 }
+		set_local_variable = { name = zwfit_fo value = 0 }
+		set_local_variable = { name = zwfit_fq value = 0 }
+		set_local_variable = { name = zwfit_fp value = 0 }
+
+		# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
+		# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
+		if = {
+			limit = { OR = { zwfit_mode >= 1 zwfit_rmode >= 1 } }
+			clear_variable_list = zwfit_ctry
+			# opens the HUD's rights scanner; the HUD closes it again after 6 real seconds
+			set_variable = zwfit_scan
+			every_country = {
+				limit = {
+					NOT = { this = root }
+					any_scope_building = { zwfit_supported_type = yes }
+				}
+				save_scope_as = zwfit_c
+				root = { add_to_variable_list = { name = zwfit_ctry target = scope:zwfit_c } }
+			}
+		}
+
+		# --- foreign railways: SCSAB's railway rule (zw_effect_scsab_construct_railway) applied to
+		# foreign states the railway setting covers (separate from the building setting). Only states that already have a railway,
+		# since the expand press needs an existing building. Uses the same queue budget.
+		if = {
+			limit = {
+				zwfit_rmode >= 1
+				has_variable = zw_var_scsab_construct_railway
+				has_technology_researched = railways
+			}
+			every_country = {
+				limit = {
+					zwfit_country_ok = yes
+					# railway setting "Subjects only"
+					trigger_if = {
+						limit = { root = { zwfit_rmode = 1 } }
+						is_direct_subject_of = root
+					}
+				}
+				every_scope_state = {
+					limit = { exists = b:building_railway }
+					change_local_variable = { name = zwfit_nrailall add = 1 }
+					# stage counters for the RAILRUN line
+					if = {
+						limit = { market = root.market }
+						change_local_variable = { name = zwfit_nrin add = 1 }
+					}
+					else = {
+						change_local_variable = { name = zwfit_nrout add = 1 }
+					}
+					if = {
+						limit = {
+							OR = {
+								infrastructure_delta < 3
+								AND = {
+									sg:transportation.state_goods_pricier >= 0.20
+									b:building_railway = { building_has_goods_shortage = no }
+								}
+							}
+						}
+						change_local_variable = { name = zwfit_nrinf add = 1 }
+					}
+					if = {
+						limit = { b:building_railway = { occupancy >= 0.95 } }
+						change_local_variable = { name = zwfit_nrocc add = 1 }
+					}
+					if = {
+						limit = { b:building_railway = { is_under_construction = no can_queue_building_levels = 1 } }
+						change_local_variable = { name = zwfit_nrq add = 1 }
+					}
+					if = {
+						limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
+						change_local_variable = { name = zwfit_nrprof add = 1 }
+					}
+					# cumulative funnel over the states this railway setting covers (v1.9)
+					if = {
+						limit = {
+							trigger_if = {
+								limit = { root = { zwfit_rmode = 2 } }
+								market = root.market
+							}
+							trigger_if = {
+								limit = { root = { zwfit_rmode = 3 } }
+								NOT = { market = root.market }
+							}
+						}
+						change_local_variable = { name = zwfit_fs add = 1 }
+						if = {
+							limit = { b:building_railway = { occupancy >= 0.95 } }
+							change_local_variable = { name = zwfit_fo add = 1 }
+						}
+						if = {
+							limit = { b:building_railway = { is_under_construction = no can_queue_building_levels = 1 } }
+							change_local_variable = { name = zwfit_fq add = 1 }
+						}
+						if = {
+							limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
+							change_local_variable = { name = zwfit_fp add = 1 }
+						}
+						if = {
+							limit = {
+								OR = {
+									infrastructure_delta < 3
+									AND = {
+										sg:transportation.state_goods_pricier >= 0.20
+										b:building_railway = { building_has_goods_shortage = no }
+									}
+								}
+							}
+							change_local_variable = { name = zwfit_f1 add = 1 }
+							if = {
+								limit = { b:building_railway = { occupancy >= 0.95 } }
+								change_local_variable = { name = zwfit_f2 add = 1 }
+								if = {
+									limit = { b:building_railway = { is_under_construction = no can_queue_building_levels = 1 } }
+									change_local_variable = { name = zwfit_f3 add = 1 }
+									if = {
+										limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
+										change_local_variable = { name = zwfit_f4 add = 1 }
+									}
+								}
+							}
+						}
+					}
+				}
+				every_scope_state = {
+					limit = {
+						exists = b:building_railway
+						trigger_if = {
+							limit = { root = { zwfit_rmode = 2 } }
+							market = root.market
+						}
+						trigger_if = {
+							limit = { root = { zwfit_rmode = 3 } }
+							NOT = { market = root.market }
+						}
+						OR = {
+							infrastructure_delta < 3
+							AND = {
+								sg:transportation.state_goods_pricier >= 0.20
+								b:building_railway = { building_has_goods_shortage = no }
+							}
+						}
+						b:building_railway = {
+							occupancy >= 0.95
+							is_under_construction = no
+							can_queue_building_levels = 1
+							OR = {
+								is_subsidized = yes
+								weekly_profit > 0
+							}
+						}
+					}
+					add_to_temporary_list = zwfit_rail
+					change_local_variable = { name = zwfit_nrailc add = 1 }
+				}
+			}
+			ordered_in_list = {
+				list = zwfit_rail
+				order_by = {
+					value = infrastructure_usage
+					if = {
+						limit = { infrastructure_delta < 0 }
+						add = 200
+					}
+				}
+				min = 0
+				max = {
+					value = local_var:zwfit_wanted
+					multiply = 0.25
+					min = 1
+				}
+				check_range_bounds = no
+				if = {
+					limit = { local_var:zwfit_room >= 1 }
+					# SCSAB's railway level count
+					set_local_variable = {
+						name = zwfit_levels
+						value = {
+							subtract = sg:transportation.state_goods_delta
+							b:building_railway = {
+								multiply = level
+								divide = modifier:goods_output_transportation_add
+								multiply = 0.80
+								min = {
+									subtract = prev.infrastructure_delta
+									multiply = level
+									divide = prev.modifier:state_infrastructure_add
+								}
+							}
+							min = 1
+							if = {
+								limit = { root.var:zw_var_scsab_construct_railway < 11 }
+								max = root.var:zw_var_scsab_construct_railway
+							}
+						}
+					}
+					set_local_variable = {
+						name = zwfit_levels
+						value = {
+							value = local_var:zwfit_levels
+							max = local_var:zwfit_room
+							min = 1
+							floor = yes
+						}
+					}
+					b:building_railway = { zwfit_mark_building = yes }
+					if = {
+						limit = { local_var:zwfit_levels >= 1 }
+						set_variable = { name = zwfit_dbg_rl value = local_var:zwfit_levels }
+						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+						change_local_variable = { name = zwfit_nrps add = 1 }
+						change_local_variable = { name = zwfit_nrpl add = local_var:zwfit_levels }
+					}
+				}
+			}
+		}
+
+		# --- railway diagnostics for the log
+		set_variable = { name = zwfit_dbg_rset value = zwfit_rcombo }
+		set_variable = { name = zwfit_dbg_rmode value = zwfit_rmode }
+		set_variable = { name = zwfit_dbg_rhas value = 0 }
+		if = { limit = { has_variable = zw_var_scsab_construct_railway } set_variable = { name = zwfit_dbg_rhas value = 1 } }
+		set_variable = { name = zwfit_dbg_rtech value = 0 }
+		if = { limit = { has_technology_researched = railways } set_variable = { name = zwfit_dbg_rtech value = 1 } }
+		set_variable = { name = zwfit_dbg_rall value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrailall } set_variable = { name = zwfit_dbg_rall value = local_var:zwfit_nrailall } }
+		set_variable = { name = zwfit_dbg_rcand value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrailc } set_variable = { name = zwfit_dbg_rcand value = local_var:zwfit_nrailc } }
+		set_variable = { name = zwfit_dbg_nrin value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrin } set_variable = { name = zwfit_dbg_nrin value = local_var:zwfit_nrin } }
+		set_variable = { name = zwfit_dbg_nrout value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrout } set_variable = { name = zwfit_dbg_nrout value = local_var:zwfit_nrout } }
+		set_variable = { name = zwfit_dbg_nrinf value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrinf } set_variable = { name = zwfit_dbg_nrinf value = local_var:zwfit_nrinf } }
+		set_variable = { name = zwfit_dbg_nrocc value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrocc } set_variable = { name = zwfit_dbg_nrocc value = local_var:zwfit_nrocc } }
+		set_variable = { name = zwfit_dbg_nrq value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrq } set_variable = { name = zwfit_dbg_nrq value = local_var:zwfit_nrq } }
+		set_variable = { name = zwfit_dbg_nrprof value = 0 }
+		if = { limit = { has_local_variable = zwfit_nrprof } set_variable = { name = zwfit_dbg_nrprof value = local_var:zwfit_nrprof } }
+		set_variable = { name = zwfit_dbg_fs value = 0 }
+		if = { limit = { has_local_variable = zwfit_fs } set_variable = { name = zwfit_dbg_fs value = local_var:zwfit_fs } }
+		set_variable = { name = zwfit_dbg_f1 value = 0 }
+		if = { limit = { has_local_variable = zwfit_f1 } set_variable = { name = zwfit_dbg_f1 value = local_var:zwfit_f1 } }
+		set_variable = { name = zwfit_dbg_f2 value = 0 }
+		if = { limit = { has_local_variable = zwfit_f2 } set_variable = { name = zwfit_dbg_f2 value = local_var:zwfit_f2 } }
+		set_variable = { name = zwfit_dbg_f3 value = 0 }
+		if = { limit = { has_local_variable = zwfit_f3 } set_variable = { name = zwfit_dbg_f3 value = local_var:zwfit_f3 } }
+		set_variable = { name = zwfit_dbg_f4 value = 0 }
+		if = { limit = { has_local_variable = zwfit_f4 } set_variable = { name = zwfit_dbg_f4 value = local_var:zwfit_f4 } }
+		set_variable = { name = zwfit_dbg_fo value = 0 }
+		if = { limit = { has_local_variable = zwfit_fo } set_variable = { name = zwfit_dbg_fo value = local_var:zwfit_fo } }
+		set_variable = { name = zwfit_dbg_fq value = 0 }
+		if = { limit = { has_local_variable = zwfit_fq } set_variable = { name = zwfit_dbg_fq value = local_var:zwfit_fq } }
+		set_variable = { name = zwfit_dbg_fp value = 0 }
+		if = { limit = { has_local_variable = zwfit_fp } set_variable = { name = zwfit_dbg_fp value = local_var:zwfit_fp } }
+
+		# --- reasons for the panel (v1.10): cumulative counts, same checks as the candidate filters below
+		if = {
+			limit = {
+				has_variable = zw_var_expand_building
+				NOT = { has_variable = zwfit_nodom }
+			}
+			every_scope_building = {
+				limit = { zw_trigger_scsab_building_type = yes }
+				change_local_variable = { name = zwfit_bd0 add = 1 }
+				if = {
+					limit = { occupancy >= 0.95 }
+					change_local_variable = { name = zwfit_bd1 add = 1 }
+					if = {
+						limit = { weekly_profit > 0 }
+						change_local_variable = { name = zwfit_bd2 add = 1 }
+						# diagnostic: why staffed, profitable buildings cannot take one more level
+						if = {
+							limit = { NOT = { can_queue_building_levels = 1 } }
+							if = { limit = { is_under_construction = yes } change_local_variable = { name = zwfit_bxuc add = 1 } }
+							if = { limit = { is_building_group = bg_manufacturing } change_local_variable = { name = zwfit_bxman add = 1 } }
+							if = { limit = { state = { free_arable_land < 1 } } change_local_variable = { name = zwfit_bxland add = 1 } }
+						}
+						if = {
+							limit = { can_queue_building_levels = 1 }
+							change_local_variable = { name = zwfit_bd3 add = 1 }
+							if = {
+								limit = {
+									state = {
+										trigger_if = {
+											limit = { exists = root.var:zw_var_develop_incorporated_states }
+											is_incorporated = yes
+										}
+										trigger_if = {
+											limit = { exists = root.var:zw_var_labor_threshold }
+											zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+										}
+									}
+								}
+								change_local_variable = { name = zwfit_bd4 add = 1 }
+							}
+						}
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				zwfit_mode >= 1
+				has_variable = zw_var_expand_building
+			}
+			every_country = {
+				limit = {
+					zwfit_country_ok = yes
+					trigger_if = {
+						limit = { root = { zwfit_mode = 1 } }
+						is_direct_subject_of = root
+					}
+				}
+				every_scope_building = {
+					limit = {
+						zwfit_supported_type = yes
+						NOT = { is_building_type = building_railway }
+						zw_trigger_scsab_building_type = yes
+						state = {
+							trigger_if = {
+								limit = { root = { zwfit_mode = 2 } }
+								market = root.market
+							}
+							trigger_if = {
+								limit = { root = { zwfit_mode = 3 } }
+								NOT = { market = root.market }
+							}
+						}
+					}
+					change_local_variable = { name = zwfit_bf0 add = 1 }
+					if = {
+						limit = { occupancy >= 0.95 }
+						change_local_variable = { name = zwfit_bf1 add = 1 }
+						if = {
+							limit = { weekly_profit > 0 }
+							change_local_variable = { name = zwfit_bf2 add = 1 }
+							if = {
+								limit = { can_queue_building_levels = 1 }
+								change_local_variable = { name = zwfit_bf3 add = 1 }
+								if = {
+									limit = {
+										state = {
+											trigger_if = {
+												limit = { exists = root.var:zw_var_labor_threshold }
+												zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+											}
+										}
+									}
+									change_local_variable = { name = zwfit_bf4 add = 1 }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		# --- domestic candidates: exactly zw_effect_scsab_expand_building_sub's filter
+		# (left out for the Subjects only and Outside my market settings)
+		if = {
+			limit = {
+				has_variable = zw_var_expand_building
+				NOT = { has_variable = zwfit_nodom }
+			}
+			every_scope_building = {
+				limit = {
+					zw_trigger_scsab_building_type = yes
+					occupancy >= 0.95
+					weekly_profit > 0
+					can_queue_building_levels = 1
+					state = {
+						trigger_if = {
+							limit = { exists = root.var:zw_var_develop_incorporated_states }
+							is_incorporated = yes
+						}
+						trigger_if = {
+							limit = { exists = root.var:zw_var_labor_threshold }
+							zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+						}
+					}
+				}
+				add_to_temporary_list = zwfit_cands
+				set_local_variable = { name = zwfit_found value = 1 }
+				change_local_variable = { name = zwfit_ndomc add = 1 }
+			}
+		}
+
+		# --- foreign candidates: same rules as domestic (no ownership requirement, like SCSAB)
+		if = {
+			limit = {
+				zwfit_mode >= 1
+				has_variable = zw_var_expand_building
+			}
+			# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
+			# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
+			every_country = {
+				limit = {
+					zwfit_country_ok = yes
+					# building setting "Subjects only"
+					trigger_if = {
+						limit = { root = { zwfit_mode = 1 } }
+						is_direct_subject_of = root
+					}
+				}
+				every_scope_building = {
+					limit = {
+						zwfit_supported_type = yes
+						NOT = { is_building_type = building_railway }
+						trigger_if = {
+							limit = { root = { has_variable = zw_var_expand_building } }
+							zw_trigger_scsab_building_type = yes
+						}
+						occupancy >= 0.95
+						weekly_profit > 0
+						can_queue_building_levels = 1
+						state = {
+							# mode 2 = my market only; subjects and everywhere may be outside it
+							trigger_if = {
+								limit = { root = { zwfit_mode = 2 } }
+								market = root.market
+							}
+							# mode 3 = only states outside my market (subjects there included)
+							trigger_if = {
+								limit = { root = { zwfit_mode = 3 } }
+								NOT = { market = root.market }
+							}
+							trigger_if = {
+								limit = { exists = root.var:zw_var_labor_threshold }
+								zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+							}
+						}
+					}
+					add_to_temporary_list = zwfit_cands
+					set_local_variable = { name = zwfit_found value = 1 }
+					change_local_variable = { name = zwfit_nforc add = 1 }
+				}
+			}
+		}
+
+		# --- one ranking over all pools: SCSAB's own order (profit per level), no foreign bias
+		if = {
+			limit = { has_local_variable = zwfit_found }
+			ordered_in_list = {
+				list = zwfit_cands
+				order_by = {
+					value = weekly_profit
+					divide = level
+					multiply = {
+						add = 1
+						add = state.modifier:state_construction_mult
+					}
+					if = {
+						limit = {
+							OR = {
+								is_under_construction = yes
+								state.market_access < 1
+								building_has_goods_shortage = yes
+							}
+						}
+						subtract = 1000
+					}
+				}
+				min = 0
+				max = local_var:zwfit_wanted
+				check_range_bounds = no
+				# spend the budget: each building takes at most what is left
+				if = {
+					limit = { local_var:zwfit_room >= 1 }
+					zwfit_calc_levels = yes
+					if = {
+						limit = { state = { owner = root } }
+							set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
+							zwfit_queue_domestic = yes
+							# diagnostic: levels the game really added (planned minus refused)
+							change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+							change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+					}
+					else = {
+						zwfit_mark_building = yes
+						change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+						root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+					}
+					change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+				}
+			}
+			# extra passes: if budget is left (few candidates, small per-building counts), go
+			# down the same ranking again; each building's count shrinks as its queued levels grow
+			# pass 2
+			if = {
+				limit = { local_var:zwfit_room >= 1 }
+				ordered_in_list = {
+					list = zwfit_cands
+					order_by = {
+						value = weekly_profit
+						divide = level
+						multiply = {
+							add = 1
+							add = state.modifier:state_construction_mult
+						}
+						if = {
+							limit = {
+								OR = {
+									is_under_construction = yes
+									state.market_access < 1
+									building_has_goods_shortage = yes
+								}
+							}
+							subtract = 1000
+						}
+					}
+					min = 0
+					max = local_var:zwfit_wanted
+					check_range_bounds = no
+					# spend the budget: each building takes at most what is left
+					if = {
+						limit = { local_var:zwfit_room >= 1 }
+						zwfit_calc_levels = yes
+						if = {
+							limit = { state = { owner = root } }
+								set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
+								zwfit_queue_domestic = yes
+								# diagnostic: levels the game really added (planned minus refused)
+								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+								root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+						}
+						else = {
+							zwfit_mark_building = yes
+							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+						}
+						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+					}
+				}
+			}
+			# pass 3
+			if = {
+				limit = { local_var:zwfit_room >= 1 }
+				ordered_in_list = {
+					list = zwfit_cands
+					order_by = {
+						value = weekly_profit
+						divide = level
+						multiply = {
+							add = 1
+							add = state.modifier:state_construction_mult
+						}
+						if = {
+							limit = {
+								OR = {
+									is_under_construction = yes
+									state.market_access < 1
+									building_has_goods_shortage = yes
+								}
+							}
+							subtract = 1000
+						}
+					}
+					min = 0
+					max = local_var:zwfit_wanted
+					check_range_bounds = no
+					# spend the budget: each building takes at most what is left
+					if = {
+						limit = { local_var:zwfit_room >= 1 }
+						zwfit_calc_levels = yes
+						if = {
+							limit = { state = { owner = root } }
+								set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
+								zwfit_queue_domestic = yes
+								# diagnostic: levels the game really added (planned minus refused)
+								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+								root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+						}
+						else = {
+							zwfit_mark_building = yes
+							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+						}
+						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+					}
+				}
+			}
+		}
+		# last-run report for the status text
+		# next queue copy about 10 days from now, after this run's presses have landed
+		set_variable = { name = zwfit_sync_cd days = 10 }
+		set_variable = { name = zwfit_dbg_room0 value = local_var:zwfit_room0 }
+		set_variable = { name = zwfit_dbg_ncap value = local_var:zwfit_ncap }
+		set_variable = { name = zwfit_dbg_bxuc value = local_var:zwfit_bxuc }
+		set_variable = { name = zwfit_dbg_bxman value = local_var:zwfit_bxman }
+		set_variable = { name = zwfit_dbg_bxland value = local_var:zwfit_bxland }
+		set_variable = { name = zwfit_dbg_ndoma value = local_var:zwfit_ndoma }
+		if = { limit = { NOT = { has_variable = zwfit_runs } } set_variable = { name = zwfit_runs value = 0 } }
+		change_variable = { name = zwfit_runs add = 1 }
+		set_variable = { name = zwfit_dbg_ndomc value = local_var:zwfit_ndomc }
+		set_variable = { name = zwfit_dbg_nforc value = local_var:zwfit_nforc }
+		set_variable = { name = zwfit_dbg_ndom value = local_var:zwfit_ndom }
+		set_variable = { name = zwfit_dbg_nfor value = local_var:zwfit_nfor }
+		set_variable = { name = zwfit_dbg_room1 value = local_var:zwfit_room }
+		set_variable = { name = zwfit_dbg_date value = 1 }
+		set_variable = { name = zwfit_dbg_wanted value = local_var:zwfit_wanted }
+		set_variable = { name = zwfit_dbg_pts value = modifier:country_construction_add }
+		set_variable = { name = zwfit_dbg_maxp value = modifier:country_max_weekly_construction_progress_add }
+		set_variable = { name = zwfit_dbg_priv value = modifier:country_private_construction_allocation_mult }
+		set_variable = {
+			name = zwfit_dbg_weight
+			value = {
+				value = 1
+				if = {
+					limit = { has_variable = zw_var_added_constructions }
+					value = var:zw_var_added_constructions
+				}
+			}
+		}
+		# --- reasons for the panel (v1.10)
+		set_variable = { name = zwfit_dbg_bd0 value = local_var:zwfit_bd0 }
+		set_variable = { name = zwfit_dbg_bd1 value = local_var:zwfit_bd1 }
+		set_variable = { name = zwfit_dbg_bd2 value = local_var:zwfit_bd2 }
+		set_variable = { name = zwfit_dbg_bd3 value = local_var:zwfit_bd3 }
+		set_variable = { name = zwfit_dbg_bd4 value = local_var:zwfit_bd4 }
+		set_variable = { name = zwfit_dbg_bf0 value = local_var:zwfit_bf0 }
+		set_variable = { name = zwfit_dbg_bf1 value = local_var:zwfit_bf1 }
+		set_variable = { name = zwfit_dbg_bf2 value = local_var:zwfit_bf2 }
+		set_variable = { name = zwfit_dbg_bf3 value = local_var:zwfit_bf3 }
+		set_variable = { name = zwfit_dbg_bf4 value = local_var:zwfit_bf4 }
+		set_variable = { name = zwfit_dbg_nrps value = local_var:zwfit_nrps }
+		set_variable = { name = zwfit_dbg_nrpl value = local_var:zwfit_nrpl }
+		if = { limit = { OR = { NOT = { has_variable = zw_var_expand_building } has_variable = zwfit_nodom } } set_variable = { name = zwfit_dbg_dwhy value = 1 } }
+		else_if = { limit = { local_var:zwfit_room0 < 1 } set_variable = { name = zwfit_dbg_dwhy value = 2 } }
+		else_if = { limit = { local_var:zwfit_bd0 < 1 } set_variable = { name = zwfit_dbg_dwhy value = 3 } }
+		else_if = { limit = { local_var:zwfit_bd1 < 1 } set_variable = { name = zwfit_dbg_dwhy value = 4 } }
+		else_if = { limit = { local_var:zwfit_bd2 < 1 } set_variable = { name = zwfit_dbg_dwhy value = 5 } }
+		else_if = { limit = { local_var:zwfit_bd3 < 1 } set_variable = { name = zwfit_dbg_dwhy value = 6 } }
+		else_if = { limit = { local_var:zwfit_bd4 < 1 } set_variable = { name = zwfit_dbg_dwhy value = 7 } }
+		else_if = { limit = { local_var:zwfit_ndom < 1 } set_variable = { name = zwfit_dbg_dwhy value = 8 } }
+		else = { set_variable = { name = zwfit_dbg_dwhy value = 10 } }
+		if = { limit = { OR = { zwfit_mode < 1 NOT = { has_variable = zw_var_expand_building } } } set_variable = { name = zwfit_dbg_fwhy value = 1 } }
+		else_if = { limit = { local_var:zwfit_room0 < 1 } set_variable = { name = zwfit_dbg_fwhy value = 2 } }
+		else_if = { limit = { local_var:zwfit_bf0 < 1 } set_variable = { name = zwfit_dbg_fwhy value = 3 } }
+		else_if = { limit = { local_var:zwfit_bf1 < 1 } set_variable = { name = zwfit_dbg_fwhy value = 4 } }
+		else_if = { limit = { local_var:zwfit_bf2 < 1 } set_variable = { name = zwfit_dbg_fwhy value = 5 } }
+		else_if = { limit = { local_var:zwfit_bf3 < 1 } set_variable = { name = zwfit_dbg_fwhy value = 6 } }
+		else_if = { limit = { local_var:zwfit_bf4 < 1 } set_variable = { name = zwfit_dbg_fwhy value = 7 } }
+		else_if = { limit = { local_var:zwfit_nfor < 1 } set_variable = { name = zwfit_dbg_fwhy value = 8 } }
+		else = { set_variable = { name = zwfit_dbg_fwhy value = 10 } }
+		if = { limit = { zwfit_rmode < 1 } set_variable = { name = zwfit_dbg_rwhy value = 1 } }
+		else_if = { limit = { NOT = { has_variable = zw_var_scsab_construct_railway } } set_variable = { name = zwfit_dbg_rwhy value = 2 } }
+		else_if = { limit = { NOT = { has_technology_researched = railways } } set_variable = { name = zwfit_dbg_rwhy value = 3 } }
+		else_if = { limit = { local_var:zwfit_fs < 1 } set_variable = { name = zwfit_dbg_rwhy value = 4 } }
+		else_if = { limit = { local_var:zwfit_f1 < 1 } set_variable = { name = zwfit_dbg_rwhy value = 5 } }
+		else_if = { limit = { local_var:zwfit_f2 < 1 } set_variable = { name = zwfit_dbg_rwhy value = 6 } }
+		else_if = { limit = { local_var:zwfit_f3 < 1 } set_variable = { name = zwfit_dbg_rwhy value = 7 } }
+		else_if = { limit = { local_var:zwfit_f4 < 1 } set_variable = { name = zwfit_dbg_rwhy value = 8 } }
+		else_if = { limit = { local_var:zwfit_nrps < 1 } set_variable = { name = zwfit_dbg_rwhy value = 9 } }
+		else = { set_variable = { name = zwfit_dbg_rwhy value = 10 } }
+
 	}
 }
 
@@ -47,15 +750,6 @@ zwfit_scan_done = {
 	scope = country
 	effect = {
 		if = { limit = { has_variable = zwfit_scan } remove_variable = zwfit_scan }
-	}
-}
-
-# Diagnostic, called next to zwfit_sync: number of rows in the government queue as the
-# interface lists them (to tell rows from levels). Scope = the player.
-zwfit_sync_rows = {
-	scope = country
-	effect = {
-		set_variable = { name = zwfit_gui_rows value = scope:gr }
 	}
 }
 
@@ -72,16 +766,6 @@ zwfit_rights = {
 		else = {
 			if = { limit = { has_variable = zwfit_rights } remove_variable = zwfit_rights }
 		}
-	}
-}
-
-# Called by the HUD queue-order fixer just before it moves one of your foreign investments
-# from the top of the queue to the bottom. Scope = that building's state. Logging only.
-zwfit_moved = {
-	scope = state
-	effect = {
-		set_variable = { name = zwfit_f_idx value = scope:idx }
-		set_variable = { name = zwfit_f_qn value = scope:qn }
 	}
 }
 
@@ -174,7 +858,8 @@ zwfit_why_food_industry = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_food_industry = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_food_industry }
@@ -182,6 +867,7 @@ zwfit_drop_food_industry = {
 		remove_variable = zwfit_left_food_industry
 		if = { limit = { has_variable = zwfit_target_food_industry } remove_variable = zwfit_target_food_industry }
 		if = { limit = { has_variable = zwfit_b_food_industry } remove_variable = zwfit_b_food_industry }
+		if = { limit = { has_variable = zwfit_why_food_industry } remove_variable = zwfit_why_food_industry }
 	}
 }
 
@@ -273,7 +959,8 @@ zwfit_why_textile_mill = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_textile_mill = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_textile_mill }
@@ -281,6 +968,7 @@ zwfit_drop_textile_mill = {
 		remove_variable = zwfit_left_textile_mill
 		if = { limit = { has_variable = zwfit_target_textile_mill } remove_variable = zwfit_target_textile_mill }
 		if = { limit = { has_variable = zwfit_b_textile_mill } remove_variable = zwfit_b_textile_mill }
+		if = { limit = { has_variable = zwfit_why_textile_mill } remove_variable = zwfit_why_textile_mill }
 	}
 }
 
@@ -372,7 +1060,8 @@ zwfit_why_furniture_manufactory = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_furniture_manufactory = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_furniture_manufactory }
@@ -380,6 +1069,7 @@ zwfit_drop_furniture_manufactory = {
 		remove_variable = zwfit_left_furniture_manufactory
 		if = { limit = { has_variable = zwfit_target_furniture_manufactory } remove_variable = zwfit_target_furniture_manufactory }
 		if = { limit = { has_variable = zwfit_b_furniture_manufactory } remove_variable = zwfit_b_furniture_manufactory }
+		if = { limit = { has_variable = zwfit_why_furniture_manufactory } remove_variable = zwfit_why_furniture_manufactory }
 	}
 }
 
@@ -471,7 +1161,8 @@ zwfit_why_glassworks = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_glassworks = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_glassworks }
@@ -479,6 +1170,7 @@ zwfit_drop_glassworks = {
 		remove_variable = zwfit_left_glassworks
 		if = { limit = { has_variable = zwfit_target_glassworks } remove_variable = zwfit_target_glassworks }
 		if = { limit = { has_variable = zwfit_b_glassworks } remove_variable = zwfit_b_glassworks }
+		if = { limit = { has_variable = zwfit_why_glassworks } remove_variable = zwfit_why_glassworks }
 	}
 }
 
@@ -570,7 +1262,8 @@ zwfit_why_tooling_workshop = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_tooling_workshop = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_tooling_workshop }
@@ -578,6 +1271,7 @@ zwfit_drop_tooling_workshop = {
 		remove_variable = zwfit_left_tooling_workshop
 		if = { limit = { has_variable = zwfit_target_tooling_workshop } remove_variable = zwfit_target_tooling_workshop }
 		if = { limit = { has_variable = zwfit_b_tooling_workshop } remove_variable = zwfit_b_tooling_workshop }
+		if = { limit = { has_variable = zwfit_why_tooling_workshop } remove_variable = zwfit_why_tooling_workshop }
 	}
 }
 
@@ -669,7 +1363,8 @@ zwfit_why_paper_mill = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_paper_mill = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_paper_mill }
@@ -677,6 +1372,7 @@ zwfit_drop_paper_mill = {
 		remove_variable = zwfit_left_paper_mill
 		if = { limit = { has_variable = zwfit_target_paper_mill } remove_variable = zwfit_target_paper_mill }
 		if = { limit = { has_variable = zwfit_b_paper_mill } remove_variable = zwfit_b_paper_mill }
+		if = { limit = { has_variable = zwfit_why_paper_mill } remove_variable = zwfit_why_paper_mill }
 	}
 }
 
@@ -768,7 +1464,8 @@ zwfit_why_shipyard = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_shipyard = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_shipyard }
@@ -776,6 +1473,7 @@ zwfit_drop_shipyard = {
 		remove_variable = zwfit_left_shipyard
 		if = { limit = { has_variable = zwfit_target_shipyard } remove_variable = zwfit_target_shipyard }
 		if = { limit = { has_variable = zwfit_b_shipyard } remove_variable = zwfit_b_shipyard }
+		if = { limit = { has_variable = zwfit_why_shipyard } remove_variable = zwfit_why_shipyard }
 	}
 }
 
@@ -867,7 +1565,8 @@ zwfit_why_chemical_plant = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_chemical_plant = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_chemical_plant }
@@ -875,6 +1574,7 @@ zwfit_drop_chemical_plant = {
 		remove_variable = zwfit_left_chemical_plant
 		if = { limit = { has_variable = zwfit_target_chemical_plant } remove_variable = zwfit_target_chemical_plant }
 		if = { limit = { has_variable = zwfit_b_chemical_plant } remove_variable = zwfit_b_chemical_plant }
+		if = { limit = { has_variable = zwfit_why_chemical_plant } remove_variable = zwfit_why_chemical_plant }
 	}
 }
 
@@ -966,7 +1666,8 @@ zwfit_why_explosives_factory = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_explosives_factory = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_explosives_factory }
@@ -974,6 +1675,7 @@ zwfit_drop_explosives_factory = {
 		remove_variable = zwfit_left_explosives_factory
 		if = { limit = { has_variable = zwfit_target_explosives_factory } remove_variable = zwfit_target_explosives_factory }
 		if = { limit = { has_variable = zwfit_b_explosives_factory } remove_variable = zwfit_b_explosives_factory }
+		if = { limit = { has_variable = zwfit_why_explosives_factory } remove_variable = zwfit_why_explosives_factory }
 	}
 }
 
@@ -1065,7 +1767,8 @@ zwfit_why_synthetics_plant = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_synthetics_plant = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_synthetics_plant }
@@ -1073,6 +1776,7 @@ zwfit_drop_synthetics_plant = {
 		remove_variable = zwfit_left_synthetics_plant
 		if = { limit = { has_variable = zwfit_target_synthetics_plant } remove_variable = zwfit_target_synthetics_plant }
 		if = { limit = { has_variable = zwfit_b_synthetics_plant } remove_variable = zwfit_b_synthetics_plant }
+		if = { limit = { has_variable = zwfit_why_synthetics_plant } remove_variable = zwfit_why_synthetics_plant }
 	}
 }
 
@@ -1164,7 +1868,8 @@ zwfit_why_steel_mill = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_steel_mill = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_steel_mill }
@@ -1172,6 +1877,7 @@ zwfit_drop_steel_mill = {
 		remove_variable = zwfit_left_steel_mill
 		if = { limit = { has_variable = zwfit_target_steel_mill } remove_variable = zwfit_target_steel_mill }
 		if = { limit = { has_variable = zwfit_b_steel_mill } remove_variable = zwfit_b_steel_mill }
+		if = { limit = { has_variable = zwfit_why_steel_mill } remove_variable = zwfit_why_steel_mill }
 	}
 }
 
@@ -1263,7 +1969,8 @@ zwfit_why_motor_industry = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_motor_industry = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_motor_industry }
@@ -1271,6 +1978,7 @@ zwfit_drop_motor_industry = {
 		remove_variable = zwfit_left_motor_industry
 		if = { limit = { has_variable = zwfit_target_motor_industry } remove_variable = zwfit_target_motor_industry }
 		if = { limit = { has_variable = zwfit_b_motor_industry } remove_variable = zwfit_b_motor_industry }
+		if = { limit = { has_variable = zwfit_why_motor_industry } remove_variable = zwfit_why_motor_industry }
 	}
 }
 
@@ -1362,7 +2070,8 @@ zwfit_why_automotive_industry = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_automotive_industry = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_automotive_industry }
@@ -1370,6 +2079,7 @@ zwfit_drop_automotive_industry = {
 		remove_variable = zwfit_left_automotive_industry
 		if = { limit = { has_variable = zwfit_target_automotive_industry } remove_variable = zwfit_target_automotive_industry }
 		if = { limit = { has_variable = zwfit_b_automotive_industry } remove_variable = zwfit_b_automotive_industry }
+		if = { limit = { has_variable = zwfit_why_automotive_industry } remove_variable = zwfit_why_automotive_industry }
 	}
 }
 
@@ -1461,7 +2171,8 @@ zwfit_why_electrics_industry = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_electrics_industry = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_electrics_industry }
@@ -1469,6 +2180,7 @@ zwfit_drop_electrics_industry = {
 		remove_variable = zwfit_left_electrics_industry
 		if = { limit = { has_variable = zwfit_target_electrics_industry } remove_variable = zwfit_target_electrics_industry }
 		if = { limit = { has_variable = zwfit_b_electrics_industry } remove_variable = zwfit_b_electrics_industry }
+		if = { limit = { has_variable = zwfit_why_electrics_industry } remove_variable = zwfit_why_electrics_industry }
 	}
 }
 
@@ -1560,7 +2272,8 @@ zwfit_why_arms_industry = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_arms_industry = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_arms_industry }
@@ -1568,6 +2281,7 @@ zwfit_drop_arms_industry = {
 		remove_variable = zwfit_left_arms_industry
 		if = { limit = { has_variable = zwfit_target_arms_industry } remove_variable = zwfit_target_arms_industry }
 		if = { limit = { has_variable = zwfit_b_arms_industry } remove_variable = zwfit_b_arms_industry }
+		if = { limit = { has_variable = zwfit_why_arms_industry } remove_variable = zwfit_why_arms_industry }
 	}
 }
 
@@ -1659,7 +2373,8 @@ zwfit_why_artillery_foundry = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_artillery_foundry = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_artillery_foundry }
@@ -1667,6 +2382,7 @@ zwfit_drop_artillery_foundry = {
 		remove_variable = zwfit_left_artillery_foundry
 		if = { limit = { has_variable = zwfit_target_artillery_foundry } remove_variable = zwfit_target_artillery_foundry }
 		if = { limit = { has_variable = zwfit_b_artillery_foundry } remove_variable = zwfit_b_artillery_foundry }
+		if = { limit = { has_variable = zwfit_why_artillery_foundry } remove_variable = zwfit_why_artillery_foundry }
 	}
 }
 
@@ -1758,7 +2474,8 @@ zwfit_why_munition_plant = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_munition_plant = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_munition_plant }
@@ -1766,6 +2483,7 @@ zwfit_drop_munition_plant = {
 		remove_variable = zwfit_left_munition_plant
 		if = { limit = { has_variable = zwfit_target_munition_plant } remove_variable = zwfit_target_munition_plant }
 		if = { limit = { has_variable = zwfit_b_munition_plant } remove_variable = zwfit_b_munition_plant }
+		if = { limit = { has_variable = zwfit_why_munition_plant } remove_variable = zwfit_why_munition_plant }
 	}
 }
 
@@ -1857,7 +2575,8 @@ zwfit_why_rye_farm = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_rye_farm = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_rye_farm }
@@ -1865,6 +2584,7 @@ zwfit_drop_rye_farm = {
 		remove_variable = zwfit_left_rye_farm
 		if = { limit = { has_variable = zwfit_target_rye_farm } remove_variable = zwfit_target_rye_farm }
 		if = { limit = { has_variable = zwfit_b_rye_farm } remove_variable = zwfit_b_rye_farm }
+		if = { limit = { has_variable = zwfit_why_rye_farm } remove_variable = zwfit_why_rye_farm }
 	}
 }
 
@@ -1956,7 +2676,8 @@ zwfit_why_wheat_farm = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_wheat_farm = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_wheat_farm }
@@ -1964,6 +2685,7 @@ zwfit_drop_wheat_farm = {
 		remove_variable = zwfit_left_wheat_farm
 		if = { limit = { has_variable = zwfit_target_wheat_farm } remove_variable = zwfit_target_wheat_farm }
 		if = { limit = { has_variable = zwfit_b_wheat_farm } remove_variable = zwfit_b_wheat_farm }
+		if = { limit = { has_variable = zwfit_why_wheat_farm } remove_variable = zwfit_why_wheat_farm }
 	}
 }
 
@@ -2055,7 +2777,8 @@ zwfit_why_rice_farm = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_rice_farm = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_rice_farm }
@@ -2063,6 +2786,7 @@ zwfit_drop_rice_farm = {
 		remove_variable = zwfit_left_rice_farm
 		if = { limit = { has_variable = zwfit_target_rice_farm } remove_variable = zwfit_target_rice_farm }
 		if = { limit = { has_variable = zwfit_b_rice_farm } remove_variable = zwfit_b_rice_farm }
+		if = { limit = { has_variable = zwfit_why_rice_farm } remove_variable = zwfit_why_rice_farm }
 	}
 }
 
@@ -2154,7 +2878,8 @@ zwfit_why_maize_farm = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_maize_farm = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_maize_farm }
@@ -2162,6 +2887,7 @@ zwfit_drop_maize_farm = {
 		remove_variable = zwfit_left_maize_farm
 		if = { limit = { has_variable = zwfit_target_maize_farm } remove_variable = zwfit_target_maize_farm }
 		if = { limit = { has_variable = zwfit_b_maize_farm } remove_variable = zwfit_b_maize_farm }
+		if = { limit = { has_variable = zwfit_why_maize_farm } remove_variable = zwfit_why_maize_farm }
 	}
 }
 
@@ -2253,7 +2979,8 @@ zwfit_why_millet_farm = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_millet_farm = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_millet_farm }
@@ -2261,6 +2988,7 @@ zwfit_drop_millet_farm = {
 		remove_variable = zwfit_left_millet_farm
 		if = { limit = { has_variable = zwfit_target_millet_farm } remove_variable = zwfit_target_millet_farm }
 		if = { limit = { has_variable = zwfit_b_millet_farm } remove_variable = zwfit_b_millet_farm }
+		if = { limit = { has_variable = zwfit_why_millet_farm } remove_variable = zwfit_why_millet_farm }
 	}
 }
 
@@ -2352,7 +3080,8 @@ zwfit_why_vineyard = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_vineyard = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_vineyard }
@@ -2360,6 +3089,7 @@ zwfit_drop_vineyard = {
 		remove_variable = zwfit_left_vineyard
 		if = { limit = { has_variable = zwfit_target_vineyard } remove_variable = zwfit_target_vineyard }
 		if = { limit = { has_variable = zwfit_b_vineyard } remove_variable = zwfit_b_vineyard }
+		if = { limit = { has_variable = zwfit_why_vineyard } remove_variable = zwfit_why_vineyard }
 	}
 }
 
@@ -2451,7 +3181,8 @@ zwfit_why_livestock_ranch = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_livestock_ranch = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_livestock_ranch }
@@ -2459,6 +3190,7 @@ zwfit_drop_livestock_ranch = {
 		remove_variable = zwfit_left_livestock_ranch
 		if = { limit = { has_variable = zwfit_target_livestock_ranch } remove_variable = zwfit_target_livestock_ranch }
 		if = { limit = { has_variable = zwfit_b_livestock_ranch } remove_variable = zwfit_b_livestock_ranch }
+		if = { limit = { has_variable = zwfit_why_livestock_ranch } remove_variable = zwfit_why_livestock_ranch }
 	}
 }
 
@@ -2550,7 +3282,8 @@ zwfit_why_coffee_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_coffee_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_coffee_plantation }
@@ -2558,6 +3291,7 @@ zwfit_drop_coffee_plantation = {
 		remove_variable = zwfit_left_coffee_plantation
 		if = { limit = { has_variable = zwfit_target_coffee_plantation } remove_variable = zwfit_target_coffee_plantation }
 		if = { limit = { has_variable = zwfit_b_coffee_plantation } remove_variable = zwfit_b_coffee_plantation }
+		if = { limit = { has_variable = zwfit_why_coffee_plantation } remove_variable = zwfit_why_coffee_plantation }
 	}
 }
 
@@ -2649,7 +3383,8 @@ zwfit_why_cotton_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_cotton_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_cotton_plantation }
@@ -2657,6 +3392,7 @@ zwfit_drop_cotton_plantation = {
 		remove_variable = zwfit_left_cotton_plantation
 		if = { limit = { has_variable = zwfit_target_cotton_plantation } remove_variable = zwfit_target_cotton_plantation }
 		if = { limit = { has_variable = zwfit_b_cotton_plantation } remove_variable = zwfit_b_cotton_plantation }
+		if = { limit = { has_variable = zwfit_why_cotton_plantation } remove_variable = zwfit_why_cotton_plantation }
 	}
 }
 
@@ -2748,7 +3484,8 @@ zwfit_why_dye_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_dye_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_dye_plantation }
@@ -2756,6 +3493,7 @@ zwfit_drop_dye_plantation = {
 		remove_variable = zwfit_left_dye_plantation
 		if = { limit = { has_variable = zwfit_target_dye_plantation } remove_variable = zwfit_target_dye_plantation }
 		if = { limit = { has_variable = zwfit_b_dye_plantation } remove_variable = zwfit_b_dye_plantation }
+		if = { limit = { has_variable = zwfit_why_dye_plantation } remove_variable = zwfit_why_dye_plantation }
 	}
 }
 
@@ -2847,7 +3585,8 @@ zwfit_why_opium_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_opium_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_opium_plantation }
@@ -2855,6 +3594,7 @@ zwfit_drop_opium_plantation = {
 		remove_variable = zwfit_left_opium_plantation
 		if = { limit = { has_variable = zwfit_target_opium_plantation } remove_variable = zwfit_target_opium_plantation }
 		if = { limit = { has_variable = zwfit_b_opium_plantation } remove_variable = zwfit_b_opium_plantation }
+		if = { limit = { has_variable = zwfit_why_opium_plantation } remove_variable = zwfit_why_opium_plantation }
 	}
 }
 
@@ -2946,7 +3686,8 @@ zwfit_why_tea_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_tea_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_tea_plantation }
@@ -2954,6 +3695,7 @@ zwfit_drop_tea_plantation = {
 		remove_variable = zwfit_left_tea_plantation
 		if = { limit = { has_variable = zwfit_target_tea_plantation } remove_variable = zwfit_target_tea_plantation }
 		if = { limit = { has_variable = zwfit_b_tea_plantation } remove_variable = zwfit_b_tea_plantation }
+		if = { limit = { has_variable = zwfit_why_tea_plantation } remove_variable = zwfit_why_tea_plantation }
 	}
 }
 
@@ -3045,7 +3787,8 @@ zwfit_why_tobacco_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_tobacco_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_tobacco_plantation }
@@ -3053,6 +3796,7 @@ zwfit_drop_tobacco_plantation = {
 		remove_variable = zwfit_left_tobacco_plantation
 		if = { limit = { has_variable = zwfit_target_tobacco_plantation } remove_variable = zwfit_target_tobacco_plantation }
 		if = { limit = { has_variable = zwfit_b_tobacco_plantation } remove_variable = zwfit_b_tobacco_plantation }
+		if = { limit = { has_variable = zwfit_why_tobacco_plantation } remove_variable = zwfit_why_tobacco_plantation }
 	}
 }
 
@@ -3144,7 +3888,8 @@ zwfit_why_sugar_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_sugar_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_sugar_plantation }
@@ -3152,6 +3897,7 @@ zwfit_drop_sugar_plantation = {
 		remove_variable = zwfit_left_sugar_plantation
 		if = { limit = { has_variable = zwfit_target_sugar_plantation } remove_variable = zwfit_target_sugar_plantation }
 		if = { limit = { has_variable = zwfit_b_sugar_plantation } remove_variable = zwfit_b_sugar_plantation }
+		if = { limit = { has_variable = zwfit_why_sugar_plantation } remove_variable = zwfit_why_sugar_plantation }
 	}
 }
 
@@ -3243,7 +3989,8 @@ zwfit_why_banana_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_banana_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_banana_plantation }
@@ -3251,6 +3998,7 @@ zwfit_drop_banana_plantation = {
 		remove_variable = zwfit_left_banana_plantation
 		if = { limit = { has_variable = zwfit_target_banana_plantation } remove_variable = zwfit_target_banana_plantation }
 		if = { limit = { has_variable = zwfit_b_banana_plantation } remove_variable = zwfit_b_banana_plantation }
+		if = { limit = { has_variable = zwfit_why_banana_plantation } remove_variable = zwfit_why_banana_plantation }
 	}
 }
 
@@ -3342,7 +4090,8 @@ zwfit_why_silk_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_silk_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_silk_plantation }
@@ -3350,6 +4099,7 @@ zwfit_drop_silk_plantation = {
 		remove_variable = zwfit_left_silk_plantation
 		if = { limit = { has_variable = zwfit_target_silk_plantation } remove_variable = zwfit_target_silk_plantation }
 		if = { limit = { has_variable = zwfit_b_silk_plantation } remove_variable = zwfit_b_silk_plantation }
+		if = { limit = { has_variable = zwfit_why_silk_plantation } remove_variable = zwfit_why_silk_plantation }
 	}
 }
 
@@ -3441,7 +4191,8 @@ zwfit_why_rubber_plantation = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_rubber_plantation = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_rubber_plantation }
@@ -3449,6 +4200,7 @@ zwfit_drop_rubber_plantation = {
 		remove_variable = zwfit_left_rubber_plantation
 		if = { limit = { has_variable = zwfit_target_rubber_plantation } remove_variable = zwfit_target_rubber_plantation }
 		if = { limit = { has_variable = zwfit_b_rubber_plantation } remove_variable = zwfit_b_rubber_plantation }
+		if = { limit = { has_variable = zwfit_why_rubber_plantation } remove_variable = zwfit_why_rubber_plantation }
 	}
 }
 
@@ -3540,7 +4292,8 @@ zwfit_why_coal_mine = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_coal_mine = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_coal_mine }
@@ -3548,6 +4301,7 @@ zwfit_drop_coal_mine = {
 		remove_variable = zwfit_left_coal_mine
 		if = { limit = { has_variable = zwfit_target_coal_mine } remove_variable = zwfit_target_coal_mine }
 		if = { limit = { has_variable = zwfit_b_coal_mine } remove_variable = zwfit_b_coal_mine }
+		if = { limit = { has_variable = zwfit_why_coal_mine } remove_variable = zwfit_why_coal_mine }
 	}
 }
 
@@ -3639,7 +4393,8 @@ zwfit_why_iron_mine = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_iron_mine = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_iron_mine }
@@ -3647,6 +4402,7 @@ zwfit_drop_iron_mine = {
 		remove_variable = zwfit_left_iron_mine
 		if = { limit = { has_variable = zwfit_target_iron_mine } remove_variable = zwfit_target_iron_mine }
 		if = { limit = { has_variable = zwfit_b_iron_mine } remove_variable = zwfit_b_iron_mine }
+		if = { limit = { has_variable = zwfit_why_iron_mine } remove_variable = zwfit_why_iron_mine }
 	}
 }
 
@@ -3738,7 +4494,8 @@ zwfit_why_lead_mine = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_lead_mine = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_lead_mine }
@@ -3746,6 +4503,7 @@ zwfit_drop_lead_mine = {
 		remove_variable = zwfit_left_lead_mine
 		if = { limit = { has_variable = zwfit_target_lead_mine } remove_variable = zwfit_target_lead_mine }
 		if = { limit = { has_variable = zwfit_b_lead_mine } remove_variable = zwfit_b_lead_mine }
+		if = { limit = { has_variable = zwfit_why_lead_mine } remove_variable = zwfit_why_lead_mine }
 	}
 }
 
@@ -3837,7 +4595,8 @@ zwfit_why_sulfur_mine = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_sulfur_mine = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_sulfur_mine }
@@ -3845,6 +4604,7 @@ zwfit_drop_sulfur_mine = {
 		remove_variable = zwfit_left_sulfur_mine
 		if = { limit = { has_variable = zwfit_target_sulfur_mine } remove_variable = zwfit_target_sulfur_mine }
 		if = { limit = { has_variable = zwfit_b_sulfur_mine } remove_variable = zwfit_b_sulfur_mine }
+		if = { limit = { has_variable = zwfit_why_sulfur_mine } remove_variable = zwfit_why_sulfur_mine }
 	}
 }
 
@@ -3936,7 +4696,8 @@ zwfit_why_gold_mine = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_gold_mine = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_gold_mine }
@@ -3944,6 +4705,7 @@ zwfit_drop_gold_mine = {
 		remove_variable = zwfit_left_gold_mine
 		if = { limit = { has_variable = zwfit_target_gold_mine } remove_variable = zwfit_target_gold_mine }
 		if = { limit = { has_variable = zwfit_b_gold_mine } remove_variable = zwfit_b_gold_mine }
+		if = { limit = { has_variable = zwfit_why_gold_mine } remove_variable = zwfit_why_gold_mine }
 	}
 }
 
@@ -4035,7 +4797,8 @@ zwfit_why_logging_camp = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_logging_camp = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_logging_camp }
@@ -4043,6 +4806,7 @@ zwfit_drop_logging_camp = {
 		remove_variable = zwfit_left_logging_camp
 		if = { limit = { has_variable = zwfit_target_logging_camp } remove_variable = zwfit_target_logging_camp }
 		if = { limit = { has_variable = zwfit_b_logging_camp } remove_variable = zwfit_b_logging_camp }
+		if = { limit = { has_variable = zwfit_why_logging_camp } remove_variable = zwfit_why_logging_camp }
 	}
 }
 
@@ -4134,7 +4898,8 @@ zwfit_why_fishing_wharf = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_fishing_wharf = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_fishing_wharf }
@@ -4142,6 +4907,7 @@ zwfit_drop_fishing_wharf = {
 		remove_variable = zwfit_left_fishing_wharf
 		if = { limit = { has_variable = zwfit_target_fishing_wharf } remove_variable = zwfit_target_fishing_wharf }
 		if = { limit = { has_variable = zwfit_b_fishing_wharf } remove_variable = zwfit_b_fishing_wharf }
+		if = { limit = { has_variable = zwfit_why_fishing_wharf } remove_variable = zwfit_why_fishing_wharf }
 	}
 }
 
@@ -4233,7 +4999,8 @@ zwfit_why_whaling_station = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_whaling_station = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_whaling_station }
@@ -4241,6 +5008,7 @@ zwfit_drop_whaling_station = {
 		remove_variable = zwfit_left_whaling_station
 		if = { limit = { has_variable = zwfit_target_whaling_station } remove_variable = zwfit_target_whaling_station }
 		if = { limit = { has_variable = zwfit_b_whaling_station } remove_variable = zwfit_b_whaling_station }
+		if = { limit = { has_variable = zwfit_why_whaling_station } remove_variable = zwfit_why_whaling_station }
 	}
 }
 
@@ -4332,7 +5100,8 @@ zwfit_why_oil_rig = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_oil_rig = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_oil_rig }
@@ -4340,6 +5109,7 @@ zwfit_drop_oil_rig = {
 		remove_variable = zwfit_left_oil_rig
 		if = { limit = { has_variable = zwfit_target_oil_rig } remove_variable = zwfit_target_oil_rig }
 		if = { limit = { has_variable = zwfit_b_oil_rig } remove_variable = zwfit_b_oil_rig }
+		if = { limit = { has_variable = zwfit_why_oil_rig } remove_variable = zwfit_why_oil_rig }
 	}
 }
 
@@ -4431,7 +5201,8 @@ zwfit_why_art_academy = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_art_academy = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_art_academy }
@@ -4439,6 +5210,7 @@ zwfit_drop_art_academy = {
 		remove_variable = zwfit_left_art_academy
 		if = { limit = { has_variable = zwfit_target_art_academy } remove_variable = zwfit_target_art_academy }
 		if = { limit = { has_variable = zwfit_b_art_academy } remove_variable = zwfit_b_art_academy }
+		if = { limit = { has_variable = zwfit_why_art_academy } remove_variable = zwfit_why_art_academy }
 	}
 }
 
@@ -4530,7 +5302,8 @@ zwfit_why_port = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_port = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_port }
@@ -4538,6 +5311,7 @@ zwfit_drop_port = {
 		remove_variable = zwfit_left_port
 		if = { limit = { has_variable = zwfit_target_port } remove_variable = zwfit_target_port }
 		if = { limit = { has_variable = zwfit_b_port } remove_variable = zwfit_b_port }
+		if = { limit = { has_variable = zwfit_why_port } remove_variable = zwfit_why_port }
 	}
 }
 
@@ -4629,7 +5403,8 @@ zwfit_why_railway = {
 }
 
 # Called by the HUD when the game would refuse the expand press (e.g. no investment rights):
-# drops this plan (replanned next month).
+# drops this plan (replanned next month). Driven by the zwfit_drop worker in the HUD: it waits
+# 60 real seconds of the button staying invalid (it is destroyed if the button turns valid first).
 zwfit_drop_railway = {
 	scope = state
 	is_valid = { has_variable = zwfit_left_railway }
@@ -4637,5 +5412,6 @@ zwfit_drop_railway = {
 		remove_variable = zwfit_left_railway
 		if = { limit = { has_variable = zwfit_target_railway } remove_variable = zwfit_target_railway }
 		if = { limit = { has_variable = zwfit_b_railway } remove_variable = zwfit_b_railway }
+		if = { limit = { has_variable = zwfit_why_railway } remove_variable = zwfit_why_railway }
 	}
 }
