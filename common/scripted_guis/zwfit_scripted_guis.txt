@@ -103,7 +103,6 @@ zwfit_run = {
 
 		# --- country lists (v1.20), rebuilt every run: your subjects, and foreign countries that are not
 		# your subjects; only countries you may invest in (zwfit_country_ok); at most 30 rows each
-		clear_variable_list = zwfit_rctry
 		clear_variable_list = zwfit_rsub
 		clear_variable_list = zwfit_rfor
 		set_variable = { name = zwfit_rsub_n value = 0 }
