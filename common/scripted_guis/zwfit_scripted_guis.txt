@@ -56,14 +56,12 @@ zwfit_run = {
 		set_local_variable = { name = zwfit_nforc value = 0 }
 		set_local_variable = { name = zwfit_ndom value = 0 }
 		set_local_variable = { name = zwfit_nfor value = 0 }
-		set_local_variable = { name = zwfit_nrailall value = 0 }
-		set_local_variable = { name = zwfit_nrailc value = 0 }
-		set_local_variable = { name = zwfit_nrin value = 0 }
-		set_local_variable = { name = zwfit_nrout value = 0 }
-		set_local_variable = { name = zwfit_nrinf value = 0 }
-		set_local_variable = { name = zwfit_nrocc value = 0 }
-		set_local_variable = { name = zwfit_nrq value = 0 }
-		set_local_variable = { name = zwfit_nrprof value = 0 }
+		set_local_variable = { name = zwfit_nrdc value = 0 }
+		# railway level cap per state (Construct Railways amount, 20 when no cap), read by zwfit_calc_levels
+		set_local_variable = { name = zwfit_rcap value = zwfit_rail_cap }
+		set_local_variable = { name = zwfit_nrfc value = 0 }
+		set_local_variable = { name = zwfit_nrdp value = 0 }
+		set_local_variable = { name = zwfit_nrdl value = 0 }
 		set_local_variable = { name = zwfit_fs value = 0 }
 		set_local_variable = { name = zwfit_nrps value = 0 }
 		set_local_variable = { name = zwfit_nrpl value = 0 }
@@ -102,62 +100,74 @@ zwfit_run = {
 			}
 		}
 
-		# --- foreign railways: SCSAB's railway rule (zw_effect_scsab_construct_railway) applied to
-		# foreign states the railway setting covers (separate from the building setting). Only states that already have a railway,
-		# since the expand press needs an existing building. Uses the same queue budget.
+		# selector rows, rebuilt every run (v1.19)
+		clear_variable_list = zwfit_rctry
+		set_variable = { name = zwfit_rsel_n value = 0 }
+		set_variable = { name = zwfit_rsel_on value = 0 }
+
+		# --- railways in the profit ranking (v1.19, Part B). The same filter as every other building:
+		# 95% staffed, weekly_profit > 0, can add a level, labour threshold (and the incorporated
+		# option at home). Railways for infrastructure in your own states are Part A
+		# (zwfit_railway.txt, run earlier in SCSAB's pulse). Abroad: profit only, only states that
+		# already have a railway, only countries ticked in the selector (zwfit_rail_off unset).
 		if = {
 			limit = {
-				zwfit_rmode >= 1
+				zwfit_rcombo >= 1
 				has_variable = zw_var_scsab_construct_railway
 				has_technology_researched = railways
 			}
-			every_country = {
-				limit = {
-					zwfit_country_ok = yes
-					# railway setting "Subjects only"
-					trigger_if = {
-						limit = { root = { zwfit_rmode = 1 } }
-						is_direct_subject_of = root
-					}
-				}
+			if = {
+				limit = { zwfit_rdom = 1 }
 				every_scope_state = {
-					limit = { exists = b:building_railway }
-					change_local_variable = { name = zwfit_nrailall add = 1 }
-					# stage counters for the RAILRUN line
-					if = {
-						limit = { market = root.market }
-						change_local_variable = { name = zwfit_nrin add = 1 }
+					limit = {
+						exists = b:building_railway
+						trigger_if = {
+							limit = { exists = root.var:zw_var_develop_incorporated_states }
+							is_incorporated = yes
+						}
 					}
-					else = {
-						change_local_variable = { name = zwfit_nrout add = 1 }
-					}
+					change_local_variable = { name = zwfit_fs add = 1 }
+					if = { limit = { b:building_railway = { occupancy >= 0.95 } } change_local_variable = { name = zwfit_fo add = 1 } }
+					if = { limit = { b:building_railway = { weekly_profit > 0 } } change_local_variable = { name = zwfit_fp add = 1 } }
+					if = { limit = { b:building_railway = { can_queue_building_levels = 1 } } change_local_variable = { name = zwfit_fq add = 1 } }
 					if = {
-						limit = {
-							OR = {
-								infrastructure_delta < 3
-								AND = {
-									sg:transportation.state_goods_pricier >= 0.20
-									b:building_railway = { building_has_goods_shortage = no }
+						limit = { b:building_railway = { occupancy >= 0.95 } }
+						change_local_variable = { name = zwfit_f1 add = 1 }
+						if = {
+							limit = { b:building_railway = { weekly_profit > 0 } }
+							change_local_variable = { name = zwfit_f2 add = 1 }
+							if = {
+								limit = { b:building_railway = { can_queue_building_levels = 1 } }
+								change_local_variable = { name = zwfit_f3 add = 1 }
+								if = {
+									limit = {
+										trigger_if = {
+											limit = { exists = root.var:zw_var_labor_threshold }
+											zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+										}
+									}
+									change_local_variable = { name = zwfit_f4 add = 1 }
+									b:building_railway = { add_to_temporary_list = zwfit_cands }
+									set_local_variable = { name = zwfit_found value = 1 }
+									change_local_variable = { name = zwfit_nrdc add = 1 }
 								}
 							}
 						}
-						change_local_variable = { name = zwfit_nrinf add = 1 }
 					}
-					if = {
-						limit = { b:building_railway = { occupancy >= 0.95 } }
-						change_local_variable = { name = zwfit_nrocc add = 1 }
-					}
-					if = {
-						limit = { b:building_railway = { is_under_construction = no can_queue_building_levels = 1 } }
-						change_local_variable = { name = zwfit_nrq add = 1 }
-					}
-					if = {
-						limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
-						change_local_variable = { name = zwfit_nrprof add = 1 }
-					}
-					# cumulative funnel over the states this railway setting covers (v1.9)
-					if = {
-						limit = {
+				}
+			}
+			if = {
+				limit = { zwfit_rmode >= 1 }
+				every_country = {
+					limit = {
+						NOT = { this = root }
+						# railway setting "Subjects only"
+						trigger_if = {
+							limit = { root = { zwfit_rmode = 1 } }
+							is_direct_subject_of = root
+						}
+						any_scope_state = {
+							exists = b:building_railway
 							trigger_if = {
 								limit = { root = { zwfit_rmode = 2 } }
 								market = root.market
@@ -167,177 +177,114 @@ zwfit_run = {
 								NOT = { market = root.market }
 							}
 						}
-						change_local_variable = { name = zwfit_fs add = 1 }
-						if = {
-							limit = { b:building_railway = { occupancy >= 0.95 } }
-							change_local_variable = { name = zwfit_fo add = 1 }
-						}
-						if = {
-							limit = { b:building_railway = { is_under_construction = no can_queue_building_levels = 1 } }
-							change_local_variable = { name = zwfit_fq add = 1 }
-						}
-						if = {
-							limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
-							change_local_variable = { name = zwfit_fp add = 1 }
+					}
+					# railways that could grow, for the selector rows (ticked or not, rights or not)
+					set_variable = { name = zwfit_rcan value = 0 }
+					every_scope_state = {
+						limit = {
+							exists = b:building_railway
+							trigger_if = {
+								limit = { root = { zwfit_rmode = 2 } }
+								market = root.market
+							}
+							trigger_if = {
+								limit = { root = { zwfit_rmode = 3 } }
+								NOT = { market = root.market }
+							}
 						}
 						if = {
 							limit = {
-								OR = {
-									infrastructure_delta < 3
-									AND = {
-										sg:transportation.state_goods_pricier >= 0.20
-										b:building_railway = { building_has_goods_shortage = no }
-									}
+								b:building_railway = {
+									occupancy >= 0.95
+									weekly_profit > 0
+									can_queue_building_levels = 1
+								}
+								trigger_if = {
+									limit = { exists = root.var:zw_var_labor_threshold }
+									zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
 								}
 							}
-							change_local_variable = { name = zwfit_f1 add = 1 }
+							owner = { change_variable = { name = zwfit_rcan add = 1 } }
+						}
+						if = {
+							limit = {
+								owner = {
+									zwfit_country_ok = yes
+									NOT = { has_variable = zwfit_rail_off }
+								}
+							}
+							change_local_variable = { name = zwfit_fs add = 1 }
+							if = { limit = { b:building_railway = { occupancy >= 0.95 } } change_local_variable = { name = zwfit_fo add = 1 } }
+							if = { limit = { b:building_railway = { weekly_profit > 0 } } change_local_variable = { name = zwfit_fp add = 1 } }
+							if = { limit = { b:building_railway = { can_queue_building_levels = 1 } } change_local_variable = { name = zwfit_fq add = 1 } }
 							if = {
 								limit = { b:building_railway = { occupancy >= 0.95 } }
-								change_local_variable = { name = zwfit_f2 add = 1 }
+								change_local_variable = { name = zwfit_f1 add = 1 }
 								if = {
-									limit = { b:building_railway = { is_under_construction = no can_queue_building_levels = 1 } }
-									change_local_variable = { name = zwfit_f3 add = 1 }
+									limit = { b:building_railway = { weekly_profit > 0 } }
+									change_local_variable = { name = zwfit_f2 add = 1 }
 									if = {
-										limit = { b:building_railway = { OR = { is_subsidized = yes weekly_profit > 0 } } }
-										change_local_variable = { name = zwfit_f4 add = 1 }
+										limit = { b:building_railway = { can_queue_building_levels = 1 } }
+										change_local_variable = { name = zwfit_f3 add = 1 }
+										if = {
+											limit = {
+												trigger_if = {
+													limit = { exists = root.var:zw_var_labor_threshold }
+													zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
+												}
+											}
+											change_local_variable = { name = zwfit_f4 add = 1 }
+											b:building_railway = { add_to_temporary_list = zwfit_cands }
+											set_local_variable = { name = zwfit_found value = 1 }
+											change_local_variable = { name = zwfit_nrfc add = 1 }
+										}
 									}
 								}
 							}
 						}
 					}
 				}
-				every_scope_state = {
+				# the selector list: countries with a railway in this setting's scope, those you may
+				# invest in first, then the most railways that can grow; at most 30 rows
+				ordered_country = {
 					limit = {
-						exists = b:building_railway
+						NOT = { this = root }
 						trigger_if = {
-							limit = { root = { zwfit_rmode = 2 } }
-							market = root.market
+							limit = { root = { zwfit_rmode = 1 } }
+							is_direct_subject_of = root
 						}
-						trigger_if = {
-							limit = { root = { zwfit_rmode = 3 } }
-							NOT = { market = root.market }
-						}
-						OR = {
-							infrastructure_delta < 3
-							AND = {
-								sg:transportation.state_goods_pricier >= 0.20
-								b:building_railway = { building_has_goods_shortage = no }
+						any_scope_state = {
+							exists = b:building_railway
+							trigger_if = {
+								limit = { root = { zwfit_rmode = 2 } }
+								market = root.market
 							}
-						}
-						b:building_railway = {
-							occupancy >= 0.95
-							is_under_construction = no
-							can_queue_building_levels = 1
-							OR = {
-								is_subsidized = yes
-								weekly_profit > 0
+							trigger_if = {
+								limit = { root = { zwfit_rmode = 3 } }
+								NOT = { market = root.market }
 							}
 						}
 					}
-					add_to_temporary_list = zwfit_rail
-					change_local_variable = { name = zwfit_nrailc add = 1 }
-				}
-			}
-			ordered_in_list = {
-				list = zwfit_rail
-				order_by = {
-					value = infrastructure_usage
+					order_by = {
+						value = 0
+						if = { limit = { zwfit_country_ok = yes } add = 10000 }
+						if = { limit = { has_variable = zwfit_rcan } add = var:zwfit_rcan }
+					}
+					min = 0
+					max = 30
+					check_range_bounds = no
+					save_scope_as = zwfit_rc
+					root = {
+						add_to_variable_list = { name = zwfit_rctry target = scope:zwfit_rc }
+						change_variable = { name = zwfit_rsel_n add = 1 }
+					}
 					if = {
-						limit = { infrastructure_delta < 0 }
-						add = 200
-					}
-				}
-				min = 0
-				max = {
-					value = local_var:zwfit_wanted
-					multiply = 0.25
-					min = 1
-				}
-				check_range_bounds = no
-				if = {
-					limit = { local_var:zwfit_room >= 1 }
-					# SCSAB's railway level count
-					set_local_variable = {
-						name = zwfit_levels
-						value = {
-							subtract = sg:transportation.state_goods_delta
-							b:building_railway = {
-								multiply = level
-								divide = modifier:goods_output_transportation_add
-								multiply = 0.80
-								min = {
-									subtract = prev.infrastructure_delta
-									multiply = level
-									divide = prev.modifier:state_infrastructure_add
-								}
-							}
-							min = 1
-							if = {
-								limit = { root.var:zw_var_scsab_construct_railway < 11 }
-								max = root.var:zw_var_scsab_construct_railway
-							}
-						}
-					}
-					set_local_variable = {
-						name = zwfit_levels
-						value = {
-							value = local_var:zwfit_levels
-							max = local_var:zwfit_room
-							min = 1
-							floor = yes
-						}
-					}
-					b:building_railway = { zwfit_mark_building = yes }
-					if = {
-						limit = { local_var:zwfit_levels >= 1 }
-						set_variable = { name = zwfit_dbg_rl value = local_var:zwfit_levels }
-						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
-						change_local_variable = { name = zwfit_nrps add = 1 }
-						change_local_variable = { name = zwfit_nrpl add = local_var:zwfit_levels }
+						limit = { NOT = { has_variable = zwfit_rail_off } }
+						root = { change_variable = { name = zwfit_rsel_on add = 1 } }
 					}
 				}
 			}
 		}
-
-		# --- railway diagnostics for the log
-		set_variable = { name = zwfit_dbg_rset value = zwfit_rcombo }
-		set_variable = { name = zwfit_dbg_rmode value = zwfit_rmode }
-		set_variable = { name = zwfit_dbg_rhas value = 0 }
-		if = { limit = { has_variable = zw_var_scsab_construct_railway } set_variable = { name = zwfit_dbg_rhas value = 1 } }
-		set_variable = { name = zwfit_dbg_rtech value = 0 }
-		if = { limit = { has_technology_researched = railways } set_variable = { name = zwfit_dbg_rtech value = 1 } }
-		set_variable = { name = zwfit_dbg_rall value = 0 }
-		if = { limit = { has_local_variable = zwfit_nrailall } set_variable = { name = zwfit_dbg_rall value = local_var:zwfit_nrailall } }
-		set_variable = { name = zwfit_dbg_rcand value = 0 }
-		if = { limit = { has_local_variable = zwfit_nrailc } set_variable = { name = zwfit_dbg_rcand value = local_var:zwfit_nrailc } }
-		set_variable = { name = zwfit_dbg_nrin value = 0 }
-		if = { limit = { has_local_variable = zwfit_nrin } set_variable = { name = zwfit_dbg_nrin value = local_var:zwfit_nrin } }
-		set_variable = { name = zwfit_dbg_nrout value = 0 }
-		if = { limit = { has_local_variable = zwfit_nrout } set_variable = { name = zwfit_dbg_nrout value = local_var:zwfit_nrout } }
-		set_variable = { name = zwfit_dbg_nrinf value = 0 }
-		if = { limit = { has_local_variable = zwfit_nrinf } set_variable = { name = zwfit_dbg_nrinf value = local_var:zwfit_nrinf } }
-		set_variable = { name = zwfit_dbg_nrocc value = 0 }
-		if = { limit = { has_local_variable = zwfit_nrocc } set_variable = { name = zwfit_dbg_nrocc value = local_var:zwfit_nrocc } }
-		set_variable = { name = zwfit_dbg_nrq value = 0 }
-		if = { limit = { has_local_variable = zwfit_nrq } set_variable = { name = zwfit_dbg_nrq value = local_var:zwfit_nrq } }
-		set_variable = { name = zwfit_dbg_nrprof value = 0 }
-		if = { limit = { has_local_variable = zwfit_nrprof } set_variable = { name = zwfit_dbg_nrprof value = local_var:zwfit_nrprof } }
-		set_variable = { name = zwfit_dbg_fs value = 0 }
-		if = { limit = { has_local_variable = zwfit_fs } set_variable = { name = zwfit_dbg_fs value = local_var:zwfit_fs } }
-		set_variable = { name = zwfit_dbg_f1 value = 0 }
-		if = { limit = { has_local_variable = zwfit_f1 } set_variable = { name = zwfit_dbg_f1 value = local_var:zwfit_f1 } }
-		set_variable = { name = zwfit_dbg_f2 value = 0 }
-		if = { limit = { has_local_variable = zwfit_f2 } set_variable = { name = zwfit_dbg_f2 value = local_var:zwfit_f2 } }
-		set_variable = { name = zwfit_dbg_f3 value = 0 }
-		if = { limit = { has_local_variable = zwfit_f3 } set_variable = { name = zwfit_dbg_f3 value = local_var:zwfit_f3 } }
-		set_variable = { name = zwfit_dbg_f4 value = 0 }
-		if = { limit = { has_local_variable = zwfit_f4 } set_variable = { name = zwfit_dbg_f4 value = local_var:zwfit_f4 } }
-		set_variable = { name = zwfit_dbg_fo value = 0 }
-		if = { limit = { has_local_variable = zwfit_fo } set_variable = { name = zwfit_dbg_fo value = local_var:zwfit_fo } }
-		set_variable = { name = zwfit_dbg_fq value = 0 }
-		if = { limit = { has_local_variable = zwfit_fq } set_variable = { name = zwfit_dbg_fq value = local_var:zwfit_fq } }
-		set_variable = { name = zwfit_dbg_fp value = 0 }
-		if = { limit = { has_local_variable = zwfit_fp } set_variable = { name = zwfit_dbg_fp value = local_var:zwfit_fp } }
 
 		# --- reasons for the panel (v1.10): cumulative counts, same checks as the candidate filters below
 		if = {
@@ -564,14 +511,40 @@ zwfit_run = {
 							set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
 							zwfit_queue_domestic = yes
 							# diagnostic: levels the game really added (planned minus refused)
-							change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
-							change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+							if = {
+								limit = { is_building_type = building_railway }
+								change_local_variable = { name = zwfit_nrdp add = 1 }
+								change_local_variable = { name = zwfit_nrdl add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+							}
+							else = {
+								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+							}
 							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
 					}
 					else = {
 						zwfit_mark_building = yes
-						change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+						if = {
+							limit = { is_building_type = building_railway }
+							change_local_variable = { name = zwfit_nrps add = 1 }
+							change_local_variable = { name = zwfit_nrpl add = local_var:zwfit_levels }
+						}
+						else = {
+							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+						}
 						root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+					}
+					if = {
+						limit = { is_building_type = building_railway }
+						# checks the inference that weekly_profit > 0 means profitable before any subsidy
+						set_local_variable = { name = zwfit_rp value = weekly_profit }
+						set_local_variable = { name = zwfit_rocc value = occupancy }
+						root = {
+							set_variable = { name = zwfit_dbg_rp value = local_var:zwfit_rp }
+							set_variable = { name = zwfit_dbg_rsub value = 0 }
+							set_variable = { name = zwfit_dbg_rocc value = local_var:zwfit_rocc }
+						}
+						if = { limit = { is_subsidized = yes } root = { set_variable = { name = zwfit_dbg_rsub value = 1 } } }
 					}
 					change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
 				}
@@ -619,14 +592,40 @@ zwfit_run = {
 								set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
 								zwfit_queue_domestic = yes
 								# diagnostic: levels the game really added (planned minus refused)
-								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
-								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+								if = {
+									limit = { is_building_type = building_railway }
+									change_local_variable = { name = zwfit_nrdp add = 1 }
+									change_local_variable = { name = zwfit_nrdl add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+								}
+								else = {
+									change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+									change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+								}
 								root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
 						}
 						else = {
 							zwfit_mark_building = yes
-							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+							if = {
+								limit = { is_building_type = building_railway }
+								change_local_variable = { name = zwfit_nrps add = 1 }
+								change_local_variable = { name = zwfit_nrpl add = local_var:zwfit_levels }
+							}
+							else = {
+								change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+							}
 							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+						}
+						if = {
+							limit = { is_building_type = building_railway }
+							# checks the inference that weekly_profit > 0 means profitable before any subsidy
+							set_local_variable = { name = zwfit_rp value = weekly_profit }
+							set_local_variable = { name = zwfit_rocc value = occupancy }
+							root = {
+								set_variable = { name = zwfit_dbg_rp value = local_var:zwfit_rp }
+								set_variable = { name = zwfit_dbg_rsub value = 0 }
+								set_variable = { name = zwfit_dbg_rocc value = local_var:zwfit_rocc }
+							}
+							if = { limit = { is_subsidized = yes } root = { set_variable = { name = zwfit_dbg_rsub value = 1 } } }
 						}
 						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
 					}
@@ -673,14 +672,40 @@ zwfit_run = {
 								set_local_variable = { name = zwfit_lvb value = level_after_queued_constructions }
 								zwfit_queue_domestic = yes
 								# diagnostic: levels the game really added (planned minus refused)
-								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
-								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+								if = {
+									limit = { is_building_type = building_railway }
+									change_local_variable = { name = zwfit_nrdp add = 1 }
+									change_local_variable = { name = zwfit_nrdl add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+								}
+								else = {
+									change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
+									change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
+								}
 								root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
 						}
 						else = {
 							zwfit_mark_building = yes
-							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+							if = {
+								limit = { is_building_type = building_railway }
+								change_local_variable = { name = zwfit_nrps add = 1 }
+								change_local_variable = { name = zwfit_nrpl add = local_var:zwfit_levels }
+							}
+							else = {
+								change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
+							}
 							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+						}
+						if = {
+							limit = { is_building_type = building_railway }
+							# checks the inference that weekly_profit > 0 means profitable before any subsidy
+							set_local_variable = { name = zwfit_rp value = weekly_profit }
+							set_local_variable = { name = zwfit_rocc value = occupancy }
+							root = {
+								set_variable = { name = zwfit_dbg_rp value = local_var:zwfit_rp }
+								set_variable = { name = zwfit_dbg_rsub value = 0 }
+								set_variable = { name = zwfit_dbg_rocc value = local_var:zwfit_rocc }
+							}
+							if = { limit = { is_subsidized = yes } root = { set_variable = { name = zwfit_dbg_rsub value = 1 } } }
 						}
 						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
 					}
@@ -730,6 +755,20 @@ zwfit_run = {
 		set_variable = { name = zwfit_dbg_bf3 value = local_var:zwfit_bf3 }
 		set_variable = { name = zwfit_dbg_bf4 value = local_var:zwfit_bf4 }
 		set_variable = { name = zwfit_dbg_nrps value = local_var:zwfit_nrps }
+		set_variable = { name = zwfit_dbg_fs value = local_var:zwfit_fs }
+		set_variable = { name = zwfit_dbg_f1 value = local_var:zwfit_f1 }
+		set_variable = { name = zwfit_dbg_f2 value = local_var:zwfit_f2 }
+		set_variable = { name = zwfit_dbg_f3 value = local_var:zwfit_f3 }
+		set_variable = { name = zwfit_dbg_f4 value = local_var:zwfit_f4 }
+		set_variable = { name = zwfit_dbg_fo value = local_var:zwfit_fo }
+		set_variable = { name = zwfit_dbg_fq value = local_var:zwfit_fq }
+		set_variable = { name = zwfit_dbg_fp value = local_var:zwfit_fp }
+		set_variable = { name = zwfit_dbg_nrdp value = local_var:zwfit_nrdp }
+		set_variable = { name = zwfit_dbg_nrdl value = local_var:zwfit_nrdl }
+		set_variable = { name = zwfit_dbg_nrdc value = local_var:zwfit_nrdc }
+		set_variable = { name = zwfit_dbg_nrfc value = local_var:zwfit_nrfc }
+		set_variable = { name = zwfit_dbg_rset value = zwfit_rcombo }
+		set_variable = { name = zwfit_dbg_rmode value = zwfit_rmode }
 		set_variable = { name = zwfit_dbg_nrpl value = local_var:zwfit_nrpl }
 		if = { limit = { OR = { NOT = { has_variable = zw_var_expand_building } has_variable = zwfit_nodom } } set_variable = { name = zwfit_dbg_dwhy value = 1 } }
 		else_if = { limit = { local_var:zwfit_room0 < 1 } set_variable = { name = zwfit_dbg_dwhy value = 2 } }
@@ -749,7 +788,7 @@ zwfit_run = {
 		else_if = { limit = { local_var:zwfit_bf4 < 1 } set_variable = { name = zwfit_dbg_fwhy value = 7 } }
 		else_if = { limit = { local_var:zwfit_nfor < 1 } set_variable = { name = zwfit_dbg_fwhy value = 8 } }
 		else = { set_variable = { name = zwfit_dbg_fwhy value = 10 } }
-		if = { limit = { zwfit_rmode < 1 } set_variable = { name = zwfit_dbg_rwhy value = 1 } }
+		if = { limit = { zwfit_rcombo < 1 } set_variable = { name = zwfit_dbg_rwhy value = 1 } }
 		else_if = { limit = { NOT = { has_variable = zw_var_scsab_construct_railway } } set_variable = { name = zwfit_dbg_rwhy value = 2 } }
 		else_if = { limit = { NOT = { has_technology_researched = railways } } set_variable = { name = zwfit_dbg_rwhy value = 3 } }
 		else_if = { limit = { local_var:zwfit_fs < 1 } set_variable = { name = zwfit_dbg_rwhy value = 4 } }
@@ -757,9 +796,60 @@ zwfit_run = {
 		else_if = { limit = { local_var:zwfit_f2 < 1 } set_variable = { name = zwfit_dbg_rwhy value = 6 } }
 		else_if = { limit = { local_var:zwfit_f3 < 1 } set_variable = { name = zwfit_dbg_rwhy value = 7 } }
 		else_if = { limit = { local_var:zwfit_f4 < 1 } set_variable = { name = zwfit_dbg_rwhy value = 8 } }
-		else_if = { limit = { local_var:zwfit_nrps < 1 } set_variable = { name = zwfit_dbg_rwhy value = 9 } }
+		else_if = { limit = { local_var:zwfit_nrps < 1 local_var:zwfit_nrdp < 1 } set_variable = { name = zwfit_dbg_rwhy value = 9 } }
 		else = { set_variable = { name = zwfit_dbg_rwhy value = 10 } }
 
+	}
+}
+
+# Railway country selector (v1.19). A tick in the panel row of a foreign country. Scope = that
+# country, scope:player = you. Unticking also drops that country's pending railway plans.
+zwfit_rail_toggle = {
+	scope = country
+	saved_scopes = { player }
+	effect = {
+		if = {
+			limit = { has_variable = zwfit_rail_off }
+			remove_variable = zwfit_rail_off
+			scope:player = {
+				if = { limit = { has_variable = zwfit_rsel_on } change_variable = { name = zwfit_rsel_on add = 1 } }
+			}
+		}
+		else = {
+			set_variable = zwfit_rail_off
+			scope:player = {
+				if = { limit = { has_variable = zwfit_rsel_on } change_variable = { name = zwfit_rsel_on subtract = 1 } }
+			}
+			every_scope_state = {
+				limit = {
+					OR = {
+						has_variable = zwfit_left_railway
+						has_variable = zwfit_target_railway
+						has_variable = zwfit_b_railway
+					}
+				}
+				if = { limit = { has_variable = zwfit_left_railway } remove_variable = zwfit_left_railway }
+				if = { limit = { has_variable = zwfit_target_railway } remove_variable = zwfit_target_railway }
+				if = { limit = { has_variable = zwfit_b_railway } remove_variable = zwfit_b_railway }
+				if = { limit = { has_variable = zwfit_why_railway } remove_variable = zwfit_why_railway }
+				save_scope_as = zwfit_s
+				scope:player = { remove_list_variable = { name = zwfit_q_railway target = scope:zwfit_s } }
+			}
+		}
+	}
+}
+
+# Folds / unfolds the railway country selector. Scope = you.
+zwfit_rsel_fold = {
+	scope = country
+	effect = {
+		if = {
+			limit = { has_variable = zwfit_rsel_open }
+			remove_variable = zwfit_rsel_open
+		}
+		else = {
+			set_variable = zwfit_rsel_open
+		}
 	}
 }
 
