@@ -80,6 +80,8 @@ REPLACE:zw_effect_scsab_construct_railway = {
 				count = local_var:zwfit_rl
 				start_building_construction = building_railway
 			}
+			# Rule B (the planner, later this month) skips this railway
+			set_variable = { name = zwfit_rinf_m days = 20 }
 			root = {
 				change_variable = { name = zwfit_rinf_s add = 1 }
 				change_variable = { name = zwfit_rinf_l add = local_var:zwfit_rl }

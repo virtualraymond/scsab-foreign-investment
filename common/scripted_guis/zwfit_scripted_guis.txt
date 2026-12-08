@@ -86,7 +86,7 @@ zwfit_run = {
 		# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
 		# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
 		if = {
-			limit = { OR = { zwfit_mode >= 1 zwfit_rmode >= 1 } }
+			limit = { OR = { zwfit_mode >= 1 zwfit_rmode >= 1 zwfit_pmode >= 1 } }
 			clear_variable_list = zwfit_ctry
 			# opens the HUD's rights scanner; the HUD closes it again after 6 real seconds
 			set_variable = zwfit_scan
@@ -100,27 +100,214 @@ zwfit_run = {
 			}
 		}
 
-		# selector rows, rebuilt every run (v1.19)
-		clear_variable_list = zwfit_rctry
-		set_variable = { name = zwfit_rsel_n value = 0 }
-		set_variable = { name = zwfit_rsel_on value = 0 }
-
-		# --- railways in the profit ranking (v1.19, Part B). The same filter as every other building:
-		# 95% staffed, weekly_profit > 0, can add a level, labour threshold (and the incorporated
-		# option at home). Railways for infrastructure in your own states are Part A
-		# (zwfit_railway.txt, run earlier in SCSAB's pulse). Abroad: profit only, only states that
-		# already have a railway, only countries ticked in the selector (zwfit_rail_off unset).
+		# --- country lists (v1.20), rebuilt every run: your subjects, and foreign countries that are not
+		# your subjects; only countries you may invest in (zwfit_country_ok); at most 30 rows each
+		clear_variable_list = zwfit_rsub
+		clear_variable_list = zwfit_rfor
+		set_variable = { name = zwfit_rsub_n value = 0 }
+		set_variable = { name = zwfit_rsub_on value = 0 }
+		set_variable = { name = zwfit_rfor_n value = 0 }
+		set_variable = { name = zwfit_rfor_on value = 0 }
+		set_variable = { name = zwfit_rinf_fs value = 0 }
+		set_variable = { name = zwfit_rinf_fl value = 0 }
+		if = { limit = { NOT = { has_variable = zwfit_rinf_s } } set_variable = { name = zwfit_rinf_s value = 0 } }
 		if = {
 			limit = {
-				zwfit_rcombo >= 1
-				has_variable = zw_var_scsab_construct_railway
+				OR = { zwfit_rmode >= 1 zwfit_pmode >= 1 }
 				has_technology_researched = railways
 			}
-			if = {
-				limit = { zwfit_rdom = 1 }
+			every_country = {
+				limit = { zwfit_country_ok = yes }
+				# railways here that either rule could grow now (shown in the row)
+				set_variable = { name = zwfit_rcan value = 0 }
 				every_scope_state = {
 					limit = {
 						exists = b:building_railway
+						b:building_railway = {
+							occupancy >= 0.95
+							can_queue_building_levels = 1
+						}
+						OR = {
+							b:building_railway = { weekly_profit > 0 }
+							AND = {
+								infrastructure_delta < 3
+								b:building_railway = { zwfit_rail_queued < 1 }
+							}
+						}
+					}
+					owner = { change_variable = { name = zwfit_rcan add = 1 } }
+				}
+			}
+			ordered_country = {
+				limit = {
+					zwfit_country_ok = yes
+					is_direct_subject_of = root
+				}
+				order_by = var:zwfit_rcan
+				min = 0
+				max = 30
+				check_range_bounds = no
+				save_scope_as = zwfit_rc
+				root = {
+					add_to_variable_list = { name = zwfit_rsub target = scope:zwfit_rc }
+					change_variable = { name = zwfit_rsub_n add = 1 }
+				}
+				if = {
+					limit = { NOT = { has_variable = zwfit_rail_off } }
+					root = { change_variable = { name = zwfit_rsub_on add = 1 } }
+				}
+			}
+			ordered_country = {
+				limit = {
+					zwfit_country_ok = yes
+					NOT = { is_direct_subject_of = root }
+				}
+				order_by = var:zwfit_rcan
+				min = 0
+				max = 30
+				check_range_bounds = no
+				save_scope_as = zwfit_rc
+				root = {
+					add_to_variable_list = { name = zwfit_rfor target = scope:zwfit_rc }
+					change_variable = { name = zwfit_rfor_n add = 1 }
+				}
+				if = {
+					limit = { NOT = { has_variable = zwfit_rail_off } }
+					root = { change_variable = { name = zwfit_rfor_on add = 1 } }
+				}
+			}
+		}
+
+		# --- Rule A abroad (v1.20): railways for infrastructure in the subjects' and foreign states the
+		# "Railways for infrastructure" row covers, whatever the profit. Same rule as at home: under 3
+		# spare infrastructure, railway 95% staffed, nothing queued. Abroad only railways that exist
+		# (the HUD presses the game's own expand button), only ticked countries you may invest in.
+		# SCSAB's state count (a quarter of the queue target, at least 1) covers home and abroad.
+		if = {
+			limit = {
+				zwfit_rmode >= 1
+				has_variable = zw_var_scsab_construct_railway
+				has_technology_researched = railways
+				local_var:zwfit_room >= 1
+			}
+			set_local_variable = {
+				name = zwfit_rinfmax
+				value = {
+					value = local_var:zwfit_wanted
+					multiply = 0.25
+					min = 1
+					floor = yes
+					subtract = var:zwfit_rinf_s
+					min = 0
+				}
+			}
+			every_country = {
+				limit = {
+					zwfit_country_ok = yes
+					NOT = { has_variable = zwfit_rail_off }
+					trigger_if = {
+						limit = { root = { zwfit_rmode = 1 } }
+						is_direct_subject_of = root
+					}
+				}
+				every_scope_state = {
+					limit = {
+						exists = b:building_railway
+						trigger_if = {
+							limit = { root = { zwfit_rmode = 2 } }
+							market = root.market
+						}
+						trigger_if = {
+							limit = { root = { zwfit_rmode = 3 } }
+							NOT = { market = root.market }
+						}
+						infrastructure_delta < 3
+						b:building_railway = {
+							occupancy >= 0.95
+							is_under_construction = no
+							zwfit_rail_queued < 1
+							can_queue_building_levels = 1
+						}
+					}
+					add_to_temporary_list = zwfit_rinfc
+					set_local_variable = { name = zwfit_rinfany value = 1 }
+				}
+			}
+			if = {
+				limit = { has_local_variable = zwfit_rinfany }
+				ordered_in_list = {
+					list = zwfit_rinfc
+					order_by = {
+						value = infrastructure_usage
+						if = {
+							limit = { infrastructure_delta < 0 }
+							add = 200
+						}
+					}
+					min = 0
+					max = local_var:zwfit_rinfmax
+					check_range_bounds = no
+					if = {
+						limit = { local_var:zwfit_room >= 1 }
+						set_local_variable = {
+							name = zwfit_levels
+							value = {
+								value = 3
+								subtract = infrastructure_delta
+								divide = zwfit_rail_per_level
+								ceiling = yes
+								min = 1
+								max = local_var:zwfit_rcap
+								max = local_var:zwfit_room
+							}
+						}
+						b:building_railway = {
+							# never more levels than the game accepts
+							set_local_variable = { name = zwfit_capn value = 0 }
+							while = {
+								limit = {
+									local_var:zwfit_levels > 1
+									local_var:zwfit_capn < 200
+									NOT = { can_queue_building_levels = local_var:zwfit_levels }
+								}
+								change_local_variable = { name = zwfit_levels subtract = 1 }
+								change_local_variable = { name = zwfit_capn add = 1 }
+							}
+							zwfit_mark_building = yes
+						}
+						# Rule B skips this railway this month
+						set_variable = { name = zwfit_rinf_m days = 20 }
+						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+						root = {
+							change_variable = { name = zwfit_rinf_fs add = 1 }
+							change_variable = { name = zwfit_rinf_fl add = local_var:zwfit_levels }
+						}
+						set_variable = { name = zwfit_dbg_rsp value = infrastructure_delta }
+						set_variable = { name = zwfit_dbg_rpl value = zwfit_rail_per_level }
+						set_variable = { name = zwfit_dbg_rl value = local_var:zwfit_levels }
+						remove_variable = zwfit_dbg_rsp
+						remove_variable = zwfit_dbg_rpl
+						remove_variable = zwfit_dbg_rl
+					}
+				}
+			}
+		}
+
+		# --- Rule B (v1.20): railways in the profit ranking, like any other building, for the states the
+		# "Railways on profit" row covers. Same filter as every other building (95% staffed,
+		# weekly_profit > 0, can add a level, labour threshold, incorporated option at home). Abroad
+		# only ticked countries you may invest in. A railway Rule A picked this month is skipped.
+		if = {
+			limit = {
+				zwfit_pcombo >= 1
+				has_technology_researched = railways
+			}
+			if = {
+				limit = { zwfit_pdom = 1 }
+				every_scope_state = {
+					limit = {
+						exists = b:building_railway
+						NOT = { has_variable = zwfit_rinf_m }
 						trigger_if = {
 							limit = { exists = root.var:zw_var_develop_incorporated_states }
 							is_incorporated = yes
@@ -157,130 +344,57 @@ zwfit_run = {
 				}
 			}
 			if = {
-				limit = { zwfit_rmode >= 1 }
+				limit = { zwfit_pmode >= 1 }
 				every_country = {
 					limit = {
-						NOT = { this = root }
-						# railway setting "Subjects only"
+						zwfit_country_ok = yes
+						NOT = { has_variable = zwfit_rail_off }
 						trigger_if = {
-							limit = { root = { zwfit_rmode = 1 } }
+							limit = { root = { zwfit_pmode = 1 } }
 							is_direct_subject_of = root
 						}
-						any_scope_state = {
-							exists = b:building_railway
-							trigger_if = {
-								limit = { root = { zwfit_rmode = 2 } }
-								market = root.market
-							}
-							trigger_if = {
-								limit = { root = { zwfit_rmode = 3 } }
-								NOT = { market = root.market }
-							}
-						}
 					}
-					# railways that could grow, for the selector rows (ticked or not, rights or not)
-					set_variable = { name = zwfit_rcan value = 0 }
 					every_scope_state = {
 						limit = {
 							exists = b:building_railway
+							NOT = { has_variable = zwfit_rinf_m }
 							trigger_if = {
-								limit = { root = { zwfit_rmode = 2 } }
+								limit = { root = { zwfit_pmode = 2 } }
 								market = root.market
 							}
 							trigger_if = {
-								limit = { root = { zwfit_rmode = 3 } }
+								limit = { root = { zwfit_pmode = 3 } }
 								NOT = { market = root.market }
 							}
 						}
+						change_local_variable = { name = zwfit_fs add = 1 }
+						if = { limit = { b:building_railway = { occupancy >= 0.95 } } change_local_variable = { name = zwfit_fo add = 1 } }
+						if = { limit = { b:building_railway = { weekly_profit > 0 } } change_local_variable = { name = zwfit_fp add = 1 } }
+						if = { limit = { b:building_railway = { can_queue_building_levels = 1 } } change_local_variable = { name = zwfit_fq add = 1 } }
 						if = {
-							limit = {
-								b:building_railway = {
-									occupancy >= 0.95
-									weekly_profit > 0
-									can_queue_building_levels = 1
-								}
-								trigger_if = {
-									limit = { exists = root.var:zw_var_labor_threshold }
-									zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
-								}
-							}
-							owner = { change_variable = { name = zwfit_rcan add = 1 } }
-						}
-						if = {
-							limit = {
-								owner = {
-									zwfit_country_ok = yes
-									NOT = { has_variable = zwfit_rail_off }
-								}
-							}
-							change_local_variable = { name = zwfit_fs add = 1 }
-							if = { limit = { b:building_railway = { occupancy >= 0.95 } } change_local_variable = { name = zwfit_fo add = 1 } }
-							if = { limit = { b:building_railway = { weekly_profit > 0 } } change_local_variable = { name = zwfit_fp add = 1 } }
-							if = { limit = { b:building_railway = { can_queue_building_levels = 1 } } change_local_variable = { name = zwfit_fq add = 1 } }
+							limit = { b:building_railway = { occupancy >= 0.95 } }
+							change_local_variable = { name = zwfit_f1 add = 1 }
 							if = {
-								limit = { b:building_railway = { occupancy >= 0.95 } }
-								change_local_variable = { name = zwfit_f1 add = 1 }
+								limit = { b:building_railway = { weekly_profit > 0 } }
+								change_local_variable = { name = zwfit_f2 add = 1 }
 								if = {
-									limit = { b:building_railway = { weekly_profit > 0 } }
-									change_local_variable = { name = zwfit_f2 add = 1 }
+									limit = { b:building_railway = { can_queue_building_levels = 1 } }
+									change_local_variable = { name = zwfit_f3 add = 1 }
 									if = {
-										limit = { b:building_railway = { can_queue_building_levels = 1 } }
-										change_local_variable = { name = zwfit_f3 add = 1 }
-										if = {
-											limit = {
-												trigger_if = {
-													limit = { exists = root.var:zw_var_labor_threshold }
-													zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
-												}
+										limit = {
+											trigger_if = {
+												limit = { exists = root.var:zw_var_labor_threshold }
+												zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
 											}
-											change_local_variable = { name = zwfit_f4 add = 1 }
-											b:building_railway = { add_to_temporary_list = zwfit_cands }
-											set_local_variable = { name = zwfit_found value = 1 }
-											change_local_variable = { name = zwfit_nrfc add = 1 }
 										}
+										change_local_variable = { name = zwfit_f4 add = 1 }
+										b:building_railway = { add_to_temporary_list = zwfit_cands }
+										set_local_variable = { name = zwfit_found value = 1 }
+										change_local_variable = { name = zwfit_nrfc add = 1 }
 									}
 								}
 							}
 						}
-					}
-				}
-				# the selector list: countries with a railway in this setting's scope, those you may
-				# invest in first, then the most railways that can grow; at most 30 rows
-				ordered_country = {
-					limit = {
-						NOT = { this = root }
-						trigger_if = {
-							limit = { root = { zwfit_rmode = 1 } }
-							is_direct_subject_of = root
-						}
-						any_scope_state = {
-							exists = b:building_railway
-							trigger_if = {
-								limit = { root = { zwfit_rmode = 2 } }
-								market = root.market
-							}
-							trigger_if = {
-								limit = { root = { zwfit_rmode = 3 } }
-								NOT = { market = root.market }
-							}
-						}
-					}
-					order_by = {
-						value = 0
-						if = { limit = { zwfit_country_ok = yes } add = 10000 }
-						if = { limit = { has_variable = zwfit_rcan } add = var:zwfit_rcan }
-					}
-					min = 0
-					max = 30
-					check_range_bounds = no
-					save_scope_as = zwfit_rc
-					root = {
-						add_to_variable_list = { name = zwfit_rctry target = scope:zwfit_rc }
-						change_variable = { name = zwfit_rsel_n add = 1 }
-					}
-					if = {
-						limit = { NOT = { has_variable = zwfit_rail_off } }
-						root = { change_variable = { name = zwfit_rsel_on add = 1 } }
 					}
 				}
 			}
@@ -775,6 +889,8 @@ zwfit_run = {
 		set_variable = { name = zwfit_dbg_nrfc value = local_var:zwfit_nrfc }
 		set_variable = { name = zwfit_dbg_rset value = zwfit_rcombo }
 		set_variable = { name = zwfit_dbg_rmode value = zwfit_rmode }
+		set_variable = { name = zwfit_dbg_pset value = zwfit_pcombo }
+		set_variable = { name = zwfit_dbg_pmode value = zwfit_pmode }
 		set_variable = { name = zwfit_dbg_nrpl value = local_var:zwfit_nrpl }
 		if = { limit = { OR = { NOT = { has_variable = zw_var_expand_building } has_variable = zwfit_nodom } } set_variable = { name = zwfit_dbg_dwhy value = 1 } }
 		else_if = { limit = { local_var:zwfit_room0 < 1 } set_variable = { name = zwfit_dbg_dwhy value = 2 } }
@@ -794,8 +910,8 @@ zwfit_run = {
 		else_if = { limit = { local_var:zwfit_bf4 < 1 } set_variable = { name = zwfit_dbg_fwhy value = 7 } }
 		else_if = { limit = { local_var:zwfit_nfor < 1 } set_variable = { name = zwfit_dbg_fwhy value = 8 } }
 		else = { set_variable = { name = zwfit_dbg_fwhy value = 10 } }
-		if = { limit = { zwfit_rcombo < 1 } set_variable = { name = zwfit_dbg_rwhy value = 1 } }
-		else_if = { limit = { NOT = { has_variable = zw_var_scsab_construct_railway } } set_variable = { name = zwfit_dbg_rwhy value = 2 } }
+		# railway reason = the profit row (Rule B); Rule A has its own panel line (zwfit_ra)
+		if = { limit = { zwfit_pcombo < 1 } set_variable = { name = zwfit_dbg_rwhy value = 1 } }
 		else_if = { limit = { NOT = { has_technology_researched = railways } } set_variable = { name = zwfit_dbg_rwhy value = 3 } }
 		else_if = { limit = { local_var:zwfit_fs < 1 } set_variable = { name = zwfit_dbg_rwhy value = 4 } }
 		else_if = { limit = { local_var:zwfit_f1 < 1 } set_variable = { name = zwfit_dbg_rwhy value = 5 } }
@@ -808,8 +924,8 @@ zwfit_run = {
 	}
 }
 
-# Railway country selector (v1.19). A tick in the panel row of a foreign country. Scope = that
-# country, scope:player = you. Unticking also drops that country's pending railway plans.
+# Railway country lists (v1.20). A tick in a panel row. Scope = that country, scope:player = you.
+# Switching a country off also drops its pending railway plans (both railway rows).
 zwfit_rail_toggle = {
 	scope = country
 	saved_scopes = { player }
@@ -817,45 +933,56 @@ zwfit_rail_toggle = {
 		if = {
 			limit = { has_variable = zwfit_rail_off }
 			remove_variable = zwfit_rail_off
-			scope:player = {
-				if = { limit = { has_variable = zwfit_rsel_on } change_variable = { name = zwfit_rsel_on add = 1 } }
-			}
 		}
 		else = {
 			set_variable = zwfit_rail_off
-			scope:player = {
-				if = { limit = { has_variable = zwfit_rsel_on } change_variable = { name = zwfit_rsel_on subtract = 1 } }
-			}
-			every_scope_state = {
-				limit = {
-					OR = {
-						has_variable = zwfit_left_railway
-						has_variable = zwfit_target_railway
-						has_variable = zwfit_b_railway
-					}
-				}
-				if = { limit = { has_variable = zwfit_left_railway } remove_variable = zwfit_left_railway }
-				if = { limit = { has_variable = zwfit_target_railway } remove_variable = zwfit_target_railway }
-				if = { limit = { has_variable = zwfit_b_railway } remove_variable = zwfit_b_railway }
-				if = { limit = { has_variable = zwfit_why_railway } remove_variable = zwfit_why_railway }
-				save_scope_as = zwfit_s
-				scope:player = { remove_list_variable = { name = zwfit_q_railway target = scope:zwfit_s } }
-			}
+			zwfit_rail_drop_plans = yes
 		}
+		scope:player = { zwfit_rsel_count = yes }
 	}
 }
 
-# Folds / unfolds the railway country selector. Scope = you.
-zwfit_rsel_fold = {
+# "All on" for one list. Scope = you.
+zwfit_rail_allon_sub = {
+	scope = country
+	is_valid = { has_variable_list = zwfit_rsub }
+	effect = {
+		every_in_list = {
+			variable = zwfit_rsub
+			limit = { has_variable = zwfit_rail_off }
+			remove_variable = zwfit_rail_off
+		}
+		zwfit_rsel_count = yes
+	}
+}
+
+zwfit_rail_allon_for = {
+	scope = country
+	is_valid = { has_variable_list = zwfit_rfor }
+	effect = {
+		every_in_list = {
+			variable = zwfit_rfor
+			limit = { has_variable = zwfit_rail_off }
+			remove_variable = zwfit_rail_off
+		}
+		zwfit_rsel_count = yes
+	}
+}
+
+# Folds / unfolds one list. Scope = you.
+zwfit_rsub_fold = {
 	scope = country
 	effect = {
-		if = {
-			limit = { has_variable = zwfit_rsel_open }
-			remove_variable = zwfit_rsel_open
-		}
-		else = {
-			set_variable = zwfit_rsel_open
-		}
+		if = { limit = { has_variable = zwfit_rsub_open } remove_variable = zwfit_rsub_open }
+		else = { set_variable = zwfit_rsub_open }
+	}
+}
+
+zwfit_rfor_fold = {
+	scope = country
+	effect = {
+		if = { limit = { has_variable = zwfit_rfor_open } remove_variable = zwfit_rfor_open }
+		else = { set_variable = zwfit_rfor_open }
 	}
 }
 

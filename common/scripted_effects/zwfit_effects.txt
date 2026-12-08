@@ -292,6 +292,7 @@ REPLACE:zw_effect_scsab_expand_building = {
 					zwfit_rcombo >= 1
 					has_variable = zw_var_scsab_construct_railway
 				}
+				zwfit_pcombo >= 1
 			}
 		}
 		set_variable = { name = zwfit_run_wanted value = { value = scope:zw_scope_wanted_construction_num } }
@@ -695,6 +696,49 @@ zwfit_calc_levels = {
 		change_local_variable = { name = zwfit_levels subtract = 1 }
 		change_local_variable = { name = zwfit_capn add = 1 }
 		change_local_variable = { name = zwfit_ncap add = 1 }
+	}
+}
+
+# Country scope (v1.20): drops this country's pending railway plans (a country switched off).
+zwfit_rail_drop_plans = {
+	every_scope_state = {
+		limit = {
+			OR = {
+				has_variable = zwfit_left_railway
+				has_variable = zwfit_target_railway
+				has_variable = zwfit_b_railway
+			}
+		}
+		if = { limit = { has_variable = zwfit_left_railway } remove_variable = zwfit_left_railway }
+		if = { limit = { has_variable = zwfit_target_railway } remove_variable = zwfit_target_railway }
+		if = { limit = { has_variable = zwfit_b_railway } remove_variable = zwfit_b_railway }
+		if = { limit = { has_variable = zwfit_why_railway } remove_variable = zwfit_why_railway }
+		save_scope_as = zwfit_s
+		# scope:player = you (saved by the scripted GUI that calls this)
+		scope:player = { remove_list_variable = { name = zwfit_q_railway target = scope:zwfit_s } }
+	}
+}
+
+# Country scope (v1.20, you): recounts how many countries in each railway list are on.
+zwfit_rsel_count = {
+	save_scope_as = zwfit_pl
+	set_variable = { name = zwfit_rsub_on value = 0 }
+	set_variable = { name = zwfit_rfor_on value = 0 }
+	if = {
+		limit = { has_variable_list = zwfit_rsub }
+		every_in_list = {
+			variable = zwfit_rsub
+			limit = { NOT = { has_variable = zwfit_rail_off } }
+			scope:zwfit_pl = { change_variable = { name = zwfit_rsub_on add = 1 } }
+		}
+	}
+	if = {
+		limit = { has_variable_list = zwfit_rfor }
+		every_in_list = {
+			variable = zwfit_rfor
+			limit = { NOT = { has_variable = zwfit_rail_off } }
+			scope:zwfit_pl = { change_variable = { name = zwfit_rfor_on add = 1 } }
+		}
 	}
 }
 
