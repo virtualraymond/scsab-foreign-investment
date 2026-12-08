@@ -30,7 +30,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 # Version + local time of the last change, shown in the panel so a hot reload is easy to spot.
 # A literal (edit it with every change): regenerating does not rewrite the .yml by itself.
-BUILD = "v1.19 8 Dec 21:30"
+BUILD = "v1.19.1 8 Dec 14:10"
 
 
 # ---------------------------------------------------------------- SCSAB dependency guard
@@ -129,7 +129,7 @@ def each(fmt, sep="\n"):
 write(".metadata/metadata.json", """{
   "name": "SCSAB Foreign Investment",
   "id": "raymond.scsab_foreign_test",
-  "version": "1.19.0",
+  "version": "1.19.1",
   "supported_game_version": "1.15.*",
   "short_description": "Adds foreign investment to Supply Chain Semi-Auto Builder's Supply Chains Management.",
   "tags": ["Utilities"],
@@ -735,8 +735,8 @@ RANK_PASS = '''			ordered_in_list = {
 								change_local_variable = { name = zwfit_ndoma add = { value = level_after_queued_constructions subtract = local_var:zwfit_lvb } }
 								change_local_variable = { name = zwfit_ndom add = local_var:zwfit_levels }
 							}
-							root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
-							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+							state = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+							debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] DOMESTIC +[THIS.GetBuilding.GetState.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 					}
 					else = {
 						zwfit_mark_building = yes
@@ -748,22 +748,24 @@ RANK_PASS = '''			ordered_in_list = {
 						else = {
 							change_local_variable = { name = zwfit_nfor add = local_var:zwfit_levels }
 						}
-						root = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
-						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
+						state = { set_variable = { name = zwfit_dbg_lv value = local_var:zwfit_levels } }
+						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] FOREIGN +[THIS.GetBuilding.GetState.MakeScope.Var('zwfit_dbg_lv').GetValue|0] levels: [THIS.GetBuilding.GetName] in [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting])"
 					}
 					if = {
 						limit = { is_building_type = building_railway }
 						# checks the inference that weekly_profit > 0 means profitable before any subsidy
 						set_local_variable = { name = zwfit_rp value = weekly_profit }
 						set_local_variable = { name = zwfit_rocc value = occupancy }
-						root = {
+						state = {
 							set_variable = { name = zwfit_dbg_rp value = local_var:zwfit_rp }
 							set_variable = { name = zwfit_dbg_rsub value = 0 }
 							set_variable = { name = zwfit_dbg_rocc value = local_var:zwfit_rocc }
 						}
-						if = { limit = { is_subsidized = yes } root = { set_variable = { name = zwfit_dbg_rsub value = 1 } } }
-						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAIL PROFIT [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting]) profit [ROOT.GetCountry.MakeScope.Var('zwfit_dbg_rp').GetValue|1] subsidized [ROOT.GetCountry.MakeScope.Var('zwfit_dbg_rsub').GetValue|0] staffed [ROOT.GetCountry.MakeScope.Var('zwfit_dbg_rocc').GetValue|2] +[ROOT.GetCountry.MakeScope.Var('zwfit_dbg_lv').GetValue|0]"
+						if = { limit = { is_subsidized = yes } state = { set_variable = { name = zwfit_dbg_rsub value = 1 } } }
+						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAIL PROFIT [THIS.GetBuilding.GetState.GetName] ([THIS.GetBuilding.GetState.GetOwner.GetNameNoFormatting]) profit [THIS.GetBuilding.GetState.MakeScope.Var('zwfit_dbg_rp').GetValue|1] subsidized [THIS.GetBuilding.GetState.MakeScope.Var('zwfit_dbg_rsub').GetValue|0] staffed [THIS.GetBuilding.GetState.MakeScope.Var('zwfit_dbg_rocc').GetValue|2] +[THIS.GetBuilding.GetState.MakeScope.Var('zwfit_dbg_lv').GetValue|0]"
+						state = { remove_variable = zwfit_dbg_rp remove_variable = zwfit_dbg_rsub remove_variable = zwfit_dbg_rocc }
 					}
+					state = { if = { limit = { has_variable = zwfit_dbg_lv } remove_variable = zwfit_dbg_lv } }
 					change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
 				}
 			}
