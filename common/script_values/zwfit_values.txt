@@ -876,6 +876,32 @@ zwfit_rdom = {
 	if = { limit = { OR = { zwfit_rcombo = 1 zwfit_rcombo = 3 zwfit_rcombo = 5 } } value = 1 }
 }
 
+# Country scope (v1.20): the "Railways on profit" row (Rule B), same six positions as the railway
+# row. Saves from before v1.20 start on the railway chip they already had.
+zwfit_pcombo = {
+	value = zwfit_rcombo
+	if = {
+		limit = { has_variable = zwfit_pset }
+		value = var:zwfit_pset
+	}
+}
+
+# Country scope (v1.20): foreign scope of the profit row. 0 none, 1 subjects, 2 my market,
+# 3 outside my market, 4 everywhere.
+zwfit_pmode = {
+	value = 0
+	if = { limit = { zwfit_pcombo = 2 } value = 1 }
+	else_if = { limit = { zwfit_pcombo = 3 } value = 2 }
+	else_if = { limit = { zwfit_pcombo = 4 } value = 3 }
+	else_if = { limit = { zwfit_pcombo = 5 } value = 4 }
+}
+
+# Country scope (v1.20): 1 when the profit row includes your own states.
+zwfit_pdom = {
+	value = 0
+	if = { limit = { OR = { zwfit_pcombo = 1 zwfit_pcombo = 3 zwfit_pcombo = 5 } } value = 1 }
+}
+
 # Country scope: foreign investment scope. 0 = off, 1 = my subjects, 2 = my market,
 # 3 = outside my market, 4 = everywhere.
 zwfit_mode = {

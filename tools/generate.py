@@ -30,7 +30,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 # Version + local time of the last change, shown in the panel so a hot reload is easy to spot.
 # A literal (edit it with every change): regenerating does not rewrite the .yml by itself.
-BUILD = "v1.19.1 8 Dec 14:10"
+BUILD = "v1.20.0 8 Dec 15:00"
 
 
 # ---------------------------------------------------------------- SCSAB dependency guard
@@ -129,7 +129,7 @@ def each(fmt, sep="\n"):
 write(".metadata/metadata.json", """{
   "name": "SCSAB Foreign Investment",
   "id": "raymond.scsab_foreign_test",
-  "version": "1.19.1",
+  "version": "1.20.0",
   "supported_game_version": "1.15.*",
   "short_description": "Adds foreign investment to Supply Chain Semi-Auto Builder's Supply Chains Management.",
   "tags": ["Utilities"],
@@ -392,14 +392,23 @@ REPLACE:zw_expand_building_button = {
 }
 """)
 
-# The panel's chips call these scripted GUIs; their effects are copied from the buttons above.
+# v1.20: the "Railways on profit" row (pset), copied from the railway buttons (rset, now
+# "Railways for infrastructure"). Both rows drop the current plans when clicked.
 _btn = (ROOT / "common/scripted_buttons/zwfit_buttons.txt").read_text(encoding="utf-8-sig")
+if "zwfit_pset0_button" not in _btn:
+    _rblocks = re.findall(r"^zwfit_rset\d_button = \{.*?^\}\n", _btn, re.S | re.M)
+    assert len(_rblocks) == 6, len(_rblocks)
+    _pblocks = [b.replace("zwfit_rset", "zwfit_pset").replace("zwfit_rcombo", "zwfit_pcombo").replace("RAILWAY SETTING", "PROFIT RAILWAY SETTING") for b in _rblocks]
+    _at = _btn.index("# Hide Supply Chain Semi-Auto Builder's own on/off button")
+    _btn = _btn[:_at] + "\n".join(_pblocks) + "\n" + _btn[_at:]
+    write("common/scripted_buttons/zwfit_buttons.txt", _btn)
+# The panel's chips call these scripted GUIs; their effects are copied from the buttons above.
 _picks = []
-for _m in re.finditer(r"^zwfit_(r?)set(\d)_button = \{.*?hidden_effect = \{\n(.*?)\n\t\t\}\n\t\}\n\}", _btn, re.S | re.M):
+for _m in re.finditer(r"^zwfit_([rp]?)set(\d)_button = \{.*?hidden_effect = \{\n(.*?)\n\t\t\}\n\t\}\n\}", _btn, re.S | re.M):
     # is_valid: a click on the chip that is already selected does nothing (the scripted buttons
     # have the same rule as "possible"); otherwise it would wipe this month's foreign plans.
-    _picks.append("zwfit_pick_%s_%s = {\n\tscope = country\n\tis_valid = { NOT = { %s = %s } }\n\teffect = {\n%s\n\t}\n}\n" % ("r" if _m.group(1) else "b", _m.group(2), "zwfit_rcombo" if _m.group(1) else "zwfit_combo", _m.group(2), _m.group(3)))
-assert len(_picks) == 12, len(_picks)
+    _picks.append("zwfit_pick_%s_%s = {\n\tscope = country\n\tis_valid = { NOT = { %s = %s } }\n\teffect = {\n%s\n\t}\n}\n" % (_m.group(1) or "b", _m.group(2), {"r": "zwfit_rcombo", "p": "zwfit_pcombo", "": "zwfit_combo"}[_m.group(1)], _m.group(2), _m.group(3)))
+assert len(_picks) == 18, len(_picks)
 write("common/scripted_guis/zwfit_pick_guis.txt", "# Setting chips in the Supply Chains Management panel (scope = the player).\n" + "\n".join(_picks))
 
 # ---------------------------------------------------------------- script values
@@ -566,6 +575,32 @@ zwfit_rail_cap = {{
 zwfit_rdom = {{
 	value = 0
 	if = {{ limit = {{ OR = {{ zwfit_rcombo = 1 zwfit_rcombo = 3 zwfit_rcombo = 5 }} }} value = 1 }}
+}}
+
+# Country scope (v1.20): the "Railways on profit" row (Rule B), same six positions as the railway
+# row. Saves from before v1.20 start on the railway chip they already had.
+zwfit_pcombo = {{
+	value = zwfit_rcombo
+	if = {{
+		limit = {{ has_variable = zwfit_pset }}
+		value = var:zwfit_pset
+	}}
+}}
+
+# Country scope (v1.20): foreign scope of the profit row. 0 none, 1 subjects, 2 my market,
+# 3 outside my market, 4 everywhere.
+zwfit_pmode = {{
+	value = 0
+	if = {{ limit = {{ zwfit_pcombo = 2 }} value = 1 }}
+	else_if = {{ limit = {{ zwfit_pcombo = 3 }} value = 2 }}
+	else_if = {{ limit = {{ zwfit_pcombo = 4 }} value = 3 }}
+	else_if = {{ limit = {{ zwfit_pcombo = 5 }} value = 4 }}
+}}
+
+# Country scope (v1.20): 1 when the profit row includes your own states.
+zwfit_pdom = {{
+	value = 0
+	if = {{ limit = {{ OR = {{ zwfit_pcombo = 1 zwfit_pcombo = 3 zwfit_pcombo = 5 }} }} value = 1 }}
 }}
 
 # Country scope: foreign investment scope. 0 = off, 1 = my subjects, 2 = my market,
@@ -780,14 +815,15 @@ _LABOUR_OK = """trigger_if = {
 	limit = { exists = root.var:zw_var_labor_threshold }
 	zw_value_scsab_state_available_labor >= root.var:zw_var_labor_threshold
 }"""
-_MKT = """trigger_if = {
-	limit = { root = { zwfit_rmode = 2 } }
+def _mkt(v):
+    return """trigger_if = {
+	limit = { root = { %s = 2 } }
 	market = root.market
 }
 trigger_if = {
-	limit = { root = { zwfit_rmode = 3 } }
+	limit = { root = { %s = 3 } }
 	NOT = { market = root.market }
-}"""
+}""" % (v, v)
 
 
 def _ind(text, n):
@@ -824,27 +860,209 @@ if = {
 }"""
 
 
-RAIL_PART_B = """		# selector rows, rebuilt every run (v1.19)
+RAIL_PART_B = """		# --- country lists (v1.20), rebuilt every run: your subjects, and foreign countries that are not
+		# your subjects; only countries you may invest in (zwfit_country_ok); at most 30 rows each
 		clear_variable_list = zwfit_rctry
-		set_variable = { name = zwfit_rsel_n value = 0 }
-		set_variable = { name = zwfit_rsel_on value = 0 }
-
-		# --- railways in the profit ranking (v1.19, Part B). The same filter as every other building:
-		# 95% staffed, weekly_profit > 0, can add a level, labour threshold (and the incorporated
-		# option at home). Railways for infrastructure in your own states are Part A
-		# (zwfit_railway.txt, run earlier in SCSAB's pulse). Abroad: profit only, only states that
-		# already have a railway, only countries ticked in the selector (zwfit_rail_off unset).
+		clear_variable_list = zwfit_rsub
+		clear_variable_list = zwfit_rfor
+		set_variable = { name = zwfit_rsub_n value = 0 }
+		set_variable = { name = zwfit_rsub_on value = 0 }
+		set_variable = { name = zwfit_rfor_n value = 0 }
+		set_variable = { name = zwfit_rfor_on value = 0 }
+		set_variable = { name = zwfit_rinf_fs value = 0 }
+		set_variable = { name = zwfit_rinf_fl value = 0 }
+		if = { limit = { NOT = { has_variable = zwfit_rinf_s } } set_variable = { name = zwfit_rinf_s value = 0 } }
 		if = {
 			limit = {
-				zwfit_rcombo >= 1
-				has_variable = zw_var_scsab_construct_railway
+				OR = { zwfit_rmode >= 1 zwfit_pmode >= 1 }
 				has_technology_researched = railways
 			}
-			if = {
-				limit = { zwfit_rdom = 1 }
+			every_country = {
+				limit = { zwfit_country_ok = yes }
+				# railways here that either rule could grow now (shown in the row)
+				set_variable = { name = zwfit_rcan value = 0 }
 				every_scope_state = {
 					limit = {
 						exists = b:building_railway
+						b:building_railway = {
+							occupancy >= 0.95
+							can_queue_building_levels = 1
+						}
+						OR = {
+							b:building_railway = { weekly_profit > 0 }
+							AND = {
+								infrastructure_delta < 3
+								b:building_railway = { zwfit_rail_queued < 1 }
+							}
+						}
+					}
+					owner = { change_variable = { name = zwfit_rcan add = 1 } }
+				}
+			}
+			ordered_country = {
+				limit = {
+					zwfit_country_ok = yes
+					is_direct_subject_of = root
+				}
+				order_by = var:zwfit_rcan
+				min = 0
+				max = 30
+				check_range_bounds = no
+				save_scope_as = zwfit_rc
+				root = {
+					add_to_variable_list = { name = zwfit_rsub target = scope:zwfit_rc }
+					change_variable = { name = zwfit_rsub_n add = 1 }
+				}
+				if = {
+					limit = { NOT = { has_variable = zwfit_rail_off } }
+					root = { change_variable = { name = zwfit_rsub_on add = 1 } }
+				}
+			}
+			ordered_country = {
+				limit = {
+					zwfit_country_ok = yes
+					NOT = { is_direct_subject_of = root }
+				}
+				order_by = var:zwfit_rcan
+				min = 0
+				max = 30
+				check_range_bounds = no
+				save_scope_as = zwfit_rc
+				root = {
+					add_to_variable_list = { name = zwfit_rfor target = scope:zwfit_rc }
+					change_variable = { name = zwfit_rfor_n add = 1 }
+				}
+				if = {
+					limit = { NOT = { has_variable = zwfit_rail_off } }
+					root = { change_variable = { name = zwfit_rfor_on add = 1 } }
+				}
+			}
+		}
+
+		# --- Rule A abroad (v1.20): railways for infrastructure in the subjects' and foreign states the
+		# "Railways for infrastructure" row covers, whatever the profit. Same rule as at home: under 3
+		# spare infrastructure, railway 95% staffed, nothing queued. Abroad only railways that exist
+		# (the HUD presses the game's own expand button), only ticked countries you may invest in.
+		# SCSAB's state count (a quarter of the queue target, at least 1) covers home and abroad.
+		if = {
+			limit = {
+				zwfit_rmode >= 1
+				has_variable = zw_var_scsab_construct_railway
+				has_technology_researched = railways
+				local_var:zwfit_room >= 1
+			}
+			set_local_variable = {
+				name = zwfit_rinfmax
+				value = {
+					value = local_var:zwfit_wanted
+					multiply = 0.25
+					min = 1
+					floor = yes
+					subtract = var:zwfit_rinf_s
+					min = 0
+				}
+			}
+			every_country = {
+				limit = {
+					zwfit_country_ok = yes
+					NOT = { has_variable = zwfit_rail_off }
+					trigger_if = {
+						limit = { root = { zwfit_rmode = 1 } }
+						is_direct_subject_of = root
+					}
+				}
+				every_scope_state = {
+					limit = {
+						exists = b:building_railway
+""" + _ind(_mkt("zwfit_rmode"), 6) + """
+						infrastructure_delta < 3
+						b:building_railway = {
+							occupancy >= 0.95
+							is_under_construction = no
+							zwfit_rail_queued < 1
+							can_queue_building_levels = 1
+						}
+					}
+					add_to_temporary_list = zwfit_rinfc
+					set_local_variable = { name = zwfit_rinfany value = 1 }
+				}
+			}
+			if = {
+				limit = { has_local_variable = zwfit_rinfany }
+				ordered_in_list = {
+					list = zwfit_rinfc
+					order_by = {
+						value = infrastructure_usage
+						if = {
+							limit = { infrastructure_delta < 0 }
+							add = 200
+						}
+					}
+					min = 0
+					max = local_var:zwfit_rinfmax
+					check_range_bounds = no
+					if = {
+						limit = { local_var:zwfit_room >= 1 }
+						set_local_variable = {
+							name = zwfit_levels
+							value = {
+								value = 3
+								subtract = infrastructure_delta
+								divide = zwfit_rail_per_level
+								ceiling = yes
+								min = 1
+								max = local_var:zwfit_rcap
+								max = local_var:zwfit_room
+							}
+						}
+						b:building_railway = {
+							# never more levels than the game accepts
+							set_local_variable = { name = zwfit_capn value = 0 }
+							while = {
+								limit = {
+									local_var:zwfit_levels > 1
+									local_var:zwfit_capn < 200
+									NOT = { can_queue_building_levels = local_var:zwfit_levels }
+								}
+								change_local_variable = { name = zwfit_levels subtract = 1 }
+								change_local_variable = { name = zwfit_capn add = 1 }
+							}
+							zwfit_mark_building = yes
+						}
+						# Rule B skips this railway this month
+						set_variable = { name = zwfit_rinf_m days = 20 }
+						change_local_variable = { name = zwfit_room subtract = local_var:zwfit_levels }
+						root = {
+							change_variable = { name = zwfit_rinf_fs add = 1 }
+							change_variable = { name = zwfit_rinf_fl add = local_var:zwfit_levels }
+						}
+						set_variable = { name = zwfit_dbg_rsp value = infrastructure_delta }
+						set_variable = { name = zwfit_dbg_rpl value = zwfit_rail_per_level }
+						set_variable = { name = zwfit_dbg_rl value = local_var:zwfit_levels }
+						debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAIL INFRA ABROAD [THIS.GetState.GetName] ([THIS.GetState.GetOwner.GetNameNoFormatting]) spare [THIS.GetState.MakeScope.Var('zwfit_dbg_rsp').GetValue|1] per-level [THIS.GetState.MakeScope.Var('zwfit_dbg_rpl').GetValue|1] +[THIS.GetState.MakeScope.Var('zwfit_dbg_rl').GetValue|0]"
+						remove_variable = zwfit_dbg_rsp
+						remove_variable = zwfit_dbg_rpl
+						remove_variable = zwfit_dbg_rl
+					}
+				}
+			}
+		}
+
+		# --- Rule B (v1.20): railways in the profit ranking, like any other building, for the states the
+		# "Railways on profit" row covers. Same filter as every other building (95% staffed,
+		# weekly_profit > 0, can add a level, labour threshold, incorporated option at home). Abroad
+		# only ticked countries you may invest in. A railway Rule A picked this month is skipped.
+		if = {
+			limit = {
+				zwfit_pcombo >= 1
+				has_technology_researched = railways
+			}
+			if = {
+				limit = { zwfit_pdom = 1 }
+				every_scope_state = {
+					limit = {
+						exists = b:building_railway
+						NOT = { has_variable = zwfit_rinf_m }
 						trigger_if = {
 							limit = { exists = root.var:zw_var_develop_incorporated_states }
 							is_incorporated = yes
@@ -854,79 +1072,23 @@ RAIL_PART_B = """		# selector rows, rebuilt every run (v1.19)
 				}
 			}
 			if = {
-				limit = { zwfit_rmode >= 1 }
+				limit = { zwfit_pmode >= 1 }
 				every_country = {
 					limit = {
-						NOT = { this = root }
-						# railway setting "Subjects only"
+						zwfit_country_ok = yes
+						NOT = { has_variable = zwfit_rail_off }
 						trigger_if = {
-							limit = { root = { zwfit_rmode = 1 } }
+							limit = { root = { zwfit_pmode = 1 } }
 							is_direct_subject_of = root
 						}
-						any_scope_state = {
-							exists = b:building_railway
-""" + _ind(_MKT, 7) + """
-						}
 					}
-					# railways that could grow, for the selector rows (ticked or not, rights or not)
-					set_variable = { name = zwfit_rcan value = 0 }
 					every_scope_state = {
 						limit = {
 							exists = b:building_railway
-""" + _ind(_MKT, 7) + """
+							NOT = { has_variable = zwfit_rinf_m }
+""" + _ind(_mkt("zwfit_pmode"), 7) + """
 						}
-						if = {
-							limit = {
-								b:building_railway = {
-									occupancy >= 0.95
-									weekly_profit > 0
-									can_queue_building_levels = 1
-								}
-""" + _ind(_LABOUR_OK, 8) + """
-							}
-							owner = { change_variable = { name = zwfit_rcan add = 1 } }
-						}
-						if = {
-							limit = {
-								owner = {
-									zwfit_country_ok = yes
-									NOT = { has_variable = zwfit_rail_off }
-								}
-							}
-""" + _ind(_rail_funnel("change_local_variable = { name = zwfit_nrfc add = 1 }"), 7) + """
-						}
-					}
-				}
-				# the selector list: countries with a railway in this setting's scope, those you may
-				# invest in first, then the most railways that can grow; at most 30 rows
-				ordered_country = {
-					limit = {
-						NOT = { this = root }
-						trigger_if = {
-							limit = { root = { zwfit_rmode = 1 } }
-							is_direct_subject_of = root
-						}
-						any_scope_state = {
-							exists = b:building_railway
-""" + _ind(_MKT, 7) + """
-						}
-					}
-					order_by = {
-						value = 0
-						if = { limit = { zwfit_country_ok = yes } add = 10000 }
-						if = { limit = { has_variable = zwfit_rcan } add = var:zwfit_rcan }
-					}
-					min = 0
-					max = 30
-					check_range_bounds = no
-					save_scope_as = zwfit_rc
-					root = {
-						add_to_variable_list = { name = zwfit_rctry target = scope:zwfit_rc }
-						change_variable = { name = zwfit_rsel_n add = 1 }
-					}
-					if = {
-						limit = { NOT = { has_variable = zwfit_rail_off } }
-						root = { change_variable = { name = zwfit_rsel_on add = 1 } }
+""" + _ind(_rail_funnel("change_local_variable = { name = zwfit_nrfc add = 1 }"), 6) + """
 					}
 				}
 			}
@@ -994,7 +1156,7 @@ PLANNER_BODY = f"""		# Last month's unfinished foreign plans are dropped and pla
 		# countries the HUD asks the game about (GetPlayer.HasForeignInvestmentRights); the
 		# answer comes back as country variables zwfit_rchk (checked) and zwfit_rights (allowed)
 		if = {{
-			limit = {{ OR = {{ zwfit_mode >= 1 zwfit_rmode >= 1 }} }}
+			limit = {{ OR = {{ zwfit_mode >= 1 zwfit_rmode >= 1 zwfit_pmode >= 1 }} }}
 			clear_variable_list = zwfit_ctry
 			# opens the HUD's rights scanner; the HUD closes it again after 6 real seconds
 			set_variable = zwfit_scan
@@ -1258,6 +1420,8 @@ PLANNER_BODY = f"""		# Last month's unfinished foreign plans are dropped and pla
 		set_variable = {{ name = zwfit_dbg_nrfc value = local_var:zwfit_nrfc }}
 		set_variable = {{ name = zwfit_dbg_rset value = zwfit_rcombo }}
 		set_variable = {{ name = zwfit_dbg_rmode value = zwfit_rmode }}
+		set_variable = {{ name = zwfit_dbg_pset value = zwfit_pcombo }}
+		set_variable = {{ name = zwfit_dbg_pmode value = zwfit_pmode }}
 		set_variable = {{ name = zwfit_dbg_nrpl value = local_var:zwfit_nrpl }}
 		if = {{ limit = {{ OR = {{ NOT = {{ has_variable = zw_var_expand_building }} has_variable = zwfit_nodom }} }} set_variable = {{ name = zwfit_dbg_dwhy value = 1 }} }}
 		else_if = {{ limit = {{ local_var:zwfit_room0 < 1 }} set_variable = {{ name = zwfit_dbg_dwhy value = 2 }} }}
@@ -1277,8 +1441,8 @@ PLANNER_BODY = f"""		# Last month's unfinished foreign plans are dropped and pla
 		else_if = {{ limit = {{ local_var:zwfit_bf4 < 1 }} set_variable = {{ name = zwfit_dbg_fwhy value = 7 }} }}
 		else_if = {{ limit = {{ local_var:zwfit_nfor < 1 }} set_variable = {{ name = zwfit_dbg_fwhy value = 8 }} }}
 		else = {{ set_variable = {{ name = zwfit_dbg_fwhy value = 10 }} }}
-		if = {{ limit = {{ zwfit_rcombo < 1 }} set_variable = {{ name = zwfit_dbg_rwhy value = 1 }} }}
-		else_if = {{ limit = {{ NOT = {{ has_variable = zw_var_scsab_construct_railway }} }} set_variable = {{ name = zwfit_dbg_rwhy value = 2 }} }}
+		# railway reason = the profit row (Rule B); Rule A has its own panel line (zwfit_ra)
+		if = {{ limit = {{ zwfit_pcombo < 1 }} set_variable = {{ name = zwfit_dbg_rwhy value = 1 }} }}
 		else_if = {{ limit = {{ NOT = {{ has_technology_researched = railways }} }} set_variable = {{ name = zwfit_dbg_rwhy value = 3 }} }}
 		else_if = {{ limit = {{ local_var:zwfit_fs < 1 }} set_variable = {{ name = zwfit_dbg_rwhy value = 4 }} }}
 		else_if = {{ limit = {{ local_var:zwfit_f1 < 1 }} set_variable = {{ name = zwfit_dbg_rwhy value = 5 }} }}
@@ -1287,7 +1451,7 @@ PLANNER_BODY = f"""		# Last month's unfinished foreign plans are dropped and pla
 		else_if = {{ limit = {{ local_var:zwfit_f4 < 1 }} set_variable = {{ name = zwfit_dbg_rwhy value = 8 }} }}
 		else_if = {{ limit = {{ local_var:zwfit_nrps < 1 local_var:zwfit_nrdp < 1 }} set_variable = {{ name = zwfit_dbg_rwhy value = 9 }} }}
 		else = {{ set_variable = {{ name = zwfit_dbg_rwhy value = 10 }} }}
-		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILRUN setting [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rset').GetValue|0] foreignScope [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rmode').GetValue|0] | infrastructure (Part A, this month) states [THIS.GetCountry.MakeScope.Var('zwfit_rinf_s').GetValue|0] levels [THIS.GetCountry.MakeScope.Var('zwfit_rinf_l').GetValue|0] | profit candidates own [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrdc').GetValue|0] foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrfc').GetValue|0] | funnel railways [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fs').GetValue|0] > staffed [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f1').GetValue|0] > profitable [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f2').GetValue|0] > canAdd [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f3').GetValue|0] > labour [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f4').GetValue|0] | alone: staffed [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fo').GetValue|0] profitable [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fp').GetValue|0] canAdd [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fq').GetValue|0] | planned own [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrdp').GetValue|0] railways +[THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrdl').GetValue|0] levels, foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrps').GetValue|0] railways +[THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrpl').GetValue|0] levels | selector countries [THIS.GetCountry.MakeScope.Var('zwfit_rsel_n').GetValue|0] on [THIS.GetCountry.MakeScope.Var('zwfit_rsel_on').GetValue|0]"
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILRUN infraRow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rset').GetValue|0] (foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rmode').GetValue|0]) profitRow [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pset').GetValue|0] (foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pmode').GetValue|0]) | infrastructure home states [THIS.GetCountry.MakeScope.Var('zwfit_rinf_s').GetValue|0] levels [THIS.GetCountry.MakeScope.Var('zwfit_rinf_l').GetValue|0] abroad states [THIS.GetCountry.MakeScope.Var('zwfit_rinf_fs').GetValue|0] levels [THIS.GetCountry.MakeScope.Var('zwfit_rinf_fl').GetValue|0] | profit candidates own [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrdc').GetValue|0] foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrfc').GetValue|0] | funnel railways [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fs').GetValue|0] > staffed [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f1').GetValue|0] > profitable [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f2').GetValue|0] > canAdd [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f3').GetValue|0] > labour [THIS.GetCountry.MakeScope.Var('zwfit_dbg_f4').GetValue|0] | alone: staffed [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fo').GetValue|0] profitable [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fp').GetValue|0] canAdd [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fq').GetValue|0] | planned own [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrdp').GetValue|0] railways +[THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrdl').GetValue|0] levels, foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrps').GetValue|0] railways +[THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrpl').GetValue|0] levels | subjects [THIS.GetCountry.MakeScope.Var('zwfit_rsub_on').GetValue|0] of [THIS.GetCountry.MakeScope.Var('zwfit_rsub_n').GetValue|0] on, foreign [THIS.GetCountry.MakeScope.Var('zwfit_rfor_on').GetValue|0] of [THIS.GetCountry.MakeScope.Var('zwfit_rfor_n').GetValue|0] on"
 		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] REASONS domestic [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bd4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_dwhy').GetValue|0] | foreign [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf0').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf1').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf2').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf3').GetValue|0]>[THIS.GetCountry.MakeScope.Var('zwfit_dbg_bf4').GetValue|0] why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_fwhy').GetValue|0] | railways why [THIS.GetCountry.MakeScope.Var('zwfit_dbg_rwhy').GetValue|0] planned [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrps').GetValue|0] states [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nrpl').GetValue|0] levels"
 		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RUN target [THIS.GetCountry.MakeScope.Var('zwfit_dbg_wanted').GetValue|0] budget [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room0').GetValue|0] candidates dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nforc').GetValue|0] planned dom [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndom').GetValue|0] for [THIS.GetCountry.MakeScope.Var('zwfit_dbg_nfor').GetValue|0] left [THIS.GetCountry.MakeScope.Var('zwfit_dbg_room1').GetValue|0] points [THIS.GetCountry.MakeScope.Var('zwfit_dbg_pts').GetValue|0] maxprogress [THIS.GetCountry.MakeScope.Var('zwfit_dbg_maxp').GetValue|2] private [THIS.GetCountry.MakeScope.Var('zwfit_dbg_priv').GetValue|2] weight [THIS.GetCountry.MakeScope.Var('zwfit_dbg_weight').GetValue|2] domesticReallyAdded [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ndoma').GetValue|0] cannotAdd: underConstruction [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxuc').GetValue|0] manufacturing [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxman').GetValue|0] noFreeArableLand [THIS.GetCountry.MakeScope.Var('zwfit_dbg_bxland').GetValue|0] levelsCappedByGame [THIS.GetCountry.MakeScope.Var('zwfit_dbg_ncap').GetValue|0] inactiveAtSync [THIS.GetCountry.MakeScope.Var('zwfit_gui_idle').GetValue|0]"
 """
@@ -1358,6 +1522,7 @@ REPLACE:zw_effect_scsab_expand_building = {{
 					zwfit_rcombo >= 1
 					has_variable = zw_var_scsab_construct_railway
 				}}
+				zwfit_pcombo >= 1
 			}}
 		}}
 		set_variable = {{ name = zwfit_run_wanted value = {{ value = scope:zw_scope_wanted_construction_num }} }}
@@ -1440,6 +1605,49 @@ zwfit_calc_levels = {{
 		change_local_variable = {{ name = zwfit_levels subtract = 1 }}
 		change_local_variable = {{ name = zwfit_capn add = 1 }}
 		change_local_variable = {{ name = zwfit_ncap add = 1 }}
+	}}
+}}
+
+# Country scope (v1.20): drops this country's pending railway plans (a country switched off).
+zwfit_rail_drop_plans = {{
+	every_scope_state = {{
+		limit = {{
+			OR = {{
+				has_variable = zwfit_left_railway
+				has_variable = zwfit_target_railway
+				has_variable = zwfit_b_railway
+			}}
+		}}
+		if = {{ limit = {{ has_variable = zwfit_left_railway }} remove_variable = zwfit_left_railway }}
+		if = {{ limit = {{ has_variable = zwfit_target_railway }} remove_variable = zwfit_target_railway }}
+		if = {{ limit = {{ has_variable = zwfit_b_railway }} remove_variable = zwfit_b_railway }}
+		if = {{ limit = {{ has_variable = zwfit_why_railway }} remove_variable = zwfit_why_railway }}
+		save_scope_as = zwfit_s
+		# scope:player = you (saved by the scripted GUI that calls this)
+		scope:player = {{ remove_list_variable = {{ name = zwfit_q_railway target = scope:zwfit_s }} }}
+	}}
+}}
+
+# Country scope (v1.20, you): recounts how many countries in each railway list are on.
+zwfit_rsel_count = {{
+	save_scope_as = zwfit_pl
+	set_variable = {{ name = zwfit_rsub_on value = 0 }}
+	set_variable = {{ name = zwfit_rfor_on value = 0 }}
+	if = {{
+		limit = {{ has_variable_list = zwfit_rsub }}
+		every_in_list = {{
+			variable = zwfit_rsub
+			limit = {{ NOT = {{ has_variable = zwfit_rail_off }} }}
+			scope:zwfit_pl = {{ change_variable = {{ name = zwfit_rsub_on add = 1 }} }}
+		}}
+	}}
+	if = {{
+		limit = {{ has_variable_list = zwfit_rfor }}
+		every_in_list = {{
+			variable = zwfit_rfor
+			limit = {{ NOT = {{ has_variable = zwfit_rail_off }} }}
+			scope:zwfit_pl = {{ change_variable = {{ name = zwfit_rfor_on add = 1 }} }}
+		}}
 	}}
 }}
 
@@ -1546,6 +1754,8 @@ REPLACE:zw_effect_scsab_construct_railway = {
 				count = local_var:zwfit_rl
 				start_building_construction = building_railway
 			}
+			# Rule B (the planner, later this month) skips this railway
+			set_variable = { name = zwfit_rinf_m days = 20 }
 			root = {
 				change_variable = { name = zwfit_rinf_s add = 1 }
 				change_variable = { name = zwfit_rinf_l add = local_var:zwfit_rl }
@@ -1594,8 +1804,8 @@ zwfit_sync = {
 	}
 }
 
-""" + ZWFIT_RUN + """# Railway country selector (v1.19). A tick in the panel row of a foreign country. Scope = that
-# country, scope:player = you. Unticking also drops that country's pending railway plans.
+""" + ZWFIT_RUN + """# Railway country lists (v1.20). A tick in a panel row. Scope = that country, scope:player = you.
+# Switching a country off also drops its pending railway plans (both railway rows).
 zwfit_rail_toggle = {
 	scope = country
 	saved_scopes = { player }
@@ -1603,47 +1813,60 @@ zwfit_rail_toggle = {
 		if = {
 			limit = { has_variable = zwfit_rail_off }
 			remove_variable = zwfit_rail_off
-			scope:player = {
-				if = { limit = { has_variable = zwfit_rsel_on } change_variable = { name = zwfit_rsel_on add = 1 } }
-			}
 			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAIL SELECT on: [THIS.GetCountry.GetNameNoFormatting]"
 		}
 		else = {
 			set_variable = zwfit_rail_off
-			scope:player = {
-				if = { limit = { has_variable = zwfit_rsel_on } change_variable = { name = zwfit_rsel_on subtract = 1 } }
-			}
-			every_scope_state = {
-				limit = {
-					OR = {
-						has_variable = zwfit_left_railway
-						has_variable = zwfit_target_railway
-						has_variable = zwfit_b_railway
-					}
-				}
-				if = { limit = { has_variable = zwfit_left_railway } remove_variable = zwfit_left_railway }
-				if = { limit = { has_variable = zwfit_target_railway } remove_variable = zwfit_target_railway }
-				if = { limit = { has_variable = zwfit_b_railway } remove_variable = zwfit_b_railway }
-				if = { limit = { has_variable = zwfit_why_railway } remove_variable = zwfit_why_railway }
-				save_scope_as = zwfit_s
-				scope:player = { remove_list_variable = { name = zwfit_q_railway target = scope:zwfit_s } }
-			}
+			zwfit_rail_drop_plans = yes
 			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAIL SELECT off: [THIS.GetCountry.GetNameNoFormatting] (its pending railway plans dropped)"
 		}
+		scope:player = { zwfit_rsel_count = yes }
 	}
 }
 
-# Folds / unfolds the railway country selector. Scope = you.
-zwfit_rsel_fold = {
+# "All on" for one list. Scope = you.
+zwfit_rail_allon_sub = {
+	scope = country
+	is_valid = { has_variable_list = zwfit_rsub }
+	effect = {
+		every_in_list = {
+			variable = zwfit_rsub
+			limit = { has_variable = zwfit_rail_off }
+			remove_variable = zwfit_rail_off
+		}
+		zwfit_rsel_count = yes
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAIL SELECT all subjects on"
+	}
+}
+
+zwfit_rail_allon_for = {
+	scope = country
+	is_valid = { has_variable_list = zwfit_rfor }
+	effect = {
+		every_in_list = {
+			variable = zwfit_rfor
+			limit = { has_variable = zwfit_rail_off }
+			remove_variable = zwfit_rail_off
+		}
+		zwfit_rsel_count = yes
+		debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAIL SELECT all foreign countries on"
+	}
+}
+
+# Folds / unfolds one list. Scope = you.
+zwfit_rsub_fold = {
 	scope = country
 	effect = {
-		if = {
-			limit = { has_variable = zwfit_rsel_open }
-			remove_variable = zwfit_rsel_open
-		}
-		else = {
-			set_variable = zwfit_rsel_open
-		}
+		if = { limit = { has_variable = zwfit_rsub_open } remove_variable = zwfit_rsub_open }
+		else = { set_variable = zwfit_rsub_open }
+	}
+}
+
+zwfit_rfor_fold = {
+	scope = country
+	effect = {
+		if = { limit = { has_variable = zwfit_rfor_open } remove_variable = zwfit_rfor_open }
+		else = { set_variable = zwfit_rfor_open }
 	}
 }
 
@@ -1885,6 +2108,44 @@ ZWFIT_HEAD_RAW = '# SCSAB Foreign Investment: status shown in Supply Chains Mana
 _rsel_anchor = '\t}\n\n\tdivider_clean = {}\n\n\t# ---- status'
 assert ZWFIT_HEAD_RAW.count(_rsel_anchor) == 1
 ZWFIT_HEAD_RAW = ZWFIT_HEAD_RAW.replace(_rsel_anchor, '\n\t\t# ---- railway country selector (v1.19): foreign countries in the Railways setting\'s scope\n\t\t# with a railway. Shown only while the setting covers foreign states and the list is not\n\t\t# empty. Folded by default (player variable zwfit_rsel_open). At most 30 rows (planner).\n\t\tflowcontainer = {\n\t\t\tdirection = vertical\n\t\t\tignoreinvisible = yes\n\t\t\tspacing = 2\n\t\t\tmargin_top = 2\n\t\t\tvisible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue(\'zwfit_rmode\'), \'(CFixedPoint)1\'), GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var(\'zwfit_rsel_n\').GetValue, \'(CFixedPoint)1\'))]"\n\t\t\tbutton = {\n\t\t\t\tsize = { 420 22 }\n\t\t\t\ttooltip = "zwfit_rsel_fold_tip"\n\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_rsel_fold\').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"\n\t\t\t\tflowcontainer = {\n\t\t\t\t\tdirection = horizontal\n\t\t\t\t\tignoreinvisible = yes\n\t\t\t\t\tspacing = 4\n\t\t\t\t\tbutton = {\n\t\t\t\t\t\tvisible = "[Not(GetPlayer.MakeScope.Var(\'zwfit_rsel_open\').IsSet)]"\n\t\t\t\t\t\tsize = { 18 18 }\n\t\t\t\t\t\talwaystransparent = yes\n\t\t\t\t\t\tusing = expand_arrow\n\t\t\t\t\t}\n\t\t\t\t\tbutton = {\n\t\t\t\t\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_rsel_open\').IsSet]"\n\t\t\t\t\t\tsize = { 18 18 }\n\t\t\t\t\t\talwaystransparent = yes\n\t\t\t\t\t\tusing = expand_arrow_expanded\n\t\t\t\t\t}\n\t\t\t\t\ttextbox = {\n\t\t\t\t\t\tvisible = "[Not(GetPlayer.MakeScope.Var(\'zwfit_rsel_open\').IsSet)]"\n\t\t\t\t\t\tautoresize = yes\n\t\t\t\t\t\talign = nobaseline\n\t\t\t\t\t\ttext = "zwfit_rsel_head_closed"\n\t\t\t\t\t}\n\t\t\t\t\ttextbox = {\n\t\t\t\t\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_rsel_open\').IsSet]"\n\t\t\t\t\t\tautoresize = yes\n\t\t\t\t\t\talign = nobaseline\n\t\t\t\t\t\ttext = "zwfit_rsel_head_open"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\tflowcontainer = {\n\t\t\t\tvisible = "[GetPlayer.MakeScope.Var(\'zwfit_rsel_open\').IsSet]"\n\t\t\t\tdirection = vertical\n\t\t\t\tignoreinvisible = yes\n\t\t\t\tspacing = 2\n\t\t\t\tmargin_left = 22\n\t\t\t\tdatamodel = "[GetPlayer.MakeScope.GetList(\'zwfit_rctry\')]"\n\t\t\t\titem = {\n\t\t\t\t\tflowcontainer = {\n\t\t\t\t\t\tdirection = horizontal\n\t\t\t\t\t\tignoreinvisible = yes\n\t\t\t\t\t\tspacing = 6\n\t\t\t\t\t\tdatacontext = "[Scope.GetCountry]"\n\t\t\t\t\t\tbutton = {\n\t\t\t\t\t\t\tusing = default_button\n\t\t\t\t\t\t\tsize = { 48 24 }\n\t\t\t\t\t\t\tenabled = "[GetPlayer.HasForeignInvestmentRights(Country.Self)]"\n\t\t\t\t\t\t\ttooltip = "zwfit_rsel_tip"\n\t\t\t\t\t\t\tonclick = "[GetScriptedGui(\'zwfit_rail_toggle\').Execute(GuiScope.SetRoot(Country.MakeScope).AddScope(\'player\', GetPlayer.MakeScope).End)]"\n\t\t\t\t\t\t\ttextbox = {\n\t\t\t\t\t\t\t\tvisible = "[Not(Country.MakeScope.Var(\'zwfit_rail_off\').IsSet)]"\n\t\t\t\t\t\t\t\tparentanchor = center\n\t\t\t\t\t\t\t\tautoresize = yes\n\t\t\t\t\t\t\t\talign = nobaseline\n\t\t\t\t\t\t\t\ttext = "zwfit_rsel_on"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\ttextbox = {\n\t\t\t\t\t\t\t\tvisible = "[Country.MakeScope.Var(\'zwfit_rail_off\').IsSet]"\n\t\t\t\t\t\t\t\tparentanchor = center\n\t\t\t\t\t\t\t\tautoresize = yes\n\t\t\t\t\t\t\t\talign = nobaseline\n\t\t\t\t\t\t\t\ttext = "zwfit_rsel_off"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\ttextbox = {\n\t\t\t\t\t\t\tsize = { 170 24 }\n\t\t\t\t\t\t\telide = right\n\t\t\t\t\t\t\talign = left|nobaseline\n\t\t\t\t\t\t\traw_text = "[Country.GetName]"\n\t\t\t\t\t\t}\n\t\t\t\t\t\ttextbox = {\n\t\t\t\t\t\t\tvisible = "[Not(GetPlayer.HasForeignInvestmentRights(Country.Self))]"\n\t\t\t\t\t\t\tautoresize = yes\n\t\t\t\t\t\t\talign = nobaseline\n\t\t\t\t\t\t\ttext = "zwfit_rsel_norights"\n\t\t\t\t\t\t}\n\t\t\t\t\t\ttextbox = {\n\t\t\t\t\t\t\tvisible = "[And(GetPlayer.HasForeignInvestmentRights(Country.Self), GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var(\'zwfit_rcan\').GetValue, \'(CFixedPoint)1\'))]"\n\t\t\t\t\t\t\tautoresize = yes\n\t\t\t\t\t\t\talign = nobaseline\n\t\t\t\t\t\t\ttext = "zwfit_rsel_can"\n\t\t\t\t\t\t}\n\t\t\t\t\t\ttextbox = {\n\t\t\t\t\t\t\tvisible = "[And(GetPlayer.HasForeignInvestmentRights(Country.Self), Not(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var(\'zwfit_rcan\').GetValue, \'(CFixedPoint)1\')))]"\n\t\t\t\t\t\t\tautoresize = yes\n\t\t\t\t\t\t\talign = nobaseline\n\t\t\t\t\t\t\ttext = "zwfit_rsel_none"\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n' + _rsel_anchor)
+# v1.20: second chip row ("Railways on profit") and two country lists (subjects / foreign countries
+# with investment rights) in place of the one v1.19 selector. Built from the generated blocks.
+_sel0 = ZWFIT_HEAD_RAW.index("\n\t\t# ---- railway country selector (v1.19)")
+_sel1 = ZWFIT_HEAD_RAW.index(_rsel_anchor, _sel0)
+_old_sel = ZWFIT_HEAD_RAW[_sel0:_sel1]
+_hr = ZWFIT_HEAD_RAW.index('text = "zwfit_h_rail"')
+_rw0 = ZWFIT_HEAD_RAW.index("\t\tflowcontainer = {\n\t\t\tdirection = horizontal", _hr)
+_rows = ZWFIT_HEAD_RAW[_rw0:_sel0]
+assert _rows.count("zwfit_rcombo") == 18, _rows.count("zwfit_rcombo")
+_prow = _rows.replace("zwfit_rcombo", "zwfit_pcombo").replace("zwfit_pick_r_", "zwfit_pick_p_").replace("zwfit_rset", "zwfit_pset")
+_ptitle = '\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_h_railp"\n\t\t}\n'
+_vis_old = "GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rmode'), '(CFixedPoint)1')"
+assert _old_sel.count(_vis_old) == 1
+_open_old = "\t\t\tflowcontainer = {\n\t\t\t\tvisible = \"[GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet]\""
+assert _old_sel.count(_open_old) == 1
+
+
+def _sel_list(x, k, title):
+    t = _old_sel.replace(_vis_old, "Or(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rmode'), '(CFixedPoint)%d'), GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pmode'), '(CFixedPoint)%d'))" % (k, k))
+    allon = ("\t\t\tflowcontainer = {\n\t\t\t\tvisible = \"[GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet]\"\n\t\t\t\tmargin_left = 22\n"
+             "\t\t\t\tbutton = {\n\t\t\t\t\tusing = default_button\n\t\t\t\t\tsize = { 110 24 }\n\t\t\t\t\ttooltip = \"zwfit_rsel_all_tip\"\n"
+             "\t\t\t\t\tonclick = \"[GetScriptedGui('zwfit_rail_allon_%s').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]\"\n"
+             "\t\t\t\t\ttextbox = {\n\t\t\t\t\t\tparentanchor = center\n\t\t\t\t\t\tautoresize = yes\n\t\t\t\t\t\talign = nobaseline\n\t\t\t\t\t\ttext = \"zwfit_rsel_all\"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n") % x
+    t = t.replace(_open_old, allon + _open_old)
+    t = (t.replace("zwfit_rsel_fold_tip", "zwfit_r%s_fold_tip" % x).replace("zwfit_rsel_fold", "zwfit_r%s_fold" % x)
+          .replace("zwfit_rsel_open", "zwfit_r%s_open" % x).replace("zwfit_rsel_head_closed", "zwfit_r%s_head_closed" % x)
+          .replace("zwfit_rsel_head_open", "zwfit_r%s_head_open" % x).replace("'zwfit_rsel_n'", "'zwfit_r%s_n'" % x)
+          .replace("zwfit_rctry", "zwfit_r%s" % x))
+    lines = t.split("\n")
+    # replace the three v1.19 comment lines
+    assert lines[1].startswith("\t\t# ---- railway country selector")
+    return "\n".join([lines[0], "\t\t# ---- railway country list (v1.20): " + title] + [l for l in lines[1:] if not l.startswith("\t\t#")])
+
+
+ZWFIT_HEAD_RAW = (ZWFIT_HEAD_RAW[:_sel0] + "\n" + _ptitle + _prow.rstrip("\n") + "\n"
+                  + _sel_list("sub", 1, "your subjects you may invest in")
+                  + _sel_list("for", 2, "foreign countries (not your subjects) you may invest in")
+                  + ZWFIT_HEAD_RAW[_sel1:])
 _m = '\t\tflowcontainer = {\n\t\t\tdirection = vertical\n\t\t\tignoreinvisible = yes\n\t\t\tspacing = 2\n\t\t\tdatacontext = "[AccessPlayer.AccessFirstMarket]"'
 assert ZWFIT_HEAD_RAW.count(_m) == 1
 ZWFIT_HEAD = ZWFIT_HEAD_RAW[:ZWFIT_HEAD_RAW.index(_m)]
@@ -2115,19 +2376,19 @@ write("localization/english/zwfit_l_english.yml", f"""l_english:
  zwfit_set5_button: "Expansion: Everywhere"
  zwfit_set5_button_desc: "Expands your own buildings and invests in foreign buildings everywhere you have investment rights."
  zwfit_rset0_button: "Railways: Off"
- zwfit_rset0_button_desc: "No automatic railways, domestic or foreign."
+ zwfit_rset0_button_desc: "No railways for infrastructure. Railways can still grow on profit (row below)."
  zwfit_rset1_button: "Railways: Domestic only"
- zwfit_rset1_button_desc: "Your own states only. A state short on infrastructure gets railway levels whatever the profit; otherwise your railways compete on profit with your other buildings."
+ zwfit_rset1_button_desc: "Your own states short on infrastructure (under 3 spare) get railway levels, whatever the profit."
  zwfit_rset2_button: "Railways: Subjects only"
- zwfit_rset2_button_desc: "Your subjects' states only, on profit: a railway that earns money grows like any other building."
+ zwfit_rset2_button_desc: "Your subjects' states short on infrastructure get railway levels, whatever the profit. Only railways that already exist, only subjects you may invest in."
  zwfit_rset3_button: "Railways: My market"
- zwfit_rset3_button_desc: "Your own states (infrastructure first, then profit) and foreign states inside your market (profit only)."
+ zwfit_rset3_button_desc: "Your own states and foreign states inside your market that are short on infrastructure get railway levels, whatever the profit. Abroad only railways that already exist."
  zwfit_rset4_button: "Railways: Outside my market"
- zwfit_rset4_button_desc: "Foreign states outside your market only, on profit."
+ zwfit_rset4_button_desc: "Foreign states outside your market that are short on infrastructure get railway levels, whatever the profit. Only railways that already exist."
  zwfit_rset5_button: "Railways: Everywhere"
- zwfit_rset5_button_desc: "Your own states (infrastructure first, then profit) and foreign states everywhere you may invest (profit only)."
+ zwfit_rset5_button_desc: "Your own states and every foreign state you may invest in that is short on infrastructure get railway levels, whatever the profit. Abroad only railways that already exist."
  zwfit_h_build: "#bold Buildings#!"
- zwfit_h_rail: "#bold Railways#!"
+ zwfit_h_rail: "#bold Railways for infrastructure#!"
  zwfit_chip_0: "Off"
  zwfit_chip_sel_0: "#v Off#!"
  zwfit_chip_1: "Domestic"
@@ -2169,7 +2430,7 @@ write("localization/english/zwfit_l_english.yml", f"""l_english:
  zwfit_fd: "#g Checks:#! #v [GetPlayer.MakeScope.Var('zwfit_dbg_bf0').GetValue|0]#! of the types #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_bf1').GetValue|0]#! 95% staffed #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_bf2').GetValue|0]#! profitable #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_bf3').GetValue|0]#! can add levels #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_bf4').GetValue|0]#! enough labor"
  zwfit_dtip: "Each number counts the buildings that also passed every check before it:\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bd0').GetValue|0]#! of the building types SCSAB expands\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bd1').GetValue|0]#! of them at least 95% staffed\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bd2').GetValue|0]#! also profitable\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bd3').GetValue|0]#! also able to add levels now\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bd4').GetValue|0]#! also in a state with enough free labor (and incorporated, if that option is on)\\n\\nThose are ranked by profit per level and share the free queue slots with foreign buildings."
  zwfit_ftip: "Each number counts the buildings that also passed every check before it, in countries this setting covers and you may invest in:\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bf0').GetValue|0]#! of the building types SCSAB expands\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bf1').GetValue|0]#! of them at least 95% staffed\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bf2').GetValue|0]#! also profitable\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bf3').GetValue|0]#! also able to add levels now\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_bf4').GetValue|0]#! also in a state with enough free labor\\n\\nThose are ranked together with domestic buildings by profit per level."
- zwfit_r_1: "Railways: #g off#!"
+ zwfit_r_1: "Railways on profit: #g off#!"
  zwfit_r_2: "Railways: nothing new, SCSAB's railway option is off"
  zwfit_r_3: "Railways: nothing new, Railways is not researched yet"
  zwfit_r_4: "Railways for profit: nothing new, no railway in the states this setting covers"
@@ -2180,17 +2441,38 @@ write("localization/english/zwfit_l_english.yml", f"""l_english:
  zwfit_r_9: "Railways for profit: nothing new, eligible railways exist but more profitable buildings used up the free queue slots"
  zwfit_r_10: "Railways for profit: queued #v [GetPlayer.MakeScope.Var('zwfit_dbg_nrdl').GetValue|0]#! levels on #v [GetPlayer.MakeScope.Var('zwfit_dbg_nrdp').GetValue|0]#! of your railways and #v [GetPlayer.MakeScope.Var('zwfit_dbg_nrpl').GetValue|0]#! levels on #v [GetPlayer.MakeScope.Var('zwfit_dbg_nrps').GetValue|0]#! foreign railways"
  zwfit_rd: "#g Checks:#! #v [GetPlayer.MakeScope.Var('zwfit_dbg_fs').GetValue|0]#! railways #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_f1').GetValue|0]#! 95% staffed #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_f2').GetValue|0]#! profitable #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_f3').GetValue|0]#! can add levels #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_f4').GetValue|0]#! enough free labor"
- zwfit_ra: "Railways for infrastructure (your states): #v [GetPlayer.MakeScope.Var('zwfit_rinf_s').GetValue|0]#! states short on infrastructure got #v [GetPlayer.MakeScope.Var('zwfit_rinf_l').GetValue|0]#! new levels"
+ zwfit_ra: "Railways for infrastructure: #v [GetPlayer.MakeScope.Var('zwfit_rinf_s').GetValue|0]#! of your states got #v [GetPlayer.MakeScope.Var('zwfit_rinf_l').GetValue|0]#! levels, #v [GetPlayer.MakeScope.Var('zwfit_rinf_fs').GetValue|0]#! states abroad got #v [GetPlayer.MakeScope.Var('zwfit_rinf_fl').GetValue|0]#!"
  zwfit_rtip: "Railways for infrastructure: each of your states with under 3 spare infrastructure gets railway levels whatever the profit, if its railway is at least 95% staffed and has no levels waiting in the queue. At most a quarter of the queue target in states each month, busiest first.\\n\\nRailways for profit: your railways and the foreign ones this setting covers compete with your other buildings on profit per level. Each number counts the railways that also passed every check before it:\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_fs').GetValue|0]#! railways in the covered states\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_f1').GetValue|0]#! at least 95% staffed\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_f2').GetValue|0]#! also profitable\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_f3').GetValue|0]#! also able to add levels now\\n#v [GetPlayer.MakeScope.Var('zwfit_dbg_f4').GetValue|0]#! also with enough free labor\\n\\nEach check alone: 95% staffed #v [GetPlayer.MakeScope.Var('zwfit_dbg_fo').GetValue|0]#!, profitable #v [GetPlayer.MakeScope.Var('zwfit_dbg_fp').GetValue|0]#!, able to add levels #v [GetPlayer.MakeScope.Var('zwfit_dbg_fq').GetValue|0]#!."
  zwfit_rsel_head_closed: "Foreign countries: #v [GetPlayer.MakeScope.Var('zwfit_rsel_on').GetValue|0]#! of #v [GetPlayer.MakeScope.Var('zwfit_rsel_n').GetValue|0]#! on #g (click to unfold)#!"
  zwfit_rsel_head_open: "Foreign countries: #v [GetPlayer.MakeScope.Var('zwfit_rsel_on').GetValue|0]#! of #v [GetPlayer.MakeScope.Var('zwfit_rsel_n').GetValue|0]#! on #g (click to fold)#!"
  zwfit_rsel_fold_tip: "Choose which foreign countries get railways. A country you have not touched is on, and new countries join on."
  zwfit_rsel_on: "#v On#!"
  zwfit_rsel_off: "Off"
- zwfit_rsel_tip: "Include or skip this country's railways. Skipping also drops its railway plans for this month. Greyed out when you may not invest there."
+ zwfit_rsel_tip: "Include or skip this country's railways (both railway rows). Skipping also drops its railway plans for this month."
  zwfit_rsel_can: "#v [Country.MakeScope.Var('zwfit_rcan').GetValue|0]#! railways can grow"
  zwfit_rsel_none: "no railway ready now"
  zwfit_rsel_norights: "#g no investment rights#!"
+ zwfit_h_railp: "#bold Railways on profit#!"
+ zwfit_pset0_button: "Railways on profit: Off"
+ zwfit_pset0_button_desc: "Railways never join the profit ranking."
+ zwfit_pset1_button: "Railways on profit: Domestic only"
+ zwfit_pset1_button_desc: "Your own railways compete on profit with all your other buildings."
+ zwfit_pset2_button: "Railways on profit: Subjects only"
+ zwfit_pset2_button_desc: "Your subjects' railways compete on profit with the other buildings."
+ zwfit_pset3_button: "Railways on profit: My market"
+ zwfit_pset3_button_desc: "Your own railways and foreign railways inside your market compete on profit with the other buildings."
+ zwfit_pset4_button: "Railways on profit: Outside my market"
+ zwfit_pset4_button_desc: "Foreign railways outside your market compete on profit with the other buildings."
+ zwfit_pset5_button: "Railways on profit: Everywhere"
+ zwfit_pset5_button_desc: "Your own railways and foreign railways everywhere you may invest compete on profit with the other buildings."
+ zwfit_rsub_head_closed: "Subjects: #v [GetPlayer.MakeScope.Var('zwfit_rsub_on').GetValue|0]#! of #v [GetPlayer.MakeScope.Var('zwfit_rsub_n').GetValue|0]#! on #g (click to unfold)#!"
+ zwfit_rsub_head_open: "Subjects: #v [GetPlayer.MakeScope.Var('zwfit_rsub_on').GetValue|0]#! of #v [GetPlayer.MakeScope.Var('zwfit_rsub_n').GetValue|0]#! on #g (click to fold)#!"
+ zwfit_rsub_fold_tip: "Choose which of your subjects get railways. All are on unless you switch one off; new subjects join on."
+ zwfit_rfor_head_closed: "Foreign countries: #v [GetPlayer.MakeScope.Var('zwfit_rfor_on').GetValue|0]#! of #v [GetPlayer.MakeScope.Var('zwfit_rfor_n').GetValue|0]#! on #g (click to unfold)#!"
+ zwfit_rfor_head_open: "Foreign countries: #v [GetPlayer.MakeScope.Var('zwfit_rfor_on').GetValue|0]#! of #v [GetPlayer.MakeScope.Var('zwfit_rfor_n').GetValue|0]#! on #g (click to fold)#!"
+ zwfit_rfor_fold_tip: "Choose which foreign countries you may invest in (not your subjects) get railways. All are on unless you switch one off; new countries join on."
+ zwfit_rsel_all: "All on"
+ zwfit_rsel_all_tip: "Switch every country in this list back on."
  zwfit_run_cands: "Candidates: #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndomc').GetValue|0]#! domestic, #v [GetPlayer.MakeScope.Var('zwfit_dbg_nforc').GetValue|0]#! foreign"
  zwfit_run_planned: "Planned: #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndom').GetValue|0]#! domestic and #v [GetPlayer.MakeScope.Var('zwfit_dbg_nfor').GetValue|0]#! foreign, from a budget of #v [GetPlayer.MakeScope.Var('zwfit_dbg_room0').GetValue|0]#! levels (#v [GetPlayer.MakeScope.Var('zwfit_dbg_room1').GetValue|0]#! left)"
  zwfit_h_plans: "#bold Planned foreign investments#!"

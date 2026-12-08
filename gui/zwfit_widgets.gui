@@ -299,56 +299,330 @@ flowcontainer = {
 			}
 		}
 
-		# ---- railway country selector (v1.19): foreign countries in the Railways setting's scope
-		# with a railway. Shown only while the setting covers foreign states and the list is not
-		# empty. Folded by default (player variable zwfit_rsel_open). At most 30 rows (planner).
+		textbox = {
+			autoresize = yes
+			align = nobaseline
+			text = "zwfit_h_railp"
+		}
+		flowcontainer = {
+			direction = horizontal
+			spacing = 6
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)0')]"
+				tooltip = "zwfit_pset0_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_p_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)0'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_0"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)0')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_0"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)1')]"
+				tooltip = "zwfit_pset1_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_p_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)1'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_1"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)1')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_1"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)2')]"
+				tooltip = "zwfit_pset2_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_p_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)2'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_2"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)2')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_2"
+				}
+			}
+		}
+		flowcontainer = {
+			direction = horizontal
+			spacing = 6
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)3')]"
+				tooltip = "zwfit_pset3_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_p_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)3'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_3"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)3')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_3"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)4')]"
+				tooltip = "zwfit_pset4_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_p_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)4'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_4"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)4')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_4"
+				}
+			}
+			button = {
+				using = default_button
+				size = { 148 30 }
+				down = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)5')]"
+				tooltip = "zwfit_pset5_button_desc"
+				onclick = "[GetScriptedGui('zwfit_pick_p_5').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				textbox = {
+					visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)5'))]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_5"
+				}
+				textbox = {
+					visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pcombo'), '(CFixedPoint)5')]"
+					parentanchor = center
+					autoresize = yes
+					align = nobaseline
+					text = "zwfit_chip_sel_5"
+				}
+			}
+		}
+
+		# ---- railway country list (v1.20): your subjects you may invest in
 		flowcontainer = {
 			direction = vertical
 			ignoreinvisible = yes
 			spacing = 2
 			margin_top = 2
-			visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rmode'), '(CFixedPoint)1'), GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('zwfit_rsel_n').GetValue, '(CFixedPoint)1'))]"
+			visible = "[And(Or(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rmode'), '(CFixedPoint)1'), GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pmode'), '(CFixedPoint)1')), GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('zwfit_rsub_n').GetValue, '(CFixedPoint)1'))]"
 			button = {
 				size = { 420 22 }
-				tooltip = "zwfit_rsel_fold_tip"
-				onclick = "[GetScriptedGui('zwfit_rsel_fold').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				tooltip = "zwfit_rsub_fold_tip"
+				onclick = "[GetScriptedGui('zwfit_rsub_fold').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 				flowcontainer = {
 					direction = horizontal
 					ignoreinvisible = yes
 					spacing = 4
 					button = {
-						visible = "[Not(GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet)]"
+						visible = "[Not(GetPlayer.MakeScope.Var('zwfit_rsub_open').IsSet)]"
 						size = { 18 18 }
 						alwaystransparent = yes
 						using = expand_arrow
 					}
 					button = {
-						visible = "[GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet]"
+						visible = "[GetPlayer.MakeScope.Var('zwfit_rsub_open').IsSet]"
 						size = { 18 18 }
 						alwaystransparent = yes
 						using = expand_arrow_expanded
 					}
 					textbox = {
-						visible = "[Not(GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet)]"
+						visible = "[Not(GetPlayer.MakeScope.Var('zwfit_rsub_open').IsSet)]"
 						autoresize = yes
 						align = nobaseline
-						text = "zwfit_rsel_head_closed"
+						text = "zwfit_rsub_head_closed"
 					}
 					textbox = {
-						visible = "[GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet]"
+						visible = "[GetPlayer.MakeScope.Var('zwfit_rsub_open').IsSet]"
 						autoresize = yes
 						align = nobaseline
-						text = "zwfit_rsel_head_open"
+						text = "zwfit_rsub_head_open"
 					}
 				}
 			}
 			flowcontainer = {
-				visible = "[GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet]"
+				visible = "[GetPlayer.MakeScope.Var('zwfit_rsub_open').IsSet]"
+				margin_left = 22
+				button = {
+					using = default_button
+					size = { 110 24 }
+					tooltip = "zwfit_rsel_all_tip"
+					onclick = "[GetScriptedGui('zwfit_rail_allon_sub').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					textbox = {
+						parentanchor = center
+						autoresize = yes
+						align = nobaseline
+						text = "zwfit_rsel_all"
+					}
+				}
+			}
+			flowcontainer = {
+				visible = "[GetPlayer.MakeScope.Var('zwfit_rsub_open').IsSet]"
 				direction = vertical
 				ignoreinvisible = yes
 				spacing = 2
 				margin_left = 22
-				datamodel = "[GetPlayer.MakeScope.GetList('zwfit_rctry')]"
+				datamodel = "[GetPlayer.MakeScope.GetList('zwfit_rsub')]"
+				item = {
+					flowcontainer = {
+						direction = horizontal
+						ignoreinvisible = yes
+						spacing = 6
+						datacontext = "[Scope.GetCountry]"
+						button = {
+							using = default_button
+							size = { 48 24 }
+							enabled = "[GetPlayer.HasForeignInvestmentRights(Country.Self)]"
+							tooltip = "zwfit_rsel_tip"
+							onclick = "[GetScriptedGui('zwfit_rail_toggle').Execute(GuiScope.SetRoot(Country.MakeScope).AddScope('player', GetPlayer.MakeScope).End)]"
+							textbox = {
+								visible = "[Not(Country.MakeScope.Var('zwfit_rail_off').IsSet)]"
+								parentanchor = center
+								autoresize = yes
+								align = nobaseline
+								text = "zwfit_rsel_on"
+							}
+							textbox = {
+								visible = "[Country.MakeScope.Var('zwfit_rail_off').IsSet]"
+								parentanchor = center
+								autoresize = yes
+								align = nobaseline
+								text = "zwfit_rsel_off"
+							}
+						}
+						textbox = {
+							size = { 170 24 }
+							elide = right
+							align = left|nobaseline
+							raw_text = "[Country.GetName]"
+						}
+						textbox = {
+							visible = "[Not(GetPlayer.HasForeignInvestmentRights(Country.Self))]"
+							autoresize = yes
+							align = nobaseline
+							text = "zwfit_rsel_norights"
+						}
+						textbox = {
+							visible = "[And(GetPlayer.HasForeignInvestmentRights(Country.Self), GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var('zwfit_rcan').GetValue, '(CFixedPoint)1'))]"
+							autoresize = yes
+							align = nobaseline
+							text = "zwfit_rsel_can"
+						}
+						textbox = {
+							visible = "[And(GetPlayer.HasForeignInvestmentRights(Country.Self), Not(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var('zwfit_rcan').GetValue, '(CFixedPoint)1')))]"
+							autoresize = yes
+							align = nobaseline
+							text = "zwfit_rsel_none"
+						}
+					}
+				}
+			}
+		}
+
+		# ---- railway country list (v1.20): foreign countries (not your subjects) you may invest in
+		flowcontainer = {
+			direction = vertical
+			ignoreinvisible = yes
+			spacing = 2
+			margin_top = 2
+			visible = "[And(Or(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rmode'), '(CFixedPoint)2'), GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_pmode'), '(CFixedPoint)2')), GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('zwfit_rfor_n').GetValue, '(CFixedPoint)1'))]"
+			button = {
+				size = { 420 22 }
+				tooltip = "zwfit_rfor_fold_tip"
+				onclick = "[GetScriptedGui('zwfit_rfor_fold').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				flowcontainer = {
+					direction = horizontal
+					ignoreinvisible = yes
+					spacing = 4
+					button = {
+						visible = "[Not(GetPlayer.MakeScope.Var('zwfit_rfor_open').IsSet)]"
+						size = { 18 18 }
+						alwaystransparent = yes
+						using = expand_arrow
+					}
+					button = {
+						visible = "[GetPlayer.MakeScope.Var('zwfit_rfor_open').IsSet]"
+						size = { 18 18 }
+						alwaystransparent = yes
+						using = expand_arrow_expanded
+					}
+					textbox = {
+						visible = "[Not(GetPlayer.MakeScope.Var('zwfit_rfor_open').IsSet)]"
+						autoresize = yes
+						align = nobaseline
+						text = "zwfit_rfor_head_closed"
+					}
+					textbox = {
+						visible = "[GetPlayer.MakeScope.Var('zwfit_rfor_open').IsSet]"
+						autoresize = yes
+						align = nobaseline
+						text = "zwfit_rfor_head_open"
+					}
+				}
+			}
+			flowcontainer = {
+				visible = "[GetPlayer.MakeScope.Var('zwfit_rfor_open').IsSet]"
+				margin_left = 22
+				button = {
+					using = default_button
+					size = { 110 24 }
+					tooltip = "zwfit_rsel_all_tip"
+					onclick = "[GetScriptedGui('zwfit_rail_allon_for').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					textbox = {
+						parentanchor = center
+						autoresize = yes
+						align = nobaseline
+						text = "zwfit_rsel_all"
+					}
+				}
+			}
+			flowcontainer = {
+				visible = "[GetPlayer.MakeScope.Var('zwfit_rfor_open').IsSet]"
+				direction = vertical
+				ignoreinvisible = yes
+				spacing = 2
+				margin_left = 22
+				datamodel = "[GetPlayer.MakeScope.GetList('zwfit_rfor')]"
 				item = {
 					flowcontainer = {
 						direction = horizontal

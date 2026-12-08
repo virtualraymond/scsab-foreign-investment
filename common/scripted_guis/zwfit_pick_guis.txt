@@ -148,3 +148,69 @@ zwfit_pick_r_5 = {
 			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] RAILWAY SETTING Everywhere"
 	}
 }
+
+zwfit_pick_p_0 = {
+	scope = country
+	is_valid = { NOT = { zwfit_pcombo = 0 } }
+	effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_pset value = 0 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PROFIT RAILWAY SETTING Off"
+	}
+}
+
+zwfit_pick_p_1 = {
+	scope = country
+	is_valid = { NOT = { zwfit_pcombo = 1 } }
+	effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_pset value = 1 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PROFIT RAILWAY SETTING Domestic only"
+	}
+}
+
+zwfit_pick_p_2 = {
+	scope = country
+	is_valid = { NOT = { zwfit_pcombo = 2 } }
+	effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_pset value = 2 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PROFIT RAILWAY SETTING Subjects only"
+	}
+}
+
+zwfit_pick_p_3 = {
+	scope = country
+	is_valid = { NOT = { zwfit_pcombo = 3 } }
+	effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_pset value = 3 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PROFIT RAILWAY SETTING My market"
+	}
+}
+
+zwfit_pick_p_4 = {
+	scope = country
+	is_valid = { NOT = { zwfit_pcombo = 4 } }
+	effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_pset value = 4 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PROFIT RAILWAY SETTING Outside my market"
+	}
+}
+
+zwfit_pick_p_5 = {
+	scope = country
+	is_valid = { NOT = { zwfit_pcombo = 5 } }
+	effect = {
+			# drops current foreign plans; the next monthly run replans with the new setting
+			zwfit_clear = yes
+			set_variable = { name = zwfit_pset value = 5 }
+			debug_log = "zwfit [TimeKeeper.GetCurrentDate.GetString] PROFIT RAILWAY SETTING Everywhere"
+	}
+}

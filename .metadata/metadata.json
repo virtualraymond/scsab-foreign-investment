@@ -1,7 +1,7 @@
 {
   "name": "SCSAB Foreign Investment",
   "id": "raymond.scsab_foreign_test",
-  "version": "1.19.1",
+  "version": "1.20.0",
   "supported_game_version": "1.15.*",
   "short_description": "Adds foreign investment to Supply Chain Semi-Auto Builder's Supply Chains Management.",
   "tags": ["Utilities"],
