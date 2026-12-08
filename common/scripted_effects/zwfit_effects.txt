@@ -241,8 +241,8 @@ zwfit_clear = {
 	clear_variable_list = zwfit_q_art_academy
 	clear_variable_list = zwfit_q_port
 	clear_variable_list = zwfit_q_railway
+	# every country, the player included: a planned state he has since annexed is cleaned too
 	every_country = {
-		limit = { NOT = { this = root } }
 		every_scope_state = {
 			limit = { has_variable = zwfit_any }
 			zwfit_clear_state = yes

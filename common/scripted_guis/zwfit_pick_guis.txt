@@ -1,6 +1,7 @@
 ﻿# Setting chips in the Supply Chains Management panel (scope = the player).
 zwfit_pick_b_0 = {
 	scope = country
+	is_valid = { NOT = { zwfit_combo = 0 } }
 	effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
@@ -13,6 +14,7 @@ zwfit_pick_b_0 = {
 
 zwfit_pick_b_1 = {
 	scope = country
+	is_valid = { NOT = { zwfit_combo = 1 } }
 	effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
@@ -25,6 +27,7 @@ zwfit_pick_b_1 = {
 
 zwfit_pick_b_2 = {
 	scope = country
+	is_valid = { NOT = { zwfit_combo = 2 } }
 	effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
@@ -37,6 +40,7 @@ zwfit_pick_b_2 = {
 
 zwfit_pick_b_3 = {
 	scope = country
+	is_valid = { NOT = { zwfit_combo = 3 } }
 	effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
@@ -49,6 +53,7 @@ zwfit_pick_b_3 = {
 
 zwfit_pick_b_4 = {
 	scope = country
+	is_valid = { NOT = { zwfit_combo = 4 } }
 	effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
@@ -61,6 +66,7 @@ zwfit_pick_b_4 = {
 
 zwfit_pick_b_5 = {
 	scope = country
+	is_valid = { NOT = { zwfit_combo = 5 } }
 	effect = {
 			# any switch drops the current foreign plans; the next monthly run replans for the new setting
 			zwfit_clear = yes
@@ -73,6 +79,7 @@ zwfit_pick_b_5 = {
 
 zwfit_pick_r_0 = {
 	scope = country
+	is_valid = { NOT = { zwfit_rcombo = 0 } }
 	effect = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
@@ -82,6 +89,7 @@ zwfit_pick_r_0 = {
 
 zwfit_pick_r_1 = {
 	scope = country
+	is_valid = { NOT = { zwfit_rcombo = 1 } }
 	effect = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
@@ -91,6 +99,7 @@ zwfit_pick_r_1 = {
 
 zwfit_pick_r_2 = {
 	scope = country
+	is_valid = { NOT = { zwfit_rcombo = 2 } }
 	effect = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
@@ -100,6 +109,7 @@ zwfit_pick_r_2 = {
 
 zwfit_pick_r_3 = {
 	scope = country
+	is_valid = { NOT = { zwfit_rcombo = 3 } }
 	effect = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
@@ -109,6 +119,7 @@ zwfit_pick_r_3 = {
 
 zwfit_pick_r_4 = {
 	scope = country
+	is_valid = { NOT = { zwfit_rcombo = 4 } }
 	effect = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes
@@ -118,6 +129,7 @@ zwfit_pick_r_4 = {
 
 zwfit_pick_r_5 = {
 	scope = country
+	is_valid = { NOT = { zwfit_rcombo = 5 } }
 	effect = {
 			# drops current foreign plans; the next monthly run replans with the new setting
 			zwfit_clear = yes

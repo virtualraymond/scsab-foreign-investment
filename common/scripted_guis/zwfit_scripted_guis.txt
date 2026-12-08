@@ -551,7 +551,13 @@ zwfit_run = {
 				check_range_bounds = no
 				# spend the budget: each building takes at most what is left
 				if = {
-					limit = { local_var:zwfit_room >= 1 }
+					limit = {
+						local_var:zwfit_room >= 1
+						# SCSAB's own filter line, checked again right before queueing: an earlier
+						# building of this run may have used the last free land / resource slot (and
+						# passes 2 and 3 reuse the list). A refused level is skipped, not charged.
+						can_queue_building_levels = 1
+					}
 					zwfit_calc_levels = yes
 					if = {
 						limit = { state = { owner = root } }
@@ -600,7 +606,13 @@ zwfit_run = {
 					check_range_bounds = no
 					# spend the budget: each building takes at most what is left
 					if = {
-						limit = { local_var:zwfit_room >= 1 }
+						limit = {
+							local_var:zwfit_room >= 1
+							# SCSAB's own filter line, checked again right before queueing: an earlier
+							# building of this run may have used the last free land / resource slot (and
+							# passes 2 and 3 reuse the list). A refused level is skipped, not charged.
+							can_queue_building_levels = 1
+						}
 						zwfit_calc_levels = yes
 						if = {
 							limit = { state = { owner = root } }
@@ -648,7 +660,13 @@ zwfit_run = {
 					check_range_bounds = no
 					# spend the budget: each building takes at most what is left
 					if = {
-						limit = { local_var:zwfit_room >= 1 }
+						limit = {
+							local_var:zwfit_room >= 1
+							# SCSAB's own filter line, checked again right before queueing: an earlier
+							# building of this run may have used the last free land / resource slot (and
+							# passes 2 and 3 reuse the list). A refused level is skipped, not charged.
+							can_queue_building_levels = 1
+						}
 						zwfit_calc_levels = yes
 						if = {
 							limit = { state = { owner = root } }
