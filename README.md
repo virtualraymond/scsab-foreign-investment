@@ -23,9 +23,18 @@ market and Everywhere do both.
 - Each monthly run first drops last month's unfinished foreign plans, then replans.
 - Domestic levels are queued directly. Foreign levels are marked on the state; an invisible
   HUD widget (copy of vanilla pause_border in gui/0000_zwfit_hud.gui) presses the game's own
-  expand button as you, about once per second.
+  expand button as you, one press every 0.5 seconds. When room in the queue, presses left and
+  missing levels are all 10 or more, a second ticker presses 10 times per 0.5 seconds instead.
+- The game checks each press itself: a ticker only runs while the invest button is valid (that
+  check includes your investment rights), and stops as soon as the game says no.
 - Hard caps per ticker: per-type counter decremented by a scripted GUI each press, the
   levels-missing check, and the queue-length check. Any one failing destroys the ticker.
+- Refused plans: if the game keeps refusing a plan's button for 60 seconds, the plan is dropped
+  and planned again next month.
+- Investment-rights scanner: for a few seconds after each monthly run, the HUD asks the game
+  which foreign countries you may invest in and keeps the answers for the planner.
+- Queue-order fixer: a brand-new foreign investment of yours that lands at the top of the queue
+  ahead of an already started construction is moved to the bottom.
 - Subjects only: your direct subjects, in any market. My market: any foreign owner in your
   market. Outside my market: only states outside your market. Everywhere: anywhere.
 - Every planned state sits on a per-type list on the player (zwfit_q_<type>); the HUD walks
