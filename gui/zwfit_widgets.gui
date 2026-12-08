@@ -298,6 +298,112 @@ flowcontainer = {
 				}
 			}
 		}
+
+		# ---- railway country selector (v1.19): foreign countries in the Railways setting's scope
+		# with a railway. Shown only while the setting covers foreign states and the list is not
+		# empty. Folded by default (player variable zwfit_rsel_open). At most 30 rows (planner).
+		flowcontainer = {
+			direction = vertical
+			ignoreinvisible = yes
+			spacing = 2
+			margin_top = 2
+			visible = "[And(GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rmode'), '(CFixedPoint)1'), GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.Var('zwfit_rsel_n').GetValue, '(CFixedPoint)1'))]"
+			button = {
+				size = { 420 22 }
+				tooltip = "zwfit_rsel_fold_tip"
+				onclick = "[GetScriptedGui('zwfit_rsel_fold').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				flowcontainer = {
+					direction = horizontal
+					ignoreinvisible = yes
+					spacing = 4
+					button = {
+						visible = "[Not(GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet)]"
+						size = { 18 18 }
+						alwaystransparent = yes
+						using = expand_arrow
+					}
+					button = {
+						visible = "[GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet]"
+						size = { 18 18 }
+						alwaystransparent = yes
+						using = expand_arrow_expanded
+					}
+					textbox = {
+						visible = "[Not(GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet)]"
+						autoresize = yes
+						align = nobaseline
+						text = "zwfit_rsel_head_closed"
+					}
+					textbox = {
+						visible = "[GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet]"
+						autoresize = yes
+						align = nobaseline
+						text = "zwfit_rsel_head_open"
+					}
+				}
+			}
+			flowcontainer = {
+				visible = "[GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet]"
+				direction = vertical
+				ignoreinvisible = yes
+				spacing = 2
+				margin_left = 22
+				datamodel = "[GetPlayer.MakeScope.GetList('zwfit_rctry')]"
+				item = {
+					flowcontainer = {
+						direction = horizontal
+						ignoreinvisible = yes
+						spacing = 6
+						datacontext = "[Scope.GetCountry]"
+						button = {
+							using = default_button
+							size = { 48 24 }
+							enabled = "[GetPlayer.HasForeignInvestmentRights(Country.Self)]"
+							tooltip = "zwfit_rsel_tip"
+							onclick = "[GetScriptedGui('zwfit_rail_toggle').Execute(GuiScope.SetRoot(Country.MakeScope).AddScope('player', GetPlayer.MakeScope).End)]"
+							textbox = {
+								visible = "[Not(Country.MakeScope.Var('zwfit_rail_off').IsSet)]"
+								parentanchor = center
+								autoresize = yes
+								align = nobaseline
+								text = "zwfit_rsel_on"
+							}
+							textbox = {
+								visible = "[Country.MakeScope.Var('zwfit_rail_off').IsSet]"
+								parentanchor = center
+								autoresize = yes
+								align = nobaseline
+								text = "zwfit_rsel_off"
+							}
+						}
+						textbox = {
+							size = { 170 24 }
+							elide = right
+							align = left|nobaseline
+							raw_text = "[Country.GetName]"
+						}
+						textbox = {
+							visible = "[Not(GetPlayer.HasForeignInvestmentRights(Country.Self))]"
+							autoresize = yes
+							align = nobaseline
+							text = "zwfit_rsel_norights"
+						}
+						textbox = {
+							visible = "[And(GetPlayer.HasForeignInvestmentRights(Country.Self), GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var('zwfit_rcan').GetValue, '(CFixedPoint)1'))]"
+							autoresize = yes
+							align = nobaseline
+							text = "zwfit_rsel_can"
+						}
+						textbox = {
+							visible = "[And(GetPlayer.HasForeignInvestmentRights(Country.Self), Not(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var('zwfit_rcan').GetValue, '(CFixedPoint)1')))]"
+							autoresize = yes
+							align = nobaseline
+							text = "zwfit_rsel_none"
+						}
+					}
+				}
+			}
+		}
 	}
 
 	divider_clean = {}

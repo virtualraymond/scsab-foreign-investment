@@ -289,7 +289,7 @@ REPLACE:zw_effect_scsab_expand_building = {
 			OR = {
 				has_variable = zw_var_expand_building
 				AND = {
-					zwfit_rmode >= 1
+					zwfit_rcombo >= 1
 					has_variable = zw_var_scsab_construct_railway
 				}
 			}
@@ -643,9 +643,16 @@ zwfit_calc_levels = {
 				min = 0.002
 				max = 0.010
 			}
-			max = {
-				add = state.infrastructure_delta
-				divide = 3
+			if = {
+				limit = { NOT = { is_building_type = building_railway } }
+				max = {
+					add = state.infrastructure_delta
+					divide = 3
+				}
+			}
+			else = {
+				# railways add infrastructure instead of using it (v1.19)
+				max = local_var:zwfit_rcap
 			}
 			min = 1
 		}

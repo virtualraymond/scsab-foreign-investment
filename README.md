@@ -6,6 +6,13 @@ its Supply Chains Management journal entry:
 - Buildings: Off / Domestic only / Subjects only / My market / Outside my market / Everywhere.
 - Railways: the same six choices, for railways only.
 
+Railways (v1.19): in your own states, a state short on infrastructure (under 3 spare) gets
+railway levels whatever the profit, if its railway is 95% staffed and has no levels waiting
+(REPLACE:zw_effect_scsab_construct_railway, levels from the railway's production method).
+Otherwise every railway, yours and the foreign ones the setting covers, joins the profit
+ranking like any other building. Abroad railways are profit only, and a folded country list
+under the Railways chips lets you skip single countries.
+
 Any Buildings setting except Off turns SCSAB's own expand toggle on (so its labor and
 building-type options apply). Domestic only expands your own buildings and nothing abroad;
 Subjects only and Outside my market invest abroad without expanding your own buildings; My
@@ -50,7 +57,7 @@ Tools (Python 3, standard library only)
 - tools/generate.py writes every game file. Run: python3 tools/generate.py
   (Windows: C:\Python313\python.exe tools\generate.py). It reads the vanilla pause_border
   from VIC3_GAME_DIR (default: the Steam Victoria 3 game folder) and SCSAB's railway effect
-  from SCSAB_DIR (default: the Steam workshop folder of mod 3357811223). When those folders do
+  from SCSAB_DIR (default: the Steam workshop folder of mod 3357811223; only for the hash pin since v1.19). When those folders do
   not exist it falls back to the copies already embedded in the generated files, so it also
   runs without the game installed.
 - tools/check.py checks the generated files (brace balance, localization keys, scripted GUIs,

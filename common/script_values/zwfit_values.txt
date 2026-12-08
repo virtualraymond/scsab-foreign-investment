@@ -807,6 +807,75 @@ zwfit_rmode = {
 	else_if = { limit = { zwfit_rcombo = 5 } value = 4 }
 }
 
+# State scope (v1.19): infrastructure one STAFFED railway level adds here, from the railway's
+# active production method (production_methods/11_private_infrastructure.txt, workforce-scaled),
+# times the state's infrastructure multiplier. 25 when the method is unknown; at least 5.
+zwfit_rail_per_level = {
+	value = 25
+	if = {
+		limit = { exists = b:building_railway }
+		if = { limit = { b:building_railway = { has_active_production_method = pm_early_trains } } value = 20 }
+		else_if = { limit = { b:building_railway = { has_active_production_method = pm_steam_trains } } value = 25 }
+		else_if = { limit = { b:building_railway = { has_active_production_method = pm_steam_trains_principle_transport_3 } } value = 30 }
+		else_if = { limit = { b:building_railway = { has_active_production_method = pm_electric_trains } } value = 30 }
+		else_if = { limit = { b:building_railway = { has_active_production_method = pm_electric_trains_principle_transport_3 } } value = 40 }
+		else_if = { limit = { b:building_railway = { has_active_production_method = pm_diesel_trains } } value = 40 }
+		else_if = { limit = { b:building_railway = { has_active_production_method = pm_diesel_trains_principle_transport_3 } } value = 55 }
+	}
+	multiply = {
+		value = 1
+		add = modifier:state_infrastructure_mult
+	}
+	min = 5
+}
+
+# State scope (v1.19): 1 when the railway's production method is one of the seven known ones.
+zwfit_rail_pm_known = {
+	value = 0
+	if = {
+		limit = {
+			exists = b:building_railway
+			b:building_railway = {
+				OR = {
+					has_active_production_method = pm_early_trains
+					has_active_production_method = pm_steam_trains
+					has_active_production_method = pm_steam_trains_principle_transport_3
+					has_active_production_method = pm_electric_trains
+					has_active_production_method = pm_electric_trains_principle_transport_3
+					has_active_production_method = pm_diesel_trains
+					has_active_production_method = pm_diesel_trains_principle_transport_3
+				}
+			}
+		}
+		value = 1
+	}
+}
+
+# Building scope (v1.19): levels of this building waiting in the queue or under construction.
+zwfit_rail_queued = {
+	value = level_after_queued_constructions
+	subtract = level
+}
+
+# Country scope (v1.19): the railway cap per state per month: SCSAB's Construct Railways amount,
+# 20 when it is set to no cap (11).
+zwfit_rail_cap = {
+	value = 20
+	if = {
+		limit = {
+			has_variable = zw_var_scsab_construct_railway
+			var:zw_var_scsab_construct_railway < 11
+		}
+		value = var:zw_var_scsab_construct_railway
+	}
+}
+
+# Country scope (v1.19): 1 when the railway setting includes your own states.
+zwfit_rdom = {
+	value = 0
+	if = { limit = { OR = { zwfit_rcombo = 1 zwfit_rcombo = 3 zwfit_rcombo = 5 } } value = 1 }
+}
+
 # Country scope: foreign investment scope. 0 = off, 1 = my subjects, 2 = my market,
 # 3 = outside my market, 4 = everywhere.
 zwfit_mode = {
