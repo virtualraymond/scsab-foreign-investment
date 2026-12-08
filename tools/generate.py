@@ -28,21 +28,9 @@ tobacco_plantation sugar_plantation banana_plantation silk_plantation rubber_pla
 coal_mine iron_mine lead_mine sulfur_mine gold_mine logging_camp fishing_wharf
 whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
-import subprocess
-
-
-def _build_stamp():
-    # git short hash instead of wall-clock time: the stamp only changes when the code does, so
-    # regenerating does not rewrite the .yml (and trigger a hot reload) every minute.
-    try:
-        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10)
-        h = r.stdout.strip()
-        return h if r.returncode == 0 and h else "nogit"
-    except Exception:
-        return "nogit"
-
-
-BUILD = "v1.17 " + _build_stamp()  # shown in labels to spot hot reloads
+# Version + local time of the last change, shown in the panel so a hot reload is easy to spot.
+# A literal (edit it with every change): regenerating does not rewrite the .yml by itself.
+BUILD = "v1.18 8 Dec 11:02"
 
 
 # ---------------------------------------------------------------- SCSAB dependency guard
@@ -141,7 +129,7 @@ def each(fmt, sep="\n"):
 write(".metadata/metadata.json", """{
   "name": "SCSAB Foreign Investment",
   "id": "raymond.scsab_foreign_test",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "supported_game_version": "1.15.*",
   "short_description": "Adds foreign investment to Supply Chain Semi-Auto Builder's Supply Chains Management.",
   "tags": ["Utilities"],
@@ -408,7 +396,9 @@ REPLACE:zw_expand_building_button = {
 _btn = (ROOT / "common/scripted_buttons/zwfit_buttons.txt").read_text(encoding="utf-8-sig")
 _picks = []
 for _m in re.finditer(r"^zwfit_(r?)set(\d)_button = \{.*?hidden_effect = \{\n(.*?)\n\t\t\}\n\t\}\n\}", _btn, re.S | re.M):
-    _picks.append("zwfit_pick_%s_%s = {\n\tscope = country\n\teffect = {\n%s\n\t}\n}\n" % ("r" if _m.group(1) else "b", _m.group(2), _m.group(3)))
+    # is_valid: a click on the chip that is already selected does nothing (the scripted buttons
+    # have the same rule as "possible"); otherwise it would wipe this month's foreign plans.
+    _picks.append("zwfit_pick_%s_%s = {\n\tscope = country\n\tis_valid = { NOT = { %s = %s } }\n\teffect = {\n%s\n\t}\n}\n" % ("r" if _m.group(1) else "b", _m.group(2), "zwfit_rcombo" if _m.group(1) else "zwfit_combo", _m.group(2), _m.group(3)))
 assert len(_picks) == 12, len(_picks)
 write("common/scripted_guis/zwfit_pick_guis.txt", "# Setting chips in the Supply Chains Management panel (scope = the player).\n" + "\n".join(_picks))
 
@@ -654,7 +644,13 @@ RANK_PASS = '''			ordered_in_list = {
 				check_range_bounds = no
 				# spend the budget: each building takes at most what is left
 				if = {
-					limit = { local_var:zwfit_room >= 1 }
+					limit = {
+						local_var:zwfit_room >= 1
+						# SCSAB's own filter line, checked again right before queueing: an earlier
+						# building of this run may have used the last free land / resource slot (and
+						# passes 2 and 3 reuse the list). A refused level is skipped, not charged.
+						can_queue_building_levels = 1
+					}
 					zwfit_calc_levels = yes
 					if = {
 						limit = { state = { owner = root } }
@@ -1279,8 +1275,8 @@ zwfit_clear_state = {{
 
 zwfit_clear = {{
 {clear_lists}
+	# every country, the player included: a planned state he has since annexed is cleaned too
 	every_country = {{
-		limit = {{ NOT = {{ this = root }} }}
 		every_scope_state = {{
 			limit = {{ has_variable = zwfit_any }}
 			zwfit_clear_state = yes
@@ -1978,7 +1974,7 @@ write("localization/english/zwfit_l_english.yml", f"""l_english:
  zwfit_d_6: "Domestic buildings: nothing new, those buildings cannot add more levels right now"
  zwfit_d_7: "Domestic buildings: nothing new, their states have too little free labor"
  zwfit_d_8: "Domestic buildings: nothing new, eligible ones exist but more profitable buildings used up the free queue slots"
- zwfit_d_10: "Domestic buildings: queued #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndom').GetValue|0]#! new levels"
+ zwfit_d_10: "Domestic buildings: queued #v [GetPlayer.MakeScope.Var('zwfit_dbg_ndoma').GetValue|0]#! new levels"
  zwfit_dd: "#g Checks:#! #v [GetPlayer.MakeScope.Var('zwfit_dbg_bd0').GetValue|0]#! of the types #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_bd1').GetValue|0]#! 95% staffed #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_bd2').GetValue|0]#! profitable #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_bd3').GetValue|0]#! can add levels #g > #!#v [GetPlayer.MakeScope.Var('zwfit_dbg_bd4').GetValue|0]#! enough labor"
  zwfit_f_1: "Foreign buildings: #g not part of the current setting#!"
  zwfit_f_2: "Foreign buildings: nothing new, the construction queue was already at its target size"
