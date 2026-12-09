@@ -299,11 +299,16 @@ flowcontainer = {
 			}
 		}
 
-		textbox = {
-			autoresize = yes
-			align = nobaseline
-			text = "zwfit_h_railp"
-		}
+	}
+	textbox = {
+		autoresize = yes
+		align = nobaseline
+		text = "zwfit_h_railp"
+	}
+	flowcontainer = {
+		direction = vertical
+		spacing = 4
+		margin_left = 12
 		flowcontainer = {
 			direction = horizontal
 			spacing = 6

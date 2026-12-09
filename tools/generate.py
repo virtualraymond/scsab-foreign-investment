@@ -30,7 +30,7 @@ whaling_station oil_rig art_academy port railway""".split()
 TYPES = ["building_" + t for t in TYPES]
 # Version + local time of the last change, shown in the panel so a hot reload is easy to spot.
 # A literal (edit it with every change): regenerating does not rewrite the .yml by itself.
-BUILD = "v1.20.0 8 Dec 15:00"
+BUILD = "v1.20.1 8 Dec 16:20"
 
 
 # ---------------------------------------------------------------- SCSAB dependency guard
@@ -129,7 +129,7 @@ def each(fmt, sep="\n"):
 write(".metadata/metadata.json", """{
   "name": "SCSAB Foreign Investment",
   "id": "raymond.scsab_foreign_test",
-  "version": "1.20.0",
+  "version": "1.20.1",
   "supported_game_version": "1.15.*",
   "short_description": "Adds foreign investment to Supply Chain Semi-Auto Builder's Supply Chains Management.",
   "tags": ["Utilities"],
@@ -2117,7 +2117,9 @@ _rw0 = ZWFIT_HEAD_RAW.index("\t\tflowcontainer = {\n\t\t\tdirection = horizontal
 _rows = ZWFIT_HEAD_RAW[_rw0:_sel0]
 assert _rows.count("zwfit_rcombo") == 18, _rows.count("zwfit_rcombo")
 _prow = _rows.replace("zwfit_rcombo", "zwfit_pcombo").replace("zwfit_pick_r_", "zwfit_pick_p_").replace("zwfit_rset", "zwfit_pset")
-_ptitle = '\t\ttextbox = {\n\t\t\tautoresize = yes\n\t\t\talign = nobaseline\n\t\t\ttext = "zwfit_h_railp"\n\t\t}\n'
+# the title sits outside the indented row container, like "Railways for infrastructure" (v1.20.1)
+_ptitle = ('\t}\n\ttextbox = {\n\t\tautoresize = yes\n\t\talign = nobaseline\n\t\ttext = "zwfit_h_railp"\n\t}\n'
+           '\tflowcontainer = {\n\t\tdirection = vertical\n\t\tspacing = 4\n\t\tmargin_left = 12\n')
 _vis_old = "GreaterThanOrEqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('zwfit_rmode'), '(CFixedPoint)1')"
 assert _old_sel.count(_vis_old) == 1
 _open_old = "\t\t\tflowcontainer = {\n\t\t\t\tvisible = \"[GetPlayer.MakeScope.Var('zwfit_rsel_open').IsSet]\""
